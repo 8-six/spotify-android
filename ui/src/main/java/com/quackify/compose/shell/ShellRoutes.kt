@@ -148,6 +148,7 @@ internal fun ShellHomeRoute(
         onOpenShow = env.openShow,
         onOpenEpisode = env.openEpisode,
         onOpenPlaylist = env.openPlaylist,
+        onItemLongPress = env.handleLibraryLongPress,
         listState = env.navController.nav.homeListState,
     )
 }

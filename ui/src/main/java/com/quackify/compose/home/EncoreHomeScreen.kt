@@ -3,6 +3,9 @@ package com.quackify.compose.home
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import com.quackify.compose.library.LibraryItem
+import com.quackify.compose.library.LibraryItemType
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -99,6 +102,18 @@ data class RecommendationCard(
 
 private val LIKED_SONGS_BRUSH = Brush.linearGradient(listOf(Color(0xFF450AF5), Color(0xFFC4EFD9)))
 
+/** The library item a Home card stands for, or null for uris that have no options sheet. */
+private fun homeLibraryItem(title: String, subtitle: String, uri: String, imageUrl: String?): LibraryItem? {
+    val type = when {
+        uri.startsWith("spotify:album:") -> LibraryItemType.ALBUM
+        uri.startsWith("spotify:artist:") -> LibraryItemType.ARTIST
+        uri.startsWith("spotify:show:") -> LibraryItemType.PODCAST
+        uri.startsWith("spotify:playlist:") -> LibraryItemType.PLAYLIST
+        else -> return null
+    }
+    return LibraryItem(title = title, subtitle = subtitle, type = type, uri = uri, imageUrl = imageUrl)
+}
+
 private fun String.isLikedSongsUri(): Boolean =
     this == PlaylistChoice.LIKED_SONGS_URI || (startsWith("spotify:user:") && endsWith(":collection"))
 
@@ -175,6 +190,7 @@ fun EncoreHomeScreen(
     onHistoryClick: () -> Unit,
     onSettingsClick: () -> Unit,
     onArtistClick: (String, String) -> Unit = { _, _ -> },
+    onItemLongPress: (LibraryItem) -> Unit = {},
     userDisplayName: String = "Duck User",
     userAvatarUrl: String = "",
     userColorHex: String = "",
@@ -434,23 +450,27 @@ fun EncoreHomeScreen(
                         HomeBlock.Shortcuts -> ShortcutsGrid(
                             quickItems = quickItems,
                             onPlaylistClick = onPlaylistClick,
+                            onItemLongPress = onItemLongPress,
                             modifier = Modifier.padding(start = 16.dp, end = 16.dp)
                         )
                         is HomeBlock.Shelf -> when {
                             block.shelf.artists.isNotEmpty() -> ArtistShelfSection(
                                 title = block.shelf.title,
                                 artists = block.shelf.artists,
-                                onArtistClick = onArtistClick
+                                onArtistClick = onArtistClick,
+                                onItemLongPress = onItemLongPress
                             )
                             block.shelf.grid -> BaselineGridSection(
                                 cards = block.shelf.cards,
-                                onCardClick = onPlaylistClick
+                                onCardClick = onPlaylistClick,
+                                onItemLongPress = onItemLongPress
                             )
                             else -> ShelfSection(
                                 title = block.shelf.title,
                                 subtitle = "",
                                 cards = block.shelf.cards,
-                                onCardClick = onPlaylistClick
+                                onCardClick = onPlaylistClick,
+                                onItemLongPress = onItemLongPress
                             )
                         }
                     }
@@ -570,6 +590,7 @@ private fun ArrangeableBlock(
 private fun ShortcutsGrid(
     quickItems: List<QuickAccessItem>,
     onPlaylistClick: (String, String) -> Unit,
+    onItemLongPress: (LibraryItem) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -581,12 +602,14 @@ private fun ShortcutsGrid(
                 QuickAccessCard(
                     item = quickItems[i],
                     onClick = { onPlaylistClick(quickItems[i].title, quickItems[i].uri) },
+                    onLongClick = { homeLibraryItem(quickItems[i].title, "", quickItems[i].uri, quickItems[i].imageUrl)?.let(onItemLongPress) },
                     modifier = Modifier.weight(1f)
                 )
                 if (i + 1 < quickItems.size) {
                     QuickAccessCard(
                         item = quickItems[i + 1],
                         onClick = { onPlaylistClick(quickItems[i + 1].title, quickItems[i + 1].uri) },
+                        onLongClick = { homeLibraryItem(quickItems[i + 1].title, "", quickItems[i + 1].uri, quickItems[i + 1].imageUrl)?.let(onItemLongPress) },
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -606,14 +629,19 @@ private fun ShortcutsGrid(
 private fun QuickAccessCard(
     item: QuickAccessItem,
     onClick: () -> Unit,
+    onLongClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val haptic = LocalHapticFeedback.current
     Box(
         modifier = modifier
             .height(56.dp)
             .clip(RoundedCornerShape(4.dp))
             .background(Color.White.copy(alpha = 0.10f))
-            .clickable(onClick = onClick)
+            .combinedClickable(onClick = onClick, onLongClick = {
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                onLongClick()
+            })
     ) {
         Row(
             modifier = Modifier.fillMaxSize(),
@@ -767,9 +795,11 @@ private fun ShelfSection(
     title: String,
     cards: List<RecommendationCard>,
     onCardClick: (String, String) -> Unit,
+    onItemLongPress: (LibraryItem) -> Unit = {},
     subtitle: String? = null,
     onSeeAllClick: (() -> Unit)? = null
 ) {
+    val haptic = LocalHapticFeedback.current
     Column {
         SectionHeading(
             title = title,
@@ -784,7 +814,15 @@ private fun ShelfSection(
                 Column(
                     modifier = Modifier
                         .width(148.dp)
-                        .clickable { onCardClick(card.title, card.uri.ifEmpty { "spotify:search:${card.title}" }) }
+                        .combinedClickable(
+                            onClick = { onCardClick(card.title, card.uri.ifEmpty { "spotify:search:${card.title}" }) },
+                            onLongClick = {
+                                homeLibraryItem(card.title, card.subtitle, card.uri, card.imageUrl)?.let {
+                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    onItemLongPress(it)
+                                }
+                            }
+                        )
                 ) {
                     Box(
                         modifier = Modifier
@@ -886,9 +924,11 @@ private fun ArtistShelfSection(
     title: String,
     artists: List<ArtistCardItem>,
     onArtistClick: (String, String) -> Unit,
+    onItemLongPress: (LibraryItem) -> Unit = {},
     subtitle: String? = null,
     onSeeAllClick: (() -> Unit)? = null
 ) {
+    val haptic = LocalHapticFeedback.current
     Column {
         SectionHeading(
             title = title,
@@ -904,7 +944,15 @@ private fun ArtistShelfSection(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier
                         .width(130.dp)
-                        .clickable { onArtistClick(artist.name, artist.uri) }
+                        .combinedClickable(
+                            onClick = { onArtistClick(artist.name, artist.uri) },
+                            onLongClick = {
+                                homeLibraryItem(artist.name, "", artist.uri, artist.imageUrl)?.let {
+                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    onItemLongPress(it)
+                                }
+                            }
+                        )
                 ) {
                     Box(
                         modifier = Modifier
@@ -959,14 +1007,24 @@ private fun ArtistShelfSection(
 @Composable
 private fun BaselineGridSection(
     cards: List<RecommendationCard>,
-    onCardClick: (String, String) -> Unit
+    onCardClick: (String, String) -> Unit,
+    onItemLongPress: (LibraryItem) -> Unit = {}
 ) {
+    val haptic = LocalHapticFeedback.current
     Column {
         cards.forEach { card ->
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { onCardClick(card.title, card.uri.ifEmpty { "spotify:search:${card.title}" }) }
+                    .combinedClickable(
+                        onClick = { onCardClick(card.title, card.uri.ifEmpty { "spotify:search:${card.title}" }) },
+                        onLongClick = {
+                            homeLibraryItem(card.title, card.subtitle, card.uri, card.imageUrl)?.let {
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                onItemLongPress(it)
+                            }
+                        }
+                    )
                     .padding(horizontal = 16.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {

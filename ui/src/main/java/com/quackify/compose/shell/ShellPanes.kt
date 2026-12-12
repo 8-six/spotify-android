@@ -803,6 +803,7 @@ internal fun ShellHomePane(
     onOpenShow: (String) -> Unit,
     onOpenEpisode: (String) -> Unit,
     onOpenPlaylist: (String, String, String?) -> Unit,
+    onItemLongPress: (LibraryItem) -> Unit = {},
     listState: LazyListState = rememberLazyListState(),
 ) {
     EncoreHomeScreen(
@@ -839,6 +840,7 @@ internal fun ShellHomePane(
         greeting = greeting,
         whatsNewCount = notifications.count { it.isNew },
         onArtistClick = onArtistClick,
+        onItemLongPress = onItemLongPress,
         userDisplayName = userDisplayName,
         userAvatarUrl = userAvatarUrl,
         userColorHex = userColorHex,
