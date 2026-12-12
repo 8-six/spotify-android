@@ -395,7 +395,6 @@ class MainActivity : ComponentActivity() {
         com.quackify.compose.bans.ContentFilter.load(applicationContext)
         com.quackify.compose.library.LibraryViewStore.load(applicationContext)
         com.quackify.compose.theme.ThemeOptions.load(applicationContext)
-        syncLauncherIcon(applicationContext)
         canvasResolution = clientPrefs.getInt("canvasResolution", 1080)
         systemBarsMode = SystemBarsMode.fromRaw(clientPrefs.getInt("systemBarsMode", SystemBarsMode.BOTH.raw))
         val appContext = applicationContext
@@ -2023,7 +2022,6 @@ class MainActivity : ComponentActivity() {
             updateError = updates.error,
             updateVersion = updates.appUpdate?.version,
             onCheckUpdates = updates::requestManualCheck,
-            onAppIconChange = { option -> onAppIconChangeHandler(context, option) },
             onOpenLogcat = onOpenLogcat,
             toastState = toastState,
             systemBarsMode = systemBarsMode,

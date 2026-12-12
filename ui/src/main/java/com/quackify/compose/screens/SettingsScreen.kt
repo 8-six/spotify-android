@@ -208,7 +208,6 @@ fun SettingsScreen(
     updateError: String? = null,
     updateVersion: String? = null,
     onCheckUpdates: () -> Unit = {},
-    onAppIconChange: (String) -> Unit = {},
     onOpenLogcat: () -> Unit = {},
     onSpDcSignedIn: () -> Unit = {},
     toastState: QuackifyToastState? = null,
@@ -321,9 +320,6 @@ fun SettingsScreen(
     }
     var resumeOnHeadphone by remember {
         mutableStateOf(clientPrefs.getBoolean("resumeOnHeadphone", false))
-    }
-    var appIcon by remember {
-        mutableStateOf(clientPrefs.getString("appIcon", "default").orEmpty().ifBlank { "default" })
     }
     var currentSystemBarsMode by remember(systemBarsMode) {
         mutableStateOf(
@@ -900,36 +896,6 @@ fun SettingsScreen(
                 }
                 if (target == 1) {
 
-                    item {
-                        SettingsSectionHeader(title = stringResource(R.string.app_icon))
-                        Text(
-                            text = stringResource(R.string.pick_the_launcher_icon_it_can_take_a_moment_for),
-                            style = EncoreTheme.typography.bodySmall.copy(color = EncoreColors.TextSecondary),
-                            modifier = Modifier.padding(bottom = 10.dp)
-                        )
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            SettingsIconOption(
-                                label = stringResource(R.string.default_option),
-                                iconRes = R.mipmap.ic_launcher_default,
-                                selected = appIcon == "default",
-                                onClick = {
-                                    appIcon = "default"
-                                    clientPrefs.edit().putString("appIcon", "default").apply()
-                                    onAppIconChange("default")
-                                }
-                            )
-                            SettingsIconOption(
-                                label = stringResource(R.string.normal),
-                                iconRes = R.mipmap.ic_launcher_normal,
-                                selected = appIcon == "normal",
-                                onClick = {
-                                    appIcon = "normal"
-                                    clientPrefs.edit().putString("appIcon", "normal").apply()
-                                    onAppIconChange("normal")
-                                }
-                            )
-                        }
-                    }
 
                     item {
                         SettingsSectionHeader(title = stringResource(R.string.display))
@@ -2767,41 +2733,6 @@ private fun SettingsBadge(text: String, info: String) {
     }
 }
 
-@Composable
-private fun SettingsIconOption(
-    label: String,
-    iconRes: Int,
-    selected: Boolean,
-    onClick: () -> Unit
-) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(
-            modifier = Modifier
-                .size(56.dp)
-                .clip(RoundedCornerShape(14.dp))
-                .border(
-                    width = if (selected) 2.dp else 1.dp,
-                    color = if (selected) EncoreColors.Green else EncoreColors.Divider,
-                    shape = RoundedCornerShape(14.dp)
-                )
-                .clickable(onClick = onClick)
-        ) {
-            Image(
-                painter = painterResource(id = iconRes),
-                contentDescription = label,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
-        }
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(
-            text = label,
-            style = EncoreTheme.typography.marginal.copy(
-                color = if (selected) EncoreColors.Green else EncoreColors.TextSecondary
-            )
-        )
-    }
-}
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable

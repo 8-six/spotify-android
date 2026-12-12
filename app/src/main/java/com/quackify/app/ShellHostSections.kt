@@ -560,7 +560,6 @@ internal fun MainActivity.ShellAppHostSection(
     val onLoadSearchSectionBound: suspend (SearchKind, Int) -> List<SearchHit> = { kind, offset -> onLoadSearchSectionHandler(context, kind, offset) }
     val onToggleSavedBound: (String, Boolean) -> Unit = { uri, saved -> onToggleSavedHandler(scope, uri, saved) }
     val onToggleVideoFullscreenBound: (Boolean) -> Unit = { on -> onToggleVideoFullscreenHandler(on) }
-    val onAppIconChangeBound: (String) -> Unit = { option -> onAppIconChangeHandler(context, option) }
     val onSystemBarsModeChangeBound: (com.quackify.compose.screens.SystemBarsMode) -> Unit = { mode -> onSystemBarsModeChangeHandler(mode) }
     val onOpenCategoryBound: (String) -> Unit = { category -> onOpenCategoryHandler(category) }
     val onOpenShowBound: (String) -> Unit = { uri -> onOpenShowHandler(uri) }
@@ -632,7 +631,6 @@ internal fun MainActivity.ShellAppHostSection(
             settingsCountry = settingsCountry,
             settingsLoading = settingsLoading,
             onToggleSetting = onToggleSettingBound,
-            onAppIconChange = onAppIconChangeBound,
             systemBarsMode = systemBarsMode,
             onSystemBarsModeChange = onSystemBarsModeChangeBound,
             updateChecking = updates.checking,
@@ -1019,13 +1017,6 @@ showDetail = null
 internal fun MainActivity.onOpenCategoryHandler(uri: String) {
 categoryUri = uri
 categoryShelves = null
-}
-
-
-/** Extracted from the EncoreAppShell wiring to keep the composable
- * method under the JVM 64KB limit. */
-internal fun MainActivity.onAppIconChangeHandler(context: Context, option: String) {
-applyLauncherIcon(context, option)
 }
 
 
