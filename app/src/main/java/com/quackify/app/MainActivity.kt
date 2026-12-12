@@ -387,7 +387,6 @@ class MainActivity : ComponentActivity() {
         userProfileColorHex = EncoreAuth.account(applicationContext)?.colorHex.orEmpty()
         canvasEnabled = clientPrefs.getBoolean("canvasNpvEnabled", true)
         com.quackify.compose.player.LyricsOptions.load(applicationContext)
-        com.quackify.compose.player.PlayerExtras.load(applicationContext)
         com.quackify.compose.player.PlayerViewOptions.load(applicationContext)
         com.quackify.compose.player.AmbientOptions.load(applicationContext)
         com.quackify.compose.bans.ContentFilter.load(applicationContext)

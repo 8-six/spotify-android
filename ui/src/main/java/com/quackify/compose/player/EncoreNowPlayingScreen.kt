@@ -1354,25 +1354,6 @@ fun EncoreNowPlayingScreen(
 
                                     Spacer(modifier = Modifier.height(16.dp))
 
-                                    if (!isEpisode) {
-                                        // Idle folds the pill away with the
-                                        // chrome below the essentials.
-                                        AnimatedVisibility(
-                                            visible = !ambientIdle,
-                                            modifier = Modifier.align(Alignment.CenterHorizontally),
-                                            enter = fadeIn(tween(200)) + expandVertically(tween(300, easing = EncoreAnimation.DecelerateInterpolator)),
-                                            exit = fadeOut(tween(200)) + shrinkVertically(tween(300))
-                                        ) {
-                                            SongHighlightPill(
-                                                lyrics = lyrics,
-                                                durationMs = durationMs,
-                                                currentPositionMs = currentPositionMs,
-                                                onSeek = onSeek,
-                                                modifier = Modifier.graphicsLayer { alpha = idleChromeAlpha }
-                                            )
-                                        }
-                                        Spacer(modifier = Modifier.height(12.dp))
-                                    }
 
                                     // Idle folds the transport row away; the
                                     // essentials above it own the floor.
@@ -1692,24 +1673,6 @@ fun EncoreNowPlayingScreen(
                                 minimal = ambientIdle
                             )
 
-                            if (!isEpisode) {
-                                // Idle folds the pill away — the essentials
-                                // own the floor alone. The canvas focus folds
-                                // it too: the loop owns the stage alone.
-                                AnimatedVisibility(
-                                    visible = canvasControlsShown && !ambientIdle,
-                                    enter = fadeIn(tween(200)) + expandVertically(tween(300, easing = EncoreAnimation.DecelerateInterpolator)),
-                                    exit = fadeOut(tween(200)) + shrinkVertically(tween(300))
-                                ) {
-                                    SongHighlightPill(
-                                        lyrics = lyrics,
-                                        durationMs = durationMs,
-                                        currentPositionMs = currentPositionMs,
-                                        onSeek = onSeek,
-                                        modifier = Modifier.graphicsLayer { alpha = idleChromeAlpha }
-                                    )
-                                }
-                            }
 
                             AnimatedVisibility(
                                 visible = canvasControlsShown && !ambientIdle,
@@ -3523,77 +3486,6 @@ private fun SpeedPill(
  * Playback Controls (Shuffle, Previous, Play/Pause, Next, Repeat).
  * Reference: revised_template_overlay.xml (@id/playback_controls_container) -> paddingHorizontal 16dp
  */
-/**
- * A small pill above the music controls that jumps straight to the stretch of
- * the song listeners replay the most. Music only: a podcast has no chorus.
- *
- * The jump target is derived from what is already on screen — the time-synced
- * lyrics — plus the track's duration, so there is nothing to fetch and the
- * pill can appear the moment lyrics land. Songs without synced lyrics fall
- * back to a fixed share of the duration, which still beats "somewhere in the
- * middle" for the common case of a long intro.
- *
- * [asTile] stretches it into the tablet shortcut row's tile metrics — full
- * width, the tiles' corner radius, tint and paddings — so the row of action
- * tiles and the full-width jump button below read as one group.
- */
-@Composable
-private fun SongHighlightPill(
-    lyrics: List<TimeSyncedLyric>,
-    durationMs: Long,
-    currentPositionMs: Long,
-    onSeek: (Float) -> Unit,
-    modifier: Modifier = Modifier,
-    asTile: Boolean = false
-) {
-    if (!PlayerExtras.highlightJumpEnabled) return
-    if (durationMs <= 0L) return
-    val highlight = remember(lyrics, durationMs) {
-        SongHighlights.locate(curve = null, lines = lyrics, durationMs = durationMs)
-    }
-    // Already inside the highlight: offering the jump again would be noise.
-    val withinHighlight = currentPositionMs >= highlight.startMs &&
-        currentPositionMs < highlight.startMs + 30_000L
-    if (withinHighlight) return
-
-    val ink = if (asTile) Color.White.copy(alpha = 0.85f) else EncoreColors.TextPrimary
-    Row(
-        modifier = modifier
-            .then(if (asTile) Modifier.fillMaxWidth() else Modifier)
-            .clip(
-                if (asTile) RoundedCornerShape(EncoreCornerRadii.Larger3)
-                else RoundedCornerShape(999.dp)
-            )
-            .background(Color.White.copy(alpha = if (asTile) 0.08f else 0.10f))
-            .clickable {
-                onSeek(highlight.startMs.toFloat() / durationMs.toFloat())
-            }
-            .padding(
-                horizontal = if (asTile) 16.dp else 12.dp,
-                vertical = if (asTile) 14.dp else 6.dp
-            ),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(if (asTile) 10.dp else 6.dp)
-    ) {
-        Icon(
-            painter = painterResource(R.drawable.encore_icon_deepfeel_24),
-            contentDescription = null,
-            tint = ink,
-            modifier = Modifier.size(if (asTile) 20.dp else 14.dp)
-        )
-        Text(
-            text = stringResource(R.string.jump_to_best_part),
-            style = if (asTile) {
-                EncoreTheme.typography.bodyMedium.copy(color = ink)
-            } else {
-                EncoreTheme.typography.marginal.copy(color = ink)
-            },
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-    }
-}
-
 @Composable
 private fun NowPlayingControlsRow(
     shuffleMode: ShuffleMode,
@@ -4033,21 +3925,6 @@ private fun TabletFullscreenNowPlaying(
                     onQueueClick = onQueueClick,
                     onShareClick = onShareClick,
                     onDeviceClick = onDeviceClick,
-                    bestPart = {
-                        if (!isEpisode) {
-                            Spacer(modifier = Modifier.height(12.dp))
-                            SongHighlightPill(
-                                lyrics = lyrics,
-                                durationMs = durationMs,
-                                currentPositionMs = currentPositionMs,
-                                onSeek = onSeek,
-                                asTile = true,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp)
-                            )
-                        }
-                    },
                     modifier = Modifier
                         .fillMaxWidth()
                         .revealAt(reveal, REVEAL_REST_DELAY_MS / REVEAL_MS.toFloat())
@@ -4746,7 +4623,6 @@ private fun TabletShortcutRow(
     onQueueClick: () -> Unit,
     onShareClick: () -> Unit,
     onDeviceClick: () -> Unit,
-    bestPart: @Composable () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val listeningLabel = stringResource(R.string.listening_on)
@@ -4781,7 +4657,6 @@ private fun TabletShortcutRow(
             )
         }
 
-        bestPart()
     }
 }
 

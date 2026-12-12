@@ -114,7 +114,6 @@ import com.quackify.compose.components.QuackifyToastState
 import com.quackify.compose.components.StartupNoticeDialog
 import com.quackify.compose.components.StartupNoticeItem
 import com.quackify.compose.player.AmbientOptions
-import com.quackify.compose.player.PlayerExtras
 import com.quackify.compose.player.PlayerViewOptions
 import com.quackify.compose.theme.EncoreAnimation
 import com.quackify.compose.theme.EncoreColors
@@ -272,7 +271,6 @@ fun SettingsScreen(
     var gapless by remember {
         mutableStateOf(clientPrefs.getBoolean("gaplessPlayback", false))
     }
-    var bestPartJump by remember { mutableStateOf(PlayerExtras.highlightJumpEnabled) }
     var songCacheLimitMb by remember {
         mutableStateOf(SongCache.limitMb(context))
     }
@@ -1315,15 +1313,6 @@ fun SettingsScreen(
                             onCheckedChange = { on ->
                                 gapless = on
                                 clientPrefs.edit().putBoolean("gaplessPlayback", on).apply()
-                            }
-                        )
-                        SettingsToggleRow(
-                            title = stringResource(R.string.best_part_jump),
-                            subtitle = stringResource(R.string.best_part_jump_desc),
-                            isChecked = bestPartJump,
-                            onCheckedChange = { on ->
-                                bestPartJump = on
-                                PlayerExtras.setHighlightJumpEnabled(context, on)
                             }
                         )
                         SettingsToggleRow(
