@@ -84,6 +84,7 @@ import com.quackify.backend.model.ShowDetail
 import com.quackify.backend.model.collectionDuration
 import com.quackify.backend.model.collectionDurationIsEstimate
 import com.quackify.compose.R
+import com.quackify.compose.format.localizeCollectionCount
 import com.quackify.compose.components.DetailPageSkeleton
 import com.quackify.compose.components.EncoreChip
 import com.quackify.compose.components.ShuffleMode
@@ -948,7 +949,7 @@ internal fun ShellPlaylistPane(
             description = playlistDetail?.description.orEmpty(),
             creator = playlistDetail?.creator?.takeIf { it.isNotBlank() } ?: if (activePlaylistUri.startsWith("quackify:local:playlist:") || activePlaylistUri.isEmpty()) userDisplayName else "",
             creatorAvatarUrl = playlistDetail?.creatorAvatarUrl.orEmpty(),
-            saveCount = playlistDetail?.saveCount.orEmpty(),
+            saveCount = localizeCollectionCount(gateContext, playlistDetail?.saveCount.orEmpty()),
             isPrivate = playlistDetail?.isPrivate == true,
             totalDurationMs = playlistDurationMs,
             totalIsEstimate = playlistDurationIsEstimate,

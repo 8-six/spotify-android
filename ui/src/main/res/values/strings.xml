@@ -1030,4 +1030,11 @@
     <string name="home_badge_song">SONG</string>
     <string name="home_badge_episode">EPISODE</string>
     <string name="open_artist">Open artist</string>
+    <string name="duration_hours_minutes">%1$d hr %2$d min</string>
+    <string name="duration_minutes">%1$d min</string>
+    <string name="duration_about">about %1$s</string>
+    <plurals name="save_count">
+        <item quantity="one">1 save</item>
+        <item quantity="other">%1$s saves</item>
+    </plurals>
 </resources>

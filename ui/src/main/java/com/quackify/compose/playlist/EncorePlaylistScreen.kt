@@ -1054,7 +1054,7 @@ fun EncorePlaylistScreen(
                                     if (isNotEmpty()) append(" • ")
                                     append(saveCount)
                                 }
-                                val duration = formatCollectionDuration(totalDurationMs, totalIsEstimate)
+                                val duration = formatCollectionDuration(sortContext, totalDurationMs, totalIsEstimate)
                                 if (duration.isNotBlank()) {
                                     if (isNotEmpty()) append(" • ")
                                     append(duration)

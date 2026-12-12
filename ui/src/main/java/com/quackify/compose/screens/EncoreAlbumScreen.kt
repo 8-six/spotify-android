@@ -596,7 +596,7 @@ fun EncoreAlbumScreen(
 
                     if (tracks.isNotEmpty()) {
                         val totalDuration = remember(tracks) {
-                            calculateTotalDuration(tracks.map { it.durationMs })
+                            calculateTotalDuration(downloadContext, tracks.map { it.durationMs })
                         }
                         Text(
                             text = listOf(pluralStringResource(R.plurals.song_count, tracks.size, tracks.size), totalDuration)
@@ -936,10 +936,10 @@ private fun parseReleaseDate(raw: String, pattern: String): Date? = try {
     null
 }
 
-private fun calculateTotalDuration(durations: List<Long>): String {
+private fun calculateTotalDuration(context: android.content.Context, durations: List<Long>): String {
     val total = collectionDuration(durations, durations.size)
     if (total <= 0L) return ""
-    return formatCollectionDuration(total)
+    return formatCollectionDuration(context, total)
 }
 
 @Composable

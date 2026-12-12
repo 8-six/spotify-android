@@ -1,6 +1,8 @@
 package com.quackify.compose.format
 
+import android.content.Context
 import androidx.compose.ui.graphics.Color
+import com.quackify.compose.R
 
 import java.text.NumberFormat
 import java.util.Locale
@@ -24,6 +26,37 @@ fun formatCollectionDuration(ms: Long, isEstimate: Boolean = false): String {
     val text = formatDuration(rounded)
     if (text.isBlank()) return ""
     return if (isEstimate) "about $text" else text
+}
+
+/** Locale-aware variant of [formatCollectionDuration] for screens that have a [Context]. */
+fun formatCollectionDuration(context: Context, ms: Long, isEstimate: Boolean = false): String {
+    if (ms <= 0L) return ""
+    val totalMinutes = (ms / 60_000L).toInt()
+    val hours = totalMinutes / 60
+    val minutes = totalMinutes % 60
+    val text = when {
+        hours > 0 -> context.getString(R.string.duration_hours_minutes, hours, minutes)
+        minutes > 0 -> context.getString(R.string.duration_minutes, minutes)
+        else -> return ""
+    }
+    return if (isEstimate) context.getString(R.string.duration_about, text) else text
+}
+
+private val SONG_COUNT = Regex("""^(\d+) songs?$""")
+private val SAVE_COUNT = Regex("""^([\d,.]+) saves?$""")
+
+/** The backend builds "50 songs" / "1,234 saves" in English; render them in the app locale. */
+fun localizeCollectionCount(context: Context, raw: String): String {
+    SONG_COUNT.find(raw)?.let {
+        val n = it.groupValues[1].toInt()
+        return context.resources.getQuantityString(R.plurals.song_count, n, n)
+    }
+    SAVE_COUNT.find(raw)?.let {
+        val n = it.groupValues[1].replace(Regex("[,.]"), "").toLongOrNull() ?: return raw
+        val shown = NumberFormat.getIntegerInstance().format(n)
+        return context.resources.getQuantityString(R.plurals.save_count, if (n == 1L) 1 else 2, shown)
+    }
+    return raw
 }
 
 fun formatTrackLength(ms: Long): String {
