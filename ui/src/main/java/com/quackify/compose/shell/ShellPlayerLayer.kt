@@ -104,6 +104,7 @@ internal class ShellPlayerEnv(
     val openArtist: (String, String) -> Unit,
     val openShow: (String) -> Unit,
     val shareEntity: (String) -> Unit,
+    val onShowCredits: ((String) -> Unit)? = null,
     val copyTrackTitle: (String) -> Unit = {},
 )
 
@@ -442,6 +443,21 @@ private fun NowPlayingScreenLayer(
         onQueue = { env.flags.isQueueSheetOpen = true },
         onDevice = { env.flags.isDeviceSheetOpen = true },
         onShare = { playbackState?.trackUri?.takeIf { it.isNotBlank() }?.let { uri -> env.shareEntity(uri) } },
+        onShowCredits = env.onShowCredits?.let { load ->
+            val uri = playbackState?.trackUri.orEmpty()
+            if (uri.startsWith("spotify:track:")) {
+                {
+                    env.local.creditsTrack = TrackItem(
+                        title = env.currentTrackTitle,
+                        artist = env.currentArtist,
+                        uri = uri,
+                        imageUrl = env.currentCoverUrl.takeIf { it.isNotBlank() },
+                    )
+                    env.flags.isCreditsOpen = true
+                    load(uri)
+                }
+            } else null
+        },
         onTitleClick = {
             env.setIsPlayerExpanded(false)
             env.openAlbum(env.currentTrackTitle, env.currentArtist, env.resolvedAlbumUri)

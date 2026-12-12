@@ -315,6 +315,7 @@ internal class ShellHosts(
         openArtist = openArtist,
         openShow = openShow,
         shareEntity = shareEntity,
+        onShowCredits = onShowCredits,
         copyTrackTitle = copyTrackTitle,
     )
 

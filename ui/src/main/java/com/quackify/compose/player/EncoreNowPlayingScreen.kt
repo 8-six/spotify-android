@@ -364,6 +364,7 @@ fun EncoreNowPlayingScreen(
     onQueueClick: () -> Unit,
     onDeviceClick: () -> Unit,
     onShareClick: () -> Unit = {},
+    onShowCredits: (() -> Unit)? = null,
     onTitleClick: () -> Unit = {},
     onTitleLongClick: (() -> Unit)? = null,
     onArtistClick: () -> Unit = {},
@@ -1110,6 +1111,7 @@ fun EncoreNowPlayingScreen(
                     previewLyricVisible = previewLyricVisible,
                     previewTranscriptVisible = previewTranscriptVisible,
                     showAboutArtist = showAboutArtist,
+                    onShowCredits = onShowCredits,
                     artistName = effectiveArtistName,
                     monthlyListeners = effectiveMonthlyListeners,
                     artistBio = effectiveArtistBio,
@@ -1477,6 +1479,11 @@ fun EncoreNowPlayingScreen(
                                 modifier = Modifier.graphicsLayer { alpha = idleChromeAlpha }
                             )
 
+                            if (!isEpisode && onShowCredits != null) {
+                                Spacer(modifier = Modifier.height(EncoreSpacers.Base))
+                                NowPlayingCreditsCard(onClick = onShowCredits)
+                            }
+
                             if (isEpisode) {
                                 Spacer(modifier = Modifier.height(EncoreSpacers.Base))
                                 NowPlayingEpisodeCommentsCard(
@@ -1814,6 +1821,11 @@ fun EncoreNowPlayingScreen(
                                             onArtistClick = onArtistClick,
                                             isPodcastPublisher = isEpisode
                                         )
+
+                                        if (!isEpisode && onShowCredits != null) {
+                                            Spacer(modifier = Modifier.height(EncoreSpacers.Base))
+                                            NowPlayingCreditsCard(onClick = onShowCredits)
+                                        }
 
                                         if (isEpisode) {
                                             Spacer(modifier = Modifier.height(EncoreSpacers.Base))
@@ -3762,6 +3774,7 @@ private fun TabletFullscreenNowPlaying(
     previewLyricVisible: Boolean,
     previewTranscriptVisible: Boolean,
     showAboutArtist: Boolean,
+    onShowCredits: (() -> Unit)?,
     artistName: String,
     monthlyListeners: String,
     artistBio: String,
@@ -4057,6 +4070,11 @@ private fun TabletFullscreenNowPlaying(
                         modifier = Modifier.revealAt(reveal, REVEAL_CONTROLS_DELAY_MS / REVEAL_MS.toFloat())
                             .graphicsLayer { alpha = idleChromeAlpha }
                     )
+
+                    if (!isEpisode && onShowCredits != null) {
+                        Spacer(modifier = Modifier.height(EncoreSpacers.Base))
+                        NowPlayingCreditsCard(onClick = onShowCredits)
+                    }
 
                     if (isEpisode) {
                         Spacer(modifier = Modifier.height(EncoreSpacers.Base))
@@ -5016,6 +5034,37 @@ private fun NowPlayingLyricsCard(
  * same card as "About the show" with the publisher in place of the artist
  * and no verified badge.
  */
+/** A one-row card that opens the credits sheet for the playing song. */
+@Composable
+private fun NowPlayingCreditsCard(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .clip(RoundedCornerShape(EncoreCornerRadii.Larger3))
+            .background(EncoreColors.Card)
+            .clickable(onClick = onClick)
+            .heightIn(min = 56.dp)
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = stringResource(R.string.credits),
+            style = EncoreTheme.typography.titleMedium.copy(
+                fontWeight = FontWeight.Bold,
+                color = Color.White
+            ),
+            modifier = Modifier.weight(1f)
+        )
+        Icon(
+            painter = painterResource(R.drawable.encore_icon_chevron_right_24),
+            contentDescription = null,
+            tint = EncoreColors.TextSecondary,
+            modifier = Modifier.size(24.dp)
+        )
+    }
+}
+
 @Composable
 private fun NowPlayingAboutArtistCard(
     artist: String,
