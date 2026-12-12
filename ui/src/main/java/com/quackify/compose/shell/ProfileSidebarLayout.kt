@@ -17,7 +17,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -97,8 +99,17 @@ internal fun ProfileSidebarLayout(
                 }
             },
         ) {
+            // The official app pushes the page along with the drawer edge instead of
+            // sliding the drawer over a fixed page; the scrim still dims the page.
+            val sidebarPx = with(LocalDensity.current) { sidebarWidth.toPx() }
             Box(
-                Modifier.fillMaxSize().then(
+                Modifier.fillMaxSize().graphicsLayer {
+                    val offset = state.currentOffset
+                    if (!offset.isNaN()) {
+                        translationX = (sidebarPx + offset).coerceIn(0f, sidebarPx) *
+                            if (direction == LayoutDirection.Rtl) -1f else 1f
+                    }
+                }.then(
                     if (visible) Modifier.clearAndSetSemantics { hideFromAccessibility() } else Modifier
                 )
             ) {

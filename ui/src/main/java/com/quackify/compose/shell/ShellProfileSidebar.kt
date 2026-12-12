@@ -14,6 +14,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -27,15 +28,24 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.quackify.backend.core.auth.EncoreAuth
 import com.quackify.compose.R
 import com.quackify.compose.components.EncoreProfileAvatar
 import com.quackify.compose.theme.EncoreColors
 import com.quackify.compose.theme.EncoreTheme
 
+/** Spotify Premium's lilac pill; no Encore token carries it yet. */
+private val PremiumLilac = Color(0xFFC9B8F2)
+
 @Composable
 internal fun ShellProfileSidebar(env: ShellSheetsEnv, onDismiss: () -> Unit) {
     val accountsLocked = EncoreAuth.customSpDc(env.context)
+    // The stored account product, when the session saved one: the badge
+    // only shows a plan the device already knows.
+    val planName = EncoreAuth.account(env.context)?.product
+        ?.takeIf { it.isNotBlank() }
+        ?.replaceFirstChar { it.uppercase() }
     val textPrimary = EncoreColors.TextPrimary
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
         Column(
@@ -101,39 +111,60 @@ internal fun ShellProfileSidebar(env: ShellSheetsEnv, onDismiss: () -> Unit) {
                             modifier = Modifier.size(20.dp),
                         )
                     }
-                    Text(
-                        text = stringResource(R.string.switch_account),
-                        style = EncoreTheme.typography.bodyMedium,
-                        color = textPrimary,
-                    )
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.add_account),
+                            style = EncoreTheme.typography.bodyMedium,
+                            color = textPrimary,
+                        )
+                        Text(
+                            text = stringResource(R.string.add_account_subtitle),
+                            style = EncoreTheme.typography.bodySmall,
+                            color = EncoreColors.TextSecondary,
+                        )
+                    }
                 }
             }
         }
 
-        SidebarItem(R.string.notifications, R.drawable.encore_icon_notifications_active_24, env.activityUnread) {
+        // No standalone premium or stats destination exists: the plan
+        // lives in Settings' account section, and the stats live inside
+        // History (Recentes below), so only the premium row opens one.
+        SidebarItem(
+            R.string.your_premium,
+            R.drawable.encore_icon_spotify_24,
+            badgeText = planName,
+            iconTint = Color.Unspecified,
+        ) {
             onDismiss()
-            env.navController.openActivity()
-            env.onOpenActivity?.invoke()
-        }
-        SidebarItem(R.string.friend_activity, R.drawable.encore_icon_people_24) {
-            onDismiss()
-            env.navController.openFriendActivity()
-            env.onOpenFriendActivity?.invoke()
-        }
-        SidebarItem(R.string.whats_new_lowercase, R.drawable.encore_icon_notification_new_24, env.whatsNewUnread) {
-            onDismiss()
-            env.pushCurrentState()
-            env.setCurrentScreen(ShellScreen.NOTIFICATIONS)
+            env.handleOpenSettings()
         }
         SidebarItem(
-            R.string.listening_history_lowercase,
-            R.drawable.encore_icon_recently_played_24,
+            R.string.recents,
+            R.drawable.encore_icon_time_24,
             enabled = !accountsLocked,
         ) {
             onDismiss()
             env.pushCurrentState()
             env.setCurrentScreen(ShellScreen.HISTORY)
             env.onOpenHistory?.invoke()
+        }
+        // Notifications (the activity feed) and What's new (new releases)
+        // are different screens with different feeds, so both rows stay.
+        SidebarItem(R.string.notifications, R.drawable.encore_icon_notifications_active_24, env.activityUnread) {
+            onDismiss()
+            env.navController.openActivity()
+            env.onOpenActivity?.invoke()
+        }
+        SidebarItem(R.string.whats_new_lowercase, R.drawable.encore_icon_notification_new_24, env.whatsNewUnread) {
+            onDismiss()
+            env.pushCurrentState()
+            env.setCurrentScreen(ShellScreen.NOTIFICATIONS)
+        }
+        SidebarItem(R.string.friend_activity, R.drawable.encore_icon_people_24) {
+            onDismiss()
+            env.navController.openFriendActivity()
+            env.onOpenFriendActivity?.invoke()
         }
         SidebarItem(R.string.settings_and_privacy, R.drawable.encore_icon_tune_24) {
             onDismiss()
@@ -148,9 +179,11 @@ private fun SidebarItem(
     icon: Int,
     unread: Boolean = false,
     enabled: Boolean = true,
+    badgeText: String? = null,
+    iconTint: Color? = null,
     onClick: () -> Unit,
 ) {
-    val tint = if (enabled) EncoreColors.TextPrimary else EncoreColors.TextDisabled
+    val tint = iconTint ?: if (enabled) EncoreColors.TextPrimary else EncoreColors.TextDisabled
     val unreadLabel = stringResource(R.string.sidebar_unread)
     Row(
         modifier = Modifier.fillMaxWidth()
@@ -163,6 +196,18 @@ private fun SidebarItem(
     ) {
         Icon(painterResource(icon), contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
         Text(stringResource(title), Modifier.weight(1f), color = tint, style = EncoreTheme.typography.bodyMedium)
+        if (!badgeText.isNullOrBlank()) {
+            Box(
+                Modifier.clip(RoundedCornerShape(50)).background(PremiumLilac)
+                    .padding(horizontal = 8.dp, vertical = 2.dp)
+            ) {
+                Text(
+                    text = badgeText,
+                    style = EncoreTheme.typography.bodySmallBold.copy(fontSize = 11.sp),
+                    color = Color.Black,
+                )
+            }
+        }
         if (unread) Box(Modifier.size(8.dp).background(EncoreColors.Green, CircleShape))
     }
 }

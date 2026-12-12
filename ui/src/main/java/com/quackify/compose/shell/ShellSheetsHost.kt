@@ -222,6 +222,17 @@ internal fun ShellSheetsHost(env: ShellSheetsEnv) {
         uri = active.playlistUri,
     )
 
+    val queueCanShuffle = if (playbackState?.controllingRemote == true) {
+        playbackState?.remoteCanShuffle ?: true
+    } else {
+        playbackState?.canShuffle ?: true
+    }
+    val queueCanRepeat = if (playbackState?.controllingRemote == true) {
+        playbackState?.remoteCanRepeat ?: true
+    } else {
+        playbackState?.canRepeat ?: true
+    }
+
     ShellSheets(
         flags = SheetFlags(
                 accounts = flags.isAccountsSheetOpen,
@@ -254,6 +265,15 @@ internal fun ShellSheetsHost(env: ShellSheetsEnv) {
         currentTrackUri = currentTrackUri,
         currentTrackCoverUrl = env.currentCoverUrl.takeIf { it.isNotBlank() },
         currentTrackIsExplicit = playbackState?.explicit ?: false,
+        isPlaying = playbackState?.isPlaying ?: local.isPlaying,
+        shuffleMode = playbackState?.shuffleMode ?: local.shuffleMode,
+        repeatMode = playbackState?.repeatMode ?: local.repeatMode,
+        canShuffle = queueCanShuffle,
+        canRepeat = queueCanRepeat,
+        onPlayPauseClick = { if (env.playerListener != null) env.playerListener.onPlayPause() else local.isPlaying = !local.isPlaying },
+        onShuffleClick = { if (env.playerListener != null) env.playerListener.onShuffleToggle() else local.shuffleMode = local.shuffleMode.next() },
+        onRepeatClick = { if (env.playerListener != null) env.playerListener.onRepeatToggle() else local.repeatMode = local.repeatMode.next() },
+        onOpenSleepTimer = { flags.isSleepTimerOpen = true },
         playlistEntity = playlistEntity,
         playlistEditable = active.playlistUri.startsWith("spotify:playlist:") && env.playlistDetail?.editable == true,
         playlistSaved = if (active.playlistUri.startsWith("spotify:playlist:")) env.playlistSaved else null,

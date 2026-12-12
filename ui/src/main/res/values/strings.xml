@@ -1001,4 +1001,12 @@
     <string name="album_with_artist">Album • %1$s</string>
     <string name="album_with_year_artist">Album • %1$s • %2$s</string>
     <string name="couldn_t_load_your_library">Couldn\'t load your library</string>
+    <string name="next_from_context">Next from: %1$s</string>
+    <string name="queue_shuffle">Shuffle</string>
+    <string name="queue_repeat">Repeat</string>
+    <string name="queue_timer">Timer</string>
+    <string name="credits_song_title">Song credits</string>
+    <string name="report_credit_error">Report an error</string>
+    <string name="add_account_subtitle">Add a child or someone else</string>
+    <string name="your_premium">Your Premium</string>
 </resources>

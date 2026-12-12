@@ -27,6 +27,8 @@ import com.quackify.compose.sheets.TrackOptionsSheet
 import com.quackify.compose.sheets.toEncoreDevice
 import com.quackify.backend.core.store.StreamSource
 import com.quackify.compose.components.QuackifyToastState
+import com.quackify.compose.components.RepeatMode
+import com.quackify.compose.components.ShuffleMode
 
 internal data class SheetFlags(
     val accounts: Boolean = false,
@@ -92,6 +94,15 @@ internal fun ShellSheets(
     sortDirection: SortDirection = SortDirection.DESCENDING,
     sleepTimer: SleepTimerOption?,
     sleepTimerEndsAtMs: Long = 0L,
+    isPlaying: Boolean = false,
+    shuffleMode: ShuffleMode = ShuffleMode.OFF,
+    repeatMode: RepeatMode = RepeatMode.OFF,
+    canShuffle: Boolean = true,
+    canRepeat: Boolean = true,
+    onPlayPauseClick: () -> Unit = {},
+    onShuffleClick: () -> Unit = {},
+    onRepeatClick: () -> Unit = {},
+    onOpenSleepTimer: () -> Unit = {},
     savedAccounts: List<EncoreAuth.Account>,
     activeAccountId: String,
     isFolder: Boolean = false,
@@ -300,6 +311,15 @@ internal fun ShellSheets(
         onHideRecommendation = onHideRecommendation,
         onReorderQueue = onReorderQueue,
         onSleepTimerSelected = onSleepTimerSelected,
+        isPlaying = isPlaying,
+        shuffleMode = shuffleMode,
+        repeatMode = repeatMode,
+        canShuffle = canShuffle,
+        canRepeat = canRepeat,
+        onPlayPauseClick = onPlayPauseClick,
+        onShuffleClick = onShuffleClick,
+        onRepeatClick = onRepeatClick,
+        onOpenSleepTimer = onOpenSleepTimer,
     )
 }
 
@@ -538,6 +558,15 @@ private fun ShellLibrarySheets(
     onHideRecommendation: (TrackItem) -> Unit = {},
     onReorderQueue: (List<TrackItem>) -> Unit,
     onSleepTimerSelected: (SleepTimerOption) -> Unit,
+    isPlaying: Boolean = false,
+    shuffleMode: ShuffleMode = ShuffleMode.OFF,
+    repeatMode: RepeatMode = RepeatMode.OFF,
+    canShuffle: Boolean = true,
+    canRepeat: Boolean = true,
+    onPlayPauseClick: () -> Unit = {},
+    onShuffleClick: () -> Unit = {},
+    onRepeatClick: () -> Unit = {},
+    onOpenSleepTimer: () -> Unit = {},
 ) {
     LibrarySortSheet(
         isOpen = flags.sort,
@@ -590,6 +619,19 @@ private fun ShellLibrarySheets(
             onRemoveFromQueue = onRemoveFromQueue,
             onHideRecommendation = onHideRecommendation,
             onReorderQueue = onReorderQueue,
+            isPlaying = isPlaying,
+            shuffleMode = shuffleMode,
+            repeatMode = repeatMode,
+            canShuffle = canShuffle,
+            canRepeat = canRepeat,
+            isSleepTimerActive = sleepTimer != null && sleepTimer != SleepTimerOption.Off,
+            onPlayPauseClick = onPlayPauseClick,
+            onShuffleClick = onShuffleClick,
+            onRepeatClick = onRepeatClick,
+            onSleepTimerClick = {
+                onDismissQueue()
+                onOpenSleepTimer()
+            },
             toastState = toastState
         )
     }

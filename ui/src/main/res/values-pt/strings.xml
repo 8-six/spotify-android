@@ -976,4 +976,12 @@
     <string name="album_with_artist">Álbum • %1$s</string>
     <string name="album_with_year_artist">Álbum • %1$s • %2$s</string>
     <string name="couldn_t_load_your_library">Não foi possível carregar sua biblioteca</string>
+    <string name="next_from_context">Próximo de: %1$s</string>
+    <string name="queue_shuffle">Ordem aleatória</string>
+    <string name="queue_repeat">Repetir</string>
+    <string name="queue_timer">Timer</string>
+    <string name="credits_song_title">Créditos da música</string>
+    <string name="report_credit_error">Notificar erro</string>
+    <string name="add_account_subtitle">Adicionar uma criança ou outra pessoa</string>
+    <string name="your_premium">Seu Premium</string>
 </resources>

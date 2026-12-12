@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -40,13 +41,15 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.quackify.compose.R
 import com.quackify.compose.components.EncoreExplicitTag
 import com.quackify.compose.components.EncoreIconButton
-import com.quackify.compose.components.EncorePlayIndicator
+import com.quackify.compose.components.RepeatMode
+import com.quackify.compose.components.ShuffleMode
 import com.quackify.compose.components.EncoreArtworkImage
 import com.quackify.compose.components.QuackifyToastHost
 import com.quackify.compose.components.QuackifyToastState
@@ -82,6 +85,16 @@ fun EncoreQueueSheet(
     onRemoveFromQueue: (TrackItem) -> Unit = {},
     onHideRecommendation: (TrackItem) -> Unit = {},
     onReorderQueue: (List<TrackItem>) -> Unit = {},
+    isPlaying: Boolean = false,
+    shuffleMode: ShuffleMode = ShuffleMode.OFF,
+    repeatMode: RepeatMode = RepeatMode.OFF,
+    canShuffle: Boolean = true,
+    canRepeat: Boolean = true,
+    isSleepTimerActive: Boolean = false,
+    onPlayPauseClick: () -> Unit = {},
+    onShuffleClick: () -> Unit = {},
+    onRepeatClick: () -> Unit = {},
+    onSleepTimerClick: () -> Unit = {},
     toastState: QuackifyToastState? = null,
     modifier: Modifier = Modifier
 ) {
@@ -201,10 +214,13 @@ fun EncoreQueueSheet(
                             }
                         }
 
-                        EncorePlayIndicator(
-                            isPlaying = true,
-                            color = EncoreColors.Green,
-                            size = 14.dp
+                        EncoreIconButton(
+                            iconRes = if (isPlaying) R.drawable.encore_icon_pause_24 else R.drawable.encore_icon_play_24,
+                            contentDescription = stringResource(if (isPlaying) R.string.pause else R.string.play),
+                            onClick = onPlayPauseClick,
+                            size = 48.dp,
+                            iconSize = 24.dp,
+                            tint = EncoreColors.TextPrimary
                         )
                     }
 
@@ -216,7 +232,7 @@ fun EncoreQueueSheet(
                         Text(
                             text = when {
                                 nextFromContext.isNotEmpty() && queueSourceContext.isNotBlank() ->
-                                    "Next from: $queueSourceContext"
+                                    stringResource(R.string.next_from_context, queueSourceContext)
                                 userQueue.isNotEmpty() -> stringResource(R.string.next_in_queue)
                                 else -> stringResource(R.string.next_up)
                             },
@@ -255,6 +271,50 @@ fun EncoreQueueSheet(
                 }
             }
 
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = EncoreSpacers.Base, vertical = EncoreSpacers.Tighter),
+                horizontalArrangement = Arrangement.spacedBy(EncoreSpacers.Tighter2)
+            ) {
+                QueueControlButton(
+                    iconRes = R.drawable.encore_icon_shuffle_24,
+                    label = stringResource(R.string.queue_shuffle),
+                    contentDescription = stringResource(
+                        if (shuffleMode == ShuffleMode.OFF) R.string.shuffle_off else R.string.shuffle_on
+                    ),
+                    isActive = shuffleMode != ShuffleMode.OFF,
+                    enabled = canShuffle,
+                    onClick = onShuffleClick
+                )
+                QueueControlButton(
+                    iconRes = if (repeatMode == RepeatMode.REPEAT_ONE) {
+                        R.drawable.encore_icon_repeat_once_24
+                    } else {
+                        R.drawable.encore_icon_repeat_24
+                    },
+                    label = stringResource(R.string.queue_repeat),
+                    contentDescription = stringResource(
+                        when (repeatMode) {
+                            RepeatMode.OFF -> R.string.repeat_off
+                            RepeatMode.REPEAT_ALL -> R.string.repeat_all_on
+                            RepeatMode.REPEAT_ONE -> R.string.repeat_one_on
+                        }
+                    ),
+                    isActive = repeatMode != RepeatMode.OFF,
+                    enabled = canRepeat,
+                    onClick = onRepeatClick
+                )
+                QueueControlButton(
+                    iconRes = R.drawable.encore_icon_time_24,
+                    label = stringResource(R.string.queue_timer),
+                    contentDescription = stringResource(R.string.sleep_timer),
+                    isActive = isSleepTimerActive,
+                    enabled = true,
+                    onClick = onSleepTimerClick
+                )
+            }
+
             if (toastState != null && toastState.entries.isNotEmpty()) {
                 QuackifyToastHost(
                     state = toastState,
@@ -264,6 +324,48 @@ fun EncoreQueueSheet(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun RowScope.QueueControlButton(
+    iconRes: Int,
+    label: String,
+    contentDescription: String,
+    isActive: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit
+) {
+    val tint = when {
+        !enabled -> EncoreColors.TextDisabled
+        isActive -> EncoreColors.Green
+        else -> EncoreColors.TextPrimary
+    }
+    Column(
+        modifier = Modifier
+            .weight(1f)
+            .heightIn(min = 64.dp)
+            .clip(RoundedCornerShape(EncoreCornerRadii.Larger2))
+            .background(EncoreColors.Card)
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = EncoreSpacers.Tighter4, vertical = EncoreSpacers.Tighter2),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Icon(
+            painter = painterResource(id = iconRes),
+            contentDescription = contentDescription,
+            tint = tint,
+            modifier = Modifier.size(24.dp)
+        )
+        Spacer(modifier = Modifier.height(EncoreSpacers.Tighter4))
+        Text(
+            text = label,
+            style = EncoreTheme.typography.marginalBold.copy(color = tint),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center
+        )
     }
 }
 

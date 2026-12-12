@@ -1,5 +1,6 @@
 package com.quackify.compose.sheets
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.activity.compose.BackHandler
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -18,25 +20,31 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.quackify.compose.components.EncoreArtworkImage
+import com.quackify.compose.share.Share
 import com.quackify.backend.model.Credits
 import com.quackify.compose.theme.EncoreColors
 import com.quackify.compose.theme.EncoreSpacers
 import com.quackify.compose.theme.EncoreTheme
 import androidx.compose.ui.res.stringResource
 import com.quackify.compose.R
+
+private const val SpotifySupportUrl = "https://support.spotify.com/contact-spotify-support/"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -51,6 +59,7 @@ fun CreditsSheet(
     modifier: Modifier = Modifier
 ) {
     if (!isOpen) return
+    val context = LocalContext.current
 
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
@@ -90,7 +99,7 @@ fun CreditsSheet(
                 Spacer(modifier = Modifier.width(14.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = stringResource(R.string.credits),
+                        text = stringResource(R.string.credits_song_title),
                         style = EncoreTheme.typography.marginal.copy(color = EncoreColors.TextSecondary)
                     )
                     Text(
@@ -187,6 +196,18 @@ fun CreditsSheet(
                         )
                     }
                 }
+            }
+
+            OutlinedButton(
+                onClick = { Share.openUrl(context, SpotifySupportUrl) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp),
+                shape = RoundedCornerShape(50),
+                border = BorderStroke(1.dp, EncoreColors.Divider),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = EncoreColors.TextPrimary)
+            ) {
+                Text(text = stringResource(R.string.report_credit_error))
             }
 
             Spacer(modifier = Modifier.height(24.dp))

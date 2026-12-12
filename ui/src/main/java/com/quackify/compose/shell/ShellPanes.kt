@@ -558,7 +558,21 @@ internal fun ShellAlbumPane(
             isSaved = albumSaved,
             onLikeToggle = onAlbumLikeToggle,
             onArtistClick = { artist -> openArtist(artist, albumDetail?.artistUri.orEmpty()) },
-            onAlbumClick = { release -> openAlbum(release.title, activeAlbumArtist, release.uri) }
+            onAlbumClick = { release -> openAlbum(release.title, activeAlbumArtist, release.uri) },
+            shuffleMode = shuffleMode,
+            onShuffleClick = {
+                val first = albumTracks.orEmpty().firstOrNull { it.uri.isNotEmpty() }
+                if (!offlineBlocked() && first != null && activeAlbumUri.startsWith("spotify:album:") && playerListener != null) {
+                    onPlaybackOrigin(PlaybackOrigin(ShellScreen.ALBUM, activeAlbumTitle))
+                    if (currentContextUri == activeAlbumUri) {
+                        // This album already owns the queue: flip the real
+                        // shuffle mode instead of restarting playback.
+                        playerListener.onShuffleToggle()
+                    } else {
+                        playerListener.onShufflePlay(activeAlbumUri, first.uri)
+                    }
+                }
+            }
         )
     }
 }

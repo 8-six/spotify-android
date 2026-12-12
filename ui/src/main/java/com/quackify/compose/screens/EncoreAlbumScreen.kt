@@ -50,6 +50,7 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -65,6 +66,7 @@ import com.quackify.compose.components.matchesCurrentContext
 import com.quackify.compose.components.EncoreFastScroll
 import com.quackify.compose.components.EncoreHeartButton
 import com.quackify.compose.components.EncoreIconButton
+import com.quackify.compose.components.ShuffleMode
 import com.quackify.compose.components.EncorePlayButton
 import com.quackify.compose.components.EncorePlayIndicator
 import com.quackify.compose.components.EncoreArtworkImage
@@ -76,6 +78,7 @@ import com.quackify.compose.theme.EncoreAnimation
 import com.quackify.compose.format.formatCollectionDuration
 import com.quackify.compose.format.formatExactCount
 import com.quackify.backend.model.collectionDuration
+import com.quackify.compose.downloads.TrackDownloads
 import com.quackify.compose.playlist.TrackItem
 import com.quackify.compose.theme.EncoreColors
 import com.quackify.compose.theme.EncoreAppTheme
@@ -116,6 +119,8 @@ fun EncoreAlbumScreen(
     moreByArtist: List<ArtistRelease>? = null,
     onBackClick: () -> Unit = {},
     onPlayPauseClick: () -> Unit = {},
+    shuffleMode: ShuffleMode = ShuffleMode.OFF,
+    onShuffleClick: () -> Unit = {},
     onTrackSelect: (TrackItem) -> Unit = {},
     onTrackOptionsClick: (TrackItem) -> Unit = {},
     onTrackLikeToggle: (TrackItem) -> Unit = {},
@@ -139,8 +144,19 @@ fun EncoreAlbumScreen(
 ) {
     val rowBelongsToThisAlbum = matchesCurrentContext(currentContextUri, contextUri)
     val density = LocalDensity.current
-    var isDownloaded by remember { mutableStateOf(false) }
-    var isShuffle by remember { mutableStateOf(false) }
+    // The header's download mark mirrors the playlist screen: it lights
+    // once the album's leading three tracks have all landed, and the tap
+    // queues whichever of them has not flown yet.
+    val downloadContext = LocalContext.current
+    val downloadRegistry = TrackDownloads.rememberRegistry(downloadContext)
+    val leadingDownloads = remember(tracks, discs) {
+        (tracks.ifEmpty { discs.orEmpty().flatMap { it.tracks } })
+            .filter { it.uri.startsWith("spotify:track:") }
+            .take(3)
+    }
+    val isDownloaded = leadingDownloads.isNotEmpty() &&
+        leadingDownloads.all { leading -> downloadRegistry.any { it.uri == leading.uri } }
+    val shuffleActive = rowBelongsToThisAlbum && shuffleMode != ShuffleMode.OFF
     val bottomPadding = rememberBottomPadding()
     val listState = rememberLazyListState()
 
@@ -420,22 +436,17 @@ fun EncoreAlbumScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(16.dp)
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(32.dp)
-                                        .clip(CircleShape)
-                                        .clickable { isDownloaded = !isDownloaded },
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        painter = painterResource(
-                                            id = if (isDownloaded) R.drawable.encore_icon_downloaded_24 else R.drawable.encore_icon_download_24
-                                        ),
-                                        contentDescription = if (isDownloaded) stringResource(R.string.downloaded) else stringResource(R.string.download),
-                                        tint = if (isDownloaded) EncoreColors.Green else EncoreColors.TextSecondary,
-                                        modifier = Modifier.size(24.dp)
-                                    )
-                                }
+                                EncoreIconButton(
+                                    iconRes = if (isDownloaded) R.drawable.encore_icon_downloaded_24 else R.drawable.encore_icon_download_24,
+                                    contentDescription = if (isDownloaded) stringResource(R.string.downloaded) else stringResource(R.string.download),
+                                    onClick = {
+                                        leadingDownloads.forEach { leading ->
+                                            TrackDownloads.enqueue(downloadContext, leading)
+                                        }
+                                    },
+                                    tint = if (isDownloaded) EncoreColors.Green else EncoreColors.TextSecondary,
+                                    iconSize = 24.dp
+                                )
 
                                 Box(
                                     modifier = Modifier
@@ -474,20 +485,17 @@ fun EncoreAlbumScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(16.dp)
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(36.dp)
-                                        .clip(CircleShape)
-                                        .clickable { isShuffle = !isShuffle },
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        painter = painterResource(id = R.drawable.encore_icon_shuffle_24),
-                                        contentDescription = stringResource(R.string.shuffle),
-                                        tint = if (isShuffle) EncoreColors.Green else EncoreColors.TextSecondary,
-                                        modifier = Modifier.size(24.dp)
-                                    )
-                                }
+                                EncoreIconButton(
+                                    iconRes = if (shuffleActive && shuffleMode == ShuffleMode.SMART_SHUFFLE) {
+                                        R.drawable.encore_icon_shuffle_smart_24
+                                    } else {
+                                        R.drawable.encore_icon_shuffle_24
+                                    },
+                                    contentDescription = stringResource(R.string.shuffle),
+                                    onClick = onShuffleClick,
+                                    tint = if (shuffleActive) EncoreColors.Green else EncoreColors.TextSecondary,
+                                    iconSize = 24.dp
+                                )
 
                                 Box(
                                     modifier = Modifier
@@ -618,29 +626,6 @@ fun EncoreAlbumScreen(
                         )
                     }
 
-                    if (copyrightNotice.isNotBlank()) {
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Text(
-                            text = copyrightNotice,
-                            style = EncoreTheme.typography.marginal.copy(
-                                fontSize = 10.sp,
-                                lineHeight = 14.sp,
-                                color = EncoreColors.TextSecondary
-                            )
-                        )
-                    }
-
-                    if (phonographicNotice.isNotBlank()) {
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = phonographicNotice,
-                            style = EncoreTheme.typography.marginal.copy(
-                                fontSize = 10.sp,
-                                lineHeight = 14.sp,
-                                color = EncoreColors.TextSecondary
-                            )
-                        )
-                    }
                 }
             }
 
@@ -698,6 +683,40 @@ fun EncoreAlbumScreen(
                                     style = EncoreTheme.typography.marginal.copy(color = EncoreColors.TextSecondary)
                                 )
                             }
+                        }
+                    }
+                }
+            }
+
+            if (copyrightNotice.isNotBlank() || phonographicNotice.isNotBlank()) {
+                item(key = "album_copyright") {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 20.dp)
+                    ) {
+                        if (copyrightNotice.isNotBlank()) {
+                            Text(
+                                text = copyrightNotice,
+                                style = EncoreTheme.typography.marginal.copy(
+                                    fontSize = 10.sp,
+                                    lineHeight = 14.sp,
+                                    color = EncoreColors.TextSecondary
+                                )
+                            )
+                        }
+                        if (phonographicNotice.isNotBlank()) {
+                            if (copyrightNotice.isNotBlank()) {
+                                Spacer(modifier = Modifier.height(4.dp))
+                            }
+                            Text(
+                                text = phonographicNotice,
+                                style = EncoreTheme.typography.marginal.copy(
+                                    fontSize = 10.sp,
+                                    lineHeight = 14.sp,
+                                    color = EncoreColors.TextSecondary
+                                )
+                            )
                         }
                     }
                 }
