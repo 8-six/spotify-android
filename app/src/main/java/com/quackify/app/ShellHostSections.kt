@@ -113,6 +113,8 @@ internal fun MainActivity.rememberHomeFeedData(): ShellHomeData {
     val likedSongsTitle = stringResource(R.string.liked_songs)
     val recentlyPlayedTitle = stringResource(R.string.recently_played)
     val favoriteArtistsTitle = stringResource(R.string.your_favorite_artist)
+    val homeSongTag = stringResource(R.string.home_badge_song)
+    val homeEpisodeTag = stringResource(R.string.home_badge_episode)
     val episodeProgress = remember(playHistory, episodeProgressSignal) {
         val fractions = HashMap<String, Float>()
         playHistory.map { it.item.uri }
@@ -146,9 +148,11 @@ internal fun MainActivity.rememberHomeFeedData(): ShellHomeData {
         likedSongsTitle,
         recentlyPlayedTitle,
         favoriteArtistsTitle,
+        homeSongTag,
+        homeEpisodeTag,
     ) {
         listOfNotNull(
-            playHistory.map { it.item }.toRecentlyPlayedShelf(recentlyPlayedTitle) { episodeProgress[it] },
+            playHistory.map { it.item }.toRecentlyPlayedShelf(recentlyPlayedTitle, songTag = homeSongTag, episodeTag = homeEpisodeTag) { episodeProgress[it] },
             favoriteArtistsOf(playHistory).toFavoriteArtistsShelf(
                 favoriteArtistsTitle,
                 homeArtistImages,
