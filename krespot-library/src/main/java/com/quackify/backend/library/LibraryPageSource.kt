@@ -290,19 +290,21 @@ object LibraryPageSource {
                 pinnable = pinnable,
                 count = data.optInt("count"),
             )
-            "Playlist" -> ShelfItem(
-                uri = uri,
-                title = name,
-                subtitle = "Playlist • " + (
-                    data.optJSONObject("ownerV2")?.optJSONObject("data")?.optString("name").orEmpty()
-                        .plainText().ifBlank { "Unknown" }
-                    ),
-                kind = ShelfKind.PLAYLIST,
-                imageUrl = GraphQl.entityImage(data),
-                colorHex = GraphQl.entityColor(data),
-                pinned = pinned,
-                pinnable = pinnable,
-            )
+            "Playlist" -> {
+                val ownerName = data.optJSONObject("ownerV2")?.optJSONObject("data")?.optString("name").orEmpty()
+                    .plainText()
+                ShelfItem(
+                    uri = uri,
+                    title = name,
+                    subtitle = "Playlist • " + ownerName.ifBlank { "Unknown" },
+                    kind = ShelfKind.PLAYLIST,
+                    imageUrl = GraphQl.entityImage(data),
+                    colorHex = GraphQl.entityColor(data),
+                    pinned = pinned,
+                    pinnable = pinnable,
+                    ownerName = ownerName,
+                )
+            }
             "Album" -> ShelfItem(
                 uri = uri,
                 title = name,

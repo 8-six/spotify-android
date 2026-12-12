@@ -52,6 +52,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.quackify.backend.model.PlaylistChoice
 import com.quackify.compose.R
 import com.quackify.compose.components.EncoreChip
 import com.quackify.compose.components.EncoreIconButton
@@ -94,7 +95,8 @@ data class LibraryItem(
     val isDownloaded: Boolean = false,
     val uri: String = "",
     val imageUrl: String? = null,
-    val coverGradient: List<Color> = listOf(Color(0xFF2E77D0), Color(0xFF1E3264))
+    val coverGradient: List<Color> = listOf(Color(0xFF2E77D0), Color(0xFF1E3264)),
+    val ownerName: String = ""
 )
 
 /** Sub-filters under the Playlists chip (Spotify reference 2-06/2-07). */
@@ -103,16 +105,32 @@ enum class PlaylistSubFilter { ALL, CREATED_BY_YOU, RECOMMENDED_BY_SPOTIFY }
 enum class PlaylistOrigin { CREATED_BY_YOU, RECOMMENDED_BY_SPOTIFY }
 
 /**
- * Where a playlist came from, from data the row already carries: the library
- * page writes the owner into the subtitle as "Playlist • <owner>"
- * (LibraryPageSource), so the segment after the bullet is the owner name.
- * Own playlists name the signed-in user; Spotify mixes name Spotify.
- * Liked Songs is a pseudo-playlist whose subtitle carries a song count
- * instead of an owner; it is the user's own collection. Anything else
+ * Where a playlist came from.
+ *
+ * [LibraryItem.ownerName] is the primary signal when present: "Spotify"
+ * means recommended, the signed-in user's own display name means created
+ * by you, and any other owner is neither — the subtitle is not consulted
+ * then. Liked Songs has no owner; it is recognised by uri (the canonical
+ * collection uri, or a user collection uri) and is always the user's own.
+ * Only when ownerName is empty does the legacy subtitle parsing apply
+ * ("Playlist • <owner>", and the "<N> songs" count the pseudo-playlist
+ * subtitle carries), for rows built without ownerName. Anything else
  * (another creator, folders, the local-files shelf) is neither.
  */
 fun playlistOrigin(item: LibraryItem, userDisplayName: String): PlaylistOrigin? {
     if (item.type != LibraryItemType.PLAYLIST) return null
+    val isLikedSongs = item.uri == PlaylistChoice.LIKED_SONGS_URI ||
+        (item.uri.startsWith("spotify:user:") && item.uri.endsWith(":collection"))
+    if (isLikedSongs) return PlaylistOrigin.CREATED_BY_YOU
+    val ownerName = item.ownerName.trim()
+    if (ownerName.isNotEmpty()) {
+        return when {
+            ownerName.equals("Spotify", ignoreCase = true) -> PlaylistOrigin.RECOMMENDED_BY_SPOTIFY
+            userDisplayName.isNotBlank() && ownerName.equals(userDisplayName.trim(), ignoreCase = true) ->
+                PlaylistOrigin.CREATED_BY_YOU
+            else -> null
+        }
+    }
     val owner = item.subtitle.substringAfter('•', item.subtitle).trim()
     return when {
         owner.equals("Spotify", ignoreCase = true) -> PlaylistOrigin.RECOMMENDED_BY_SPOTIFY

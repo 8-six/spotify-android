@@ -11,11 +11,14 @@ class LibraryPlaylistSubFilterTest {
     private fun item(
         subtitle: String,
         type: LibraryItemType = LibraryItemType.PLAYLIST,
+        ownerName: String = "",
+        uri: String = "spotify:playlist:abc",
     ) = LibraryItem(
         title = "Title",
         subtitle = subtitle,
         type = type,
-        uri = "spotify:playlist:abc",
+        uri = uri,
+        ownerName = ownerName,
     )
 
     @Test
@@ -79,5 +82,65 @@ class LibraryPlaylistSubFilterTest {
                 user,
             )
         )
+    }
+
+    @Test
+    fun ownerNameSpotifyWinsOverContradictorySubtitle() {
+        val item = item("Playlist • Vesper", ownerName = "Spotify")
+        assertEquals(PlaylistOrigin.RECOMMENDED_BY_SPOTIFY, playlistOrigin(item, user))
+        assertTrue(matchesPlaylistSubFilter(item, PlaylistSubFilter.RECOMMENDED_BY_SPOTIFY, user))
+        assertFalse(matchesPlaylistSubFilter(item, PlaylistSubFilter.CREATED_BY_YOU, user))
+    }
+
+    @Test
+    fun ownerNameUserWinsOverContradictorySubtitle() {
+        val item = item("Playlist • Alice", ownerName = "Vesper")
+        assertEquals(PlaylistOrigin.CREATED_BY_YOU, playlistOrigin(item, user))
+        assertTrue(matchesPlaylistSubFilter(item, PlaylistSubFilter.CREATED_BY_YOU, user))
+        assertFalse(matchesPlaylistSubFilter(item, PlaylistSubFilter.RECOMMENDED_BY_SPOTIFY, user))
+    }
+
+    @Test
+    fun ownerNameThirdPartyWinsOverContradictorySubtitle() {
+        val item = item("Playlist • Spotify", ownerName = "Alice")
+        assertEquals(null, playlistOrigin(item, user))
+        assertFalse(matchesPlaylistSubFilter(item, PlaylistSubFilter.CREATED_BY_YOU, user))
+        assertFalse(matchesPlaylistSubFilter(item, PlaylistSubFilter.RECOMMENDED_BY_SPOTIFY, user))
+    }
+
+    @Test
+    fun ownerNameMatchTrimsAndIgnoresCase() {
+        val item = item("Playlist • Alice", ownerName = " vesper ")
+        assertTrue(matchesPlaylistSubFilter(item, PlaylistSubFilter.CREATED_BY_YOU, "VESPER"))
+    }
+
+    @Test
+    fun ownerNameEndingInSongsIsNotTreatedAsOwn() {
+        // With an explicit owner, the legacy subtitle "songs" shortcut must not apply.
+        val item = item("Playlist • 321 songs", ownerName = "321 songs")
+        assertEquals(null, playlistOrigin(item, user))
+    }
+
+    @Test
+    fun likedSongsByCanonicalUriCountsAsCreatedByYou() {
+        val liked = item("Playlist • 321 músicas", uri = "spotify:collection:tracks")
+        assertEquals(PlaylistOrigin.CREATED_BY_YOU, playlistOrigin(liked, user))
+        assertTrue(matchesPlaylistSubFilter(liked, PlaylistSubFilter.CREATED_BY_YOU, user))
+        assertFalse(matchesPlaylistSubFilter(liked, PlaylistSubFilter.RECOMMENDED_BY_SPOTIFY, user))
+    }
+
+    @Test
+    fun likedSongsByUserCollectionUriCountsAsCreatedByYou() {
+        val liked = item("Liked Songs", uri = "spotify:user:vesper:collection")
+        assertEquals(PlaylistOrigin.CREATED_BY_YOU, playlistOrigin(liked, user))
+        assertTrue(matchesPlaylistSubFilter(liked, PlaylistSubFilter.CREATED_BY_YOU, user))
+    }
+
+    @Test
+    fun folderWithOwnerNameNeverMatches() {
+        val folder = item("Playlist • Alice", type = LibraryItemType.FOLDER, ownerName = "Vesper")
+        assertEquals(null, playlistOrigin(folder, user))
+        assertFalse(matchesPlaylistSubFilter(folder, PlaylistSubFilter.CREATED_BY_YOU, user))
+        assertFalse(matchesPlaylistSubFilter(folder, PlaylistSubFilter.RECOMMENDED_BY_SPOTIFY, user))
     }
 }

@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -78,6 +77,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -856,18 +856,24 @@ fun EncorePlaylistScreen(
 
                             Spacer(modifier = Modifier.height(10.dp))
 
-                            // Full-bleed square cover behind the status bar: the
-                            // layout below shifts it up by the pull-up geometry
-                            // (toolbar/search slot above it) and shrinks the
-                            // reserved height by the same amount, so the rows
-                            // below the cover keep sitting at its bottom edge.
+                            // Full-bleed square cover behind the status bar: this
+                            // layout measures the square itself, shifts it up by
+                            // the pull-up geometry (toolbar/search slot above it)
+                            // and reports height minus the shift from the same
+                            // node, so the reserved height ends exactly at the
+                            // cover's visual bottom edge.
                             val coverShiftPx = with(density) { (statusBarTop + 22.dp).toPx().toInt() }
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .aspectRatio(1f)
                                     .layout { measurable, constraints ->
-                                        val placeable = measurable.measure(constraints)
+                                        val placeable = if (constraints.hasBoundedWidth) {
+                                            measurable.measure(
+                                                Constraints.fixed(constraints.maxWidth, constraints.maxWidth)
+                                            )
+                                        } else {
+                                            measurable.measure(constraints)
+                                        }
                                         layout(
                                             placeable.width,
                                             (placeable.height - coverShiftPx).coerceAtLeast(0)

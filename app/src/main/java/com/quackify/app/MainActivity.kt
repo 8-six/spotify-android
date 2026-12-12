@@ -1561,6 +1561,7 @@ class MainActivity : ComponentActivity() {
                         imageUrl = item.imageUrl.takeIf { it.isNotBlank() },
                         isPinned = item.pinned,
                         isPinnable = item.pinnable,
+                        ownerName = item.ownerName,
                     )
                 }
                 libraryItems = items.values.toList()

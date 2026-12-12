@@ -32,6 +32,7 @@ data class ShelfItem(
     val pinned: Boolean = false,
     val pinnable: Boolean = false,
     val count: Int = 0,
+    val ownerName: String = "",
 )
 
 data class LibraryPage(
