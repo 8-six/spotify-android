@@ -556,6 +556,7 @@ fun EncoreArtistScreen(
             }
 
             itemsIndexed(visiblePopular) { index, popTrack ->
+                val popularHaptic = androidx.compose.ui.platform.LocalHapticFeedback.current
                 val track = popTrack.track
                 val isBanned = com.quackify.compose.bans.ArtistBans.isBanned(track.artistUri)
                 val isCurrentTrack =
@@ -566,7 +567,14 @@ fun EncoreArtistScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable(enabled = !isBanned) { onTrackSelect(track) }
+                            .combinedClickable(
+                                enabled = !isBanned,
+                                onClick = { onTrackSelect(track) },
+                                onLongClick = {
+                                    popularHaptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                                    onTrackOptionsClick(track)
+                                },
+                            )
                             .padding(
                                 horizontal = EncoreSpacers.Base,
                                 vertical = EncoreSpacers.Tighter3

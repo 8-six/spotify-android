@@ -4,6 +4,7 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -823,6 +824,7 @@ private fun AlbumTrackRow(
     onAddToQueue: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     val isBanned = com.quackify.compose.bans.ArtistBans.isBanned(track.artistUri)
     SwipeToQueueBox(
         onAddToQueue = onAddToQueue?.takeIf { !isBanned },
@@ -832,7 +834,14 @@ private fun AlbumTrackRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp)
-                .clickable(enabled = !isBanned, onClick = onClick)
+                .combinedClickable(
+                    enabled = !isBanned,
+                    onClick = onClick,
+                    onLongClick = {
+                        haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                        onMoreClick()
+                    },
+                )
                 .padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {

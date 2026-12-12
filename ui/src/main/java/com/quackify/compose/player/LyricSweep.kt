@@ -152,7 +152,28 @@ internal fun rememberActiveLyricIndex(
     clock: State<Long>,
     lyrics: List<TimeSyncedLyric>,
 ): State<Int> = remember(lyrics, clock) {
-    derivedStateOf { lyrics.indexOfLast { clock.value >= it.startTimeMs }.coerceAtLeast(0) }
+    derivedStateOf { activeIndexBy(lyrics, clock.value) { it.startTimeMs } }
+}
+
+/**
+ * The last line whose start is at or before [positionMs], or 0 before the
+ * first one. Lines are sorted by start, so this is a binary search instead of
+ * a scan of the whole song on every frame.
+ */
+internal inline fun <T> activeIndexBy(items: List<T>, positionMs: Long, startOf: (T) -> Long): Int {
+    var low = 0
+    var high = items.lastIndex
+    var found = 0
+    while (low <= high) {
+        val mid = (low + high) ushr 1
+        if (startOf(items[mid]) <= positionMs) {
+            found = mid
+            low = mid + 1
+        } else {
+            high = mid - 1
+        }
+    }
+    return found
 }
 
 /**

@@ -608,6 +608,7 @@ internal fun ShellSearchPane(
     onTrackSelect: (TrackItem) -> Unit,
     onTrackOptionsClick: (TrackItem) -> Unit,
     onTrackAddToQueue: ((TrackItem) -> Unit)? = null,
+    onEntityLongPress: (LibraryItem) -> Unit = {},
     onProfileClick: () -> Unit,
 ) {
     EncoreSearchScreen(
@@ -622,6 +623,7 @@ internal fun ShellSearchPane(
         onTrackSelect = onTrackSelect,
         onTrackOptionsClick = onTrackOptionsClick,
         onTrackAddToQueue = onTrackAddToQueue,
+        onEntityLongPress = onEntityLongPress,
         onProfileClick = onProfileClick,
         searchFieldFocusRequester = searchFieldFocusRequester,
         initialQuery = initialQuery,

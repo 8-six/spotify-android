@@ -505,7 +505,7 @@ fun EncoreNowPlayingScreen(
     val reveal = rememberRevealProgress()
 
     val activeLyricIndex = remember(currentPositionMs, lyrics) {
-        lyrics.indexOfLast { currentPositionMs >= it.startTimeMs }.coerceAtLeast(0)
+        activeIndexBy(lyrics, currentPositionMs) { it.startTimeMs }
     }
     val activeLyricLine = lyrics.getOrNull(activeLyricIndex)
     val activeLyricText = activeLyricLine?.text.orEmpty()
@@ -553,7 +553,7 @@ fun EncoreNowPlayingScreen(
     )
 
     val activeTranscriptIndex = remember(currentPositionMs, transcript) {
-        transcript.indexOfLast { currentPositionMs >= it.startMs }.coerceAtLeast(0)
+        activeIndexBy(transcript, currentPositionMs) { it.startMs }
     }
     val activeTranscriptRow = transcript.getOrNull(activeTranscriptIndex)
     val previewTranscriptRow = if (activeTranscriptRow?.speaker == true) {
@@ -1010,11 +1010,18 @@ fun EncoreNowPlayingScreen(
                             palette = backdropPalette,
                             phases = tabletWavePhases
                         )
-                        phoneMeshClock != null -> Modifier.npvMeshShimmerBackdrop(
-                            dominantColor = animatedDominantColor,
-                            palette = backdropPalette,
-                            clock = phoneMeshClock
-                        )
+                        phoneMeshClock != null -> Modifier
+                            .npvMeshShimmerBackdrop(
+                                dominantColor = animatedDominantColor,
+                                palette = backdropPalette,
+                                clock = phoneMeshClock
+                            )
+                            .npvMotionBackdrop(
+                                seed = title + artist,
+                                palette = backdropPalette,
+                                dominantColor = animatedDominantColor,
+                                clock = phoneMeshClock
+                            )
                         else -> Modifier
                     }
                 )
@@ -2983,7 +2990,7 @@ private fun VideoTranscriptOverlay(
     modifier: Modifier = Modifier,
 ) {
     val activeIndex = remember(currentPositionMs, lines) {
-        lines.indexOfLast { currentPositionMs >= it.startMs }.coerceAtLeast(0)
+        activeIndexBy(lines, currentPositionMs) { it.startMs }
     }
     val activeRow = lines.getOrNull(activeIndex)
     val row = if (activeRow?.speaker == true) lines.getOrNull(activeIndex + 1) ?: activeRow else activeRow
@@ -5583,10 +5590,11 @@ private fun FullscreenLyricsView(
                     targetValue = when {
                         !deepFeel -> 0.dp
                         heldLyricIndex == index -> 0.dp
-                        distance >= 5 -> 9.dp
-                        distance == 4 -> 6.75.dp
-                        distance == 3 -> 4.5.dp
-                        distance == 2 -> 2.25.dp
+                        // Blur is a per-line render effect and does nothing before API 31,
+                        // so two levels keep the depth without a layer per distance.
+                        android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S -> 0.dp
+                        distance >= 4 -> 7.dp
+                        distance >= 2 -> 3.5.dp
                         else -> 0.dp
                     },
                     animationSpec = tween(durationMillis = 420, easing = EncoreAnimation.DecelerateInterpolator),
@@ -6436,7 +6444,7 @@ private fun FullscreenTranscriptView(
         offsetMs = { LyricsOptions.transcriptOffsetMs },
     )
     val activeIndex by remember(lines, clockMs) {
-        derivedStateOf { lines.indexOfLast { clockMs.value >= it.startMs }.coerceAtLeast(0) }
+        derivedStateOf { activeIndexBy(lines, clockMs.value) { it.startMs } }
     }
     val listState = rememberLazyListState()
     val ink = contrastInk(dominantColor)

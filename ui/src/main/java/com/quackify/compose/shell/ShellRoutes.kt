@@ -229,6 +229,7 @@ internal fun ShellSearchRoute(
         onTrackSelect = env.handleTrackPlay,
         onTrackOptionsClick = env.handleTrackOptions,
         onTrackAddToQueue = env.handleTrackAddToQueue,
+        onEntityLongPress = env.handleLibraryLongPress,
         onProfileClick = env.openProfileSidebar,
     )
 }

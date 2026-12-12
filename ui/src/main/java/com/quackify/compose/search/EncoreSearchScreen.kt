@@ -8,6 +8,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import com.quackify.compose.library.LibraryItem
+import com.quackify.compose.library.LibraryItemType
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -174,6 +176,7 @@ fun EncoreSearchScreen(
     onTrackSelect: (TrackItem) -> Unit = {},
     onTrackOptionsClick: (TrackItem) -> Unit = {},
     onTrackAddToQueue: ((TrackItem) -> Unit)? = null,
+    onEntityLongPress: (LibraryItem) -> Unit = {},
     onProfileClick: () -> Unit = {},
     onAlbumClick: (String, String, String) -> Unit = { _, _, _ -> },
     onArtistClick: (String, String) -> Unit = { _, _ -> },
@@ -1060,6 +1063,7 @@ fun EncoreSearchScreen(
                             items(filteredArtists.take(2).distinctBy { it.uri }, key = { it.uri }) { artist ->
                                 ArtistRow(
                                     artist = artist,
+                                    onLongClick = { onEntityLongPress(LibraryItem(title = artist.name, subtitle = artist.monthlyListeners, type = LibraryItemType.ARTIST, uri = artist.uri, imageUrl = artist.imageUrl.ifBlank { null })) },
                                     onArtistClick = {
                                         onRecordRecent(
                                             SearchHit(
@@ -1093,6 +1097,7 @@ fun EncoreSearchScreen(
                             items(filteredAlbums.take(2).distinctBy { it.uri }, key = { it.uri }) { album ->
                                 AlbumRow(
                                     album = album,
+                                    onLongClick = { onEntityLongPress(LibraryItem(title = album.title, subtitle = album.artist, type = LibraryItemType.ALBUM, uri = album.uri, imageUrl = album.imageUrl.ifBlank { null })) },
                                     onClick = {
                                         onRecordRecent(
                                             SearchHit(
@@ -1126,6 +1131,7 @@ fun EncoreSearchScreen(
                             items(filteredPlaylists.take(2).distinctBy { it.uri }, key = { it.uri }) { playlist ->
                                 PlaylistRow(
                                     playlist = playlist,
+                                    onLongClick = { onEntityLongPress(LibraryItem(title = playlist.title, subtitle = playlist.creator, type = LibraryItemType.PLAYLIST, uri = playlist.uri, imageUrl = playlist.imageUrl.ifBlank { null })) },
                                     onClick = {
                                         onRecordRecent(
                                             SearchHit(
@@ -1159,6 +1165,7 @@ fun EncoreSearchScreen(
                             items(profileHits.take(4), key = { "user_${it.uri}" }) { hit ->
                                 SearchHitRow(
                                     hit = hit,
+                                    onEntityLongPress = onEntityLongPress,
                                     isPlaying = isPlaying,
                                     currentTrackTitle = currentTrackTitle,
                                     currentTrackUri = currentTrackUri,
@@ -1192,6 +1199,7 @@ fun EncoreSearchScreen(
                             items(filteredPodcasts.take(2).distinctBy { it.uri }, key = { it.uri }) { podcast ->
                                 PodcastRow(
                                     podcast = podcast,
+                                    onLongClick = { onEntityLongPress(LibraryItem(title = podcast.title, subtitle = podcast.publisher, type = LibraryItemType.PODCAST, uri = podcast.uri, imageUrl = podcast.imageUrl.ifBlank { null })) },
                                     onClick = {
                                         onRecordRecent(
                                             SearchHit(
@@ -1225,6 +1233,7 @@ fun EncoreSearchScreen(
                                 items(section.items.distinctBy { "hit_${it.uri}_${it.title}" }, key = { "hit_${it.uri}_${it.title}" }) { hit ->
                                     SearchHitRow(
                                         hit = hit,
+                                        onEntityLongPress = onEntityLongPress,
                                         isPlaying = isPlaying,
                                         currentTrackTitle = currentTrackTitle,
                                         currentTrackUri = currentTrackUri,
@@ -1252,6 +1261,7 @@ fun EncoreSearchScreen(
                         items(tabHits.distinctBy { "tab_${it.uri}_${it.title}" }, key = { "tab_${it.uri}_${it.title}" }) { hit ->
                             SearchHitRow(
                                 hit = hit,
+                                onEntityLongPress = onEntityLongPress,
                                 isPlaying = isPlaying,
                                 currentTrackTitle = currentTrackTitle,
                                 currentTrackUri = currentTrackUri,
@@ -1554,14 +1564,15 @@ private fun SearchTrackRow(
 private fun ArtistRow(
     artist: SearchArtistItem,
     onArtistClick: () -> Unit,
-    onFollowToggle: () -> Unit = {}
+    onFollowToggle: () -> Unit = {},
+    onLongClick: (() -> Unit)? = null
 ) {
     var isFollowing by remember(artist.uri, artist.saved) { mutableStateOf(artist.saved) }
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onArtistClick)
+            .combinedClickable(onClick = onArtistClick, onLongClick = onLongClick)
             .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -1621,12 +1632,13 @@ private fun ArtistRow(
 private fun AlbumRow(
     album: SearchAlbumItem,
     onClick: () -> Unit,
-    onToggleSaved: () -> Unit = {}
+    onToggleSaved: () -> Unit = {},
+    onLongClick: (() -> Unit)? = null
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -1676,12 +1688,13 @@ private fun AlbumRow(
 @Composable
 private fun PlaylistRow(
     playlist: SearchPlaylistItem,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    onLongClick: (() -> Unit)? = null
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -1834,6 +1847,7 @@ private fun SearchHitRow(
     onTrackSelect: (TrackItem) -> Unit,
     onTrackOptionsClick: (TrackItem) -> Unit,
     onTrackAddToQueue: ((TrackItem) -> Unit)? = null,
+    onEntityLongPress: (LibraryItem) -> Unit = {},
     onAlbumClick: (String, String, String) -> Unit,
     onArtistClick: (String, String) -> Unit,
     onPlaylistClick: (String, String) -> Unit,
@@ -1859,6 +1873,7 @@ private fun SearchHitRow(
         }
         SearchKind.PLAYLIST -> PlaylistRow(
             playlist = hit.toPlaylistItem(),
+            onLongClick = { onEntityLongPress(LibraryItem(title = hit.title, subtitle = hit.subtitle, type = LibraryItemType.PLAYLIST, uri = hit.uri, imageUrl = hit.imageUrl.ifBlank { null })) },
             onClick = {
                 onRecordRecent(hit)
                 onPlaylistClick(hit.title, hit.uri)
@@ -1866,6 +1881,7 @@ private fun SearchHitRow(
         )
         SearchKind.ALBUM -> AlbumRow(
             album = hit.toAlbumItem(),
+            onLongClick = { onEntityLongPress(LibraryItem(title = hit.title, subtitle = hit.subtitle, type = LibraryItemType.ALBUM, uri = hit.uri, imageUrl = hit.imageUrl.ifBlank { null })) },
             onClick = {
                 onRecordRecent(hit)
                 onAlbumClick(hit.title, hit.subtitle, hit.uri)
@@ -1874,6 +1890,7 @@ private fun SearchHitRow(
         )
         SearchKind.ARTIST -> ArtistRow(
             artist = hit.toArtistItem(),
+            onLongClick = { onEntityLongPress(LibraryItem(title = hit.title, subtitle = hit.subtitle, type = LibraryItemType.ARTIST, uri = hit.uri, imageUrl = hit.imageUrl.ifBlank { null })) },
             onArtistClick = {
                 onRecordRecent(hit)
                 onArtistClick(hit.title, hit.uri)
@@ -1963,12 +1980,13 @@ private fun SearchHit.toTrackItem(): TrackItem = TrackItem(
 @Composable
 private fun PodcastRow(
     podcast: SearchPodcastItem,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    onLongClick: (() -> Unit)? = null
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

@@ -14,6 +14,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -553,8 +554,11 @@ fun EncoreTrackRow(
     onAddToQueue: (() -> Unit)? = null,
     playable: Boolean = true,
     /** The track's uri, so the row can wear its download's thin progress bar. */
-    downloadUri: String? = null
+    downloadUri: String? = null,
+    /** Holding the row opens the same options as the more button unless a screen asks for something else. */
+    onLongClick: (() -> Unit)? = onMoreClick
 ) {
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     val isBanned = com.quackify.compose.bans.ArtistBans.isBanned(artistUri)
     val isDimmed = isBanned || !playable
     SwipeToQueueBox(
@@ -566,7 +570,16 @@ fun EncoreTrackRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(60.dp)
-                .clickable(enabled = !isBanned, onClick = onClick)
+                .combinedClickable(
+                    enabled = !isBanned,
+                    onClick = onClick,
+                    onLongClick = onLongClick?.let { hold ->
+                        {
+                            haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                            hold()
+                        }
+                    },
+                )
                 .padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {

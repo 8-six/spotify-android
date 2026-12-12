@@ -77,7 +77,8 @@ fun EncoreArtworkImage(
     val request = remember(resolvedUrl, attempt, requestSize) {
         ImageRequest.Builder(context)
             .data(resolvedUrl)
-            .crossfade(true)
+            // The reveal below already fades the image in; a second fade doubled it.
+            .crossfade(false)
             // The request sizes the decode, not the draw: a fixed 256 handed
             // every surface — the full-width hero included — a 256px bitmap to
             // stretch over however many thousand pixels it drew, and blurred
