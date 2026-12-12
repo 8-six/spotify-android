@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -391,16 +392,12 @@ fun EncoreMiniPlayer(
                     modifier = Modifier.padding(end = 4.dp)
                 )
             }
-        }
 
-        // The seek line rides over the card's bottom edge as an
-        // overlay rather than a row of the column, so its touch
-        // area can be taller than the visible line.
-        MiniSeekLine(
-            progress = progress,
-            onSeekFraction = onSeekFraction,
-            modifier = Modifier.align(Alignment.BottomCenter)
-        )
+            MiniSeekLine(
+                progress = progress,
+                onSeekFraction = onSeekFraction
+            )
+        }
     }
 }
 
@@ -434,55 +431,64 @@ private fun MiniSeekLine(
         animationSpec = tween(120),
         label = "miniSeekThickness"
     )
-    Canvas(
+    Box(
         modifier = modifier
             .fillMaxWidth()
             .height(18.dp)
-            .clip(RoundedCornerShape(EncoreCornerRadii.Larger2))
-            .pointerInput(onSeekFraction != null) {
-                if (onSeekFraction == null) return@pointerInput
-                awaitEachGesture {
-                    val down = awaitFirstDown(requireUnconsumed = false)
-                    down.consume()
-                    val start = liveProgress.coerceIn(0f, 1f)
-                    val slop = viewConfiguration.touchSlop
-                    var moved = false
-                    fraction = start
-                    seeking = true
-                    try {
-                        val finished = horizontalDrag(down.id) { change ->
-                            val dx = change.position.x - down.position.x
-                            if (!moved && abs(dx) > slop) moved = true
-                            if (moved) {
-                                fraction = (start + dx / size.width.toFloat().coerceAtLeast(1f))
-                                    .coerceIn(0f, 1f)
+    ) {
+        Canvas(
+            modifier = Modifier
+                .fillMaxSize()
+                .clip(RoundedCornerShape(EncoreCornerRadii.Larger2))
+        ) {
+            val p = if (seeking) fraction else progress.coerceIn(0f, 1f)
+            val th = thickness.toPx()
+            val top = size.height - th
+            val radius = CornerRadius(th / 2f)
+            drawRoundRect(
+                color = EncoreColors.TextPrimary.copy(alpha = 0.25f),
+                topLeft = Offset(0f, top),
+                size = Size(size.width, th),
+                cornerRadius = radius
+            )
+            drawRoundRect(
+                color = EncoreColors.TextPrimary,
+                topLeft = Offset(0f, top),
+                size = Size(size.width * p, th),
+                cornerRadius = radius
+            )
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .pointerInput(onSeekFraction != null) {
+                    if (onSeekFraction == null) return@pointerInput
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        down.consume()
+                        val start = liveProgress.coerceIn(0f, 1f)
+                        val slop = viewConfiguration.touchSlop
+                        var moved = false
+                        fraction = start
+                        seeking = true
+                        try {
+                            val finished = horizontalDrag(down.id) { change ->
+                                val dx = change.position.x - down.position.x
+                                if (!moved && abs(dx) > slop) moved = true
+                                if (moved) {
+                                    fraction = (start + dx / size.width.toFloat().coerceAtLeast(1f))
+                                        .coerceIn(0f, 1f)
+                                }
+                                change.consume()
                             }
-                            change.consume()
+                            // Seek before the line goes back to following
+                            // playback, so it does not flick back.
+                            if (finished && moved) liveSeek?.let { seek -> seek(fraction) }
+                        } finally {
+                            seeking = false
                         }
-                        // Seek before the line goes back to following
-                        // playback, so it does not flick back.
-                        if (finished && moved) liveSeek?.let { seek -> seek(fraction) }
-                    } finally {
-                        seeking = false
                     }
                 }
-            }
-    ) {
-        val p = if (seeking) fraction else progress.coerceIn(0f, 1f)
-        val th = thickness.toPx()
-        val top = size.height - th
-        val radius = CornerRadius(th / 2f)
-        drawRoundRect(
-            color = EncoreColors.TextPrimary.copy(alpha = 0.25f),
-            topLeft = Offset(0f, top),
-            size = Size(size.width, th),
-            cornerRadius = radius
-        )
-        drawRoundRect(
-            color = EncoreColors.TextPrimary,
-            topLeft = Offset(0f, top),
-            size = Size(size.width * p, th),
-            cornerRadius = radius
         )
     }
 }

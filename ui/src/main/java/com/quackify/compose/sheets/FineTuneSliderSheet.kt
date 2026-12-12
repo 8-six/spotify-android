@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.quackify.compose.R
 import com.quackify.compose.components.EncoreIconButton
 import com.quackify.compose.theme.EncoreColors
+import com.quackify.compose.theme.EncoreCornerRadii
 import com.quackify.compose.theme.EncoreSpacers
 import com.quackify.compose.theme.EncoreTheme
 import androidx.compose.ui.res.stringResource
@@ -213,7 +214,7 @@ private fun FineTuneSliderBody(
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(RoundedCornerShape(EncoreCornerRadii.Larger2))
                     .background(Color(0xFF242424))
                     .clickable { commit(localValue + delta) }
                     .padding(vertical = 12.dp),
@@ -235,7 +236,7 @@ private fun FineTuneSliderBody(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(EncoreCornerRadii.Larger2))
             .clickable {
                 onReset()
             }

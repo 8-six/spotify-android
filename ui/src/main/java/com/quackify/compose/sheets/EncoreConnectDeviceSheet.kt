@@ -37,6 +37,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -48,6 +49,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.draw.clip
@@ -132,6 +134,8 @@ fun EncoreConnectDeviceSheet(
     val bluetoothStatus = bluetoothStatusState.value
     var showBluetoothStatus by remember { mutableStateOf(false) }
     val animationsEnabled = rememberAnimationsEnabled()
+    val spatialSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
+    val effectsSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
 
     EncoreModalBottomSheet(
         onDismissRequest = onDismissRequest,
@@ -154,19 +158,11 @@ fun EncoreConnectDeviceSheet(
                 if (!animationsEnabled) {
                     fadeIn(tween(150)) togetherWith fadeOut(tween(150))
                 } else if (targetState != null) {
-                    (slideInVertically(
-                        tween(EncoreAnimation.ScreenEnterDuration, easing = EncoreAnimation.BoxInterpolator)
-                    ) { it } + fadeIn(tween(EncoreAnimation.ScreenEnterDuration))) togetherWith
-                        (slideOutVertically(
-                            tween(EncoreAnimation.ScreenExitDuration, easing = EncoreAnimation.BoxInterpolator)
-                        ) { -it / 5 } + fadeOut(tween(EncoreAnimation.ScreenExitDuration)))
+                    (slideInVertically(spatialSpec) { it } + fadeIn(effectsSpec)) togetherWith
+                        (slideOutVertically(spatialSpec) { -it / 5 } + fadeOut(effectsSpec))
                 } else {
-                    (slideInVertically(
-                        tween(EncoreAnimation.ScreenEnterDuration, easing = EncoreAnimation.BoxInterpolator)
-                    ) { -it / 5 } + fadeIn(tween(EncoreAnimation.ScreenEnterDuration))) togetherWith
-                        (slideOutVertically(
-                            tween(EncoreAnimation.ScreenExitDuration, easing = EncoreAnimation.BoxInterpolator)
-                        ) { it } + fadeOut(tween(EncoreAnimation.ScreenExitDuration)))
+                    (slideInVertically(spatialSpec) { -it / 5 } + fadeIn(effectsSpec)) togetherWith
+                        (slideOutVertically(spatialSpec) { it } + fadeOut(effectsSpec))
                 }
             },
             label = "bluetoothStatusPage"

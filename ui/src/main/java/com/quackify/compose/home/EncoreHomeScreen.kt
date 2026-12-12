@@ -899,22 +899,24 @@ private fun ShelfSection(
                         )
                     }
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = card.title,
-                        style = EncoreTheme.typography.bodySmallBold.copy(color = EncoreColors.TextPrimary),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = card.subtitle,
-                        style = EncoreTheme.typography.bodySmall.copy(
-                            fontSize = 12.sp,
-                            color = EncoreColors.TextSecondary
-                        ),
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                    Column(modifier = Modifier.heightIn(min = 44.dp)) {
+                        Text(
+                            text = card.title,
+                            style = EncoreTheme.typography.bodySmallBold.copy(color = EncoreColors.TextPrimary),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = card.subtitle,
+                            style = EncoreTheme.typography.bodySmall.copy(
+                                fontSize = 12.sp,
+                                color = EncoreColors.TextSecondary
+                            ),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                     // A half-heard episode carries its heard share under the
                     // title, the line the official client draws there.
                     if (card.progress != null) {

@@ -125,7 +125,7 @@ internal fun MainActivity.rememberHomeFeedData(): ShellHomeData {
         fractions
     }
     val quick = remember(feed, playHistory, loading) {
-        val fromFeed = feed.toQuickAccess()
+        val fromFeed = feed.toQuickAccess(likedSongsTitle)
         when {
             fromFeed.isNotEmpty() -> fromFeed
             loading -> emptyList()

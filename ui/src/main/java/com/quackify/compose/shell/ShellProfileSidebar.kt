@@ -60,7 +60,7 @@ internal fun ShellProfileSidebar(env: ShellSheetsEnv, onDismiss: () -> Unit) {
                         env.setCurrentScreen(ShellScreen.PROFILE)
                         env.onLoadProfile?.invoke()
                     }
-                    .padding(horizontal = 12.dp, vertical = 12.dp),
+                    .padding(horizontal = 0.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -94,7 +94,7 @@ internal fun ShellProfileSidebar(env: ShellSheetsEnv, onDismiss: () -> Unit) {
                             onDismiss()
                             env.flags.isAccountsSheetOpen = true
                         }
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                        .padding(horizontal = 0.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {

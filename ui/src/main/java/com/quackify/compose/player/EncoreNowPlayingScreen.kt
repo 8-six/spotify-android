@@ -194,6 +194,10 @@ import kotlinx.coroutines.launch
 import kotlin.math.absoluteValue
 import kotlin.time.Duration.Companion.milliseconds
 
+private val TransportScrimBrush = Brush.verticalGradient(
+    colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.40f))
+)
+
 private const val LANDSCAPE_ARTWORK_PANE_WEIGHT = 0.40f
 private const val LANDSCAPE_CONTROLS_PANE_WEIGHT = 0.60f
 private const val TABLET_FULLSCREEN_MIN_WIDTH_DP = 600
@@ -1351,6 +1355,12 @@ fun EncoreNowPlayingScreen(
 
                                     Spacer(modifier = Modifier.height(16.dp))
 
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .background(TransportScrimBrush)
+                                    ) {
+                                    Column {
                                     NowPlayingSeekBarSection(
                                         progress = progress,
                                         durationMs = durationMs,
@@ -1402,6 +1412,8 @@ fun EncoreNowPlayingScreen(
                                                 modifier = Modifier.graphicsLayer { alpha = idleChromeAlpha }
                                             )
                                         }
+                                    }
+                                    }
                                     }
                                 }
 
@@ -1500,6 +1512,7 @@ fun EncoreNowPlayingScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
+                        .navigationBarsPadding()
                         .verticalScroll(state = scrollState, enabled = isScrollEnabled),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -1672,6 +1685,12 @@ fun EncoreNowPlayingScreen(
 
                             Spacer(modifier = Modifier.height(16.dp))
 
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(TransportScrimBrush)
+                            ) {
+                            Column {
                             NowPlayingSeekBarSection(
                                 progress = progress,
                                 durationMs = durationMs,
@@ -1734,6 +1753,8 @@ fun EncoreNowPlayingScreen(
                                         modifier = Modifier.graphicsLayer { alpha = idleChromeAlpha }
                                     )
                                 }
+                            }
+                            }
                             }
                         }
                     }
@@ -2878,7 +2899,9 @@ private fun VideoFullscreenLayout(
             modifier = Modifier.align(Alignment.BottomCenter)
         ) {
             Column(
-                modifier = Modifier.padding(bottom = 20.dp),
+                modifier = Modifier
+                    .background(TransportScrimBrush)
+                    .padding(bottom = 20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Row(
@@ -3317,15 +3340,7 @@ private fun NowPlayingSeekBarSection(
     minimal: Boolean = false,
     modifier: Modifier = Modifier
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.40f))
-                )
-            )
-    ) {
+    Column(modifier = modifier.fillMaxWidth()) {
         EncoreSeekBar(
             progress = progress,
             durationMs = durationMs,
@@ -3389,11 +3404,6 @@ private fun EpisodeControlsRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.40f))
-                )
-            )
             .padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
@@ -3524,11 +3534,6 @@ private fun NowPlayingControlsRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.40f))
-                )
-            )
             .padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
@@ -4216,7 +4221,9 @@ private fun TabletControlCard(
                     }
                 } else {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(TransportScrimBrush),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(24.dp)
                 ) {
@@ -4352,6 +4359,12 @@ private fun TabletControlCard(
 
                 Spacer(modifier = Modifier.height(12.dp))
 
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(TransportScrimBrush)
+                ) {
+                Column {
                 TabletSeekSection(
                     progress = progress,
                     durationMs = durationMs,
@@ -4395,6 +4408,8 @@ private fun TabletControlCard(
                         modifier = Modifier.fillMaxWidth()
                             .graphicsLayer { alpha = idleChromeAlpha }
                     )
+                }
+                }
                 }
                 }
             }
@@ -4528,15 +4543,7 @@ private fun TabletSeekSection(
     minimal: Boolean = false,
     modifier: Modifier = Modifier
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.40f))
-                )
-            )
-    ) {
+    Column(modifier = modifier.fillMaxWidth()) {
         EncoreSeekBar(
             progress = progress,
             durationMs = durationMs,
@@ -4585,14 +4592,7 @@ private fun TabletTransportControls(
     onSkipNextClick: () -> Unit,
     onRepeatClick: () -> Unit
 ) {
-    Row(
-        modifier = Modifier.background(
-            Brush.verticalGradient(
-                colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.40f))
-            )
-        ),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
         EncoreSmartShuffleButton(
             mode = shuffleMode,
             onClick = onShuffleClick,
@@ -4978,8 +4978,6 @@ private fun NowPlayingAboutArtistCard(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .navigationBarsPadding()
-            .padding(bottom = 16.dp)
             .padding(horizontal = 16.dp)
             .clip(RoundedCornerShape(EncoreCornerRadii.Larger3))
             .background(EncoreColors.Card)

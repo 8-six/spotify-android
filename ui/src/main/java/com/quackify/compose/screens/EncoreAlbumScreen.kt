@@ -356,11 +356,7 @@ fun EncoreAlbumScreen(
 
                         Text(
                             text = albumTitle,
-                            style = EncoreTheme.typography.headlineLarge.copy(
-                                fontSize = 24.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White
-                            ),
+                            style = EncoreTheme.typography.titleMedium,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.padding(horizontal = 16.dp)
@@ -911,7 +907,7 @@ private fun AlbumTrackRow(
                 contentDescription = stringResource(R.string.track_options),
                 onClick = onMoreClick,
                 tint = EncoreColors.TextSecondary,
-                size = 36.dp,
+                size = 48.dp,
                 iconSize = 24.dp
             )
         }

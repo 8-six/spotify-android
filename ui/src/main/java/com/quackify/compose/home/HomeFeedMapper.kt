@@ -111,10 +111,10 @@ fun List<HomeSection>.toShelves(): List<HomeShelf> {
     return out
 }
 
-fun List<HomeSection>.toQuickAccess(): List<QuickAccessItem> =
+fun List<HomeSection>.toQuickAccess(likedSongsTitle: String): List<QuickAccessItem> =
     firstOrNull { it.kind == HomeFeed.SHORTS }?.items?.map { item ->
         QuickAccessItem(
-            title = item.title,
+            title = if (item.uri == LIKED_SONGS_URI) likedSongsTitle else item.title,
             coverColor = colorOf(item),
             uri = item.uri,
             imageUrl = item.imageUrl.takeIf { it.isNotBlank() },

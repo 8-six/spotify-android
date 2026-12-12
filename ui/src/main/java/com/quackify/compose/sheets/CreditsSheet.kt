@@ -79,12 +79,6 @@ fun CreditsSheet(
     val context = LocalContext.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    val secondary14 = EncoreTheme.typography.bodyMedium.copy(
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-        color = EncoreColors.TextSecondary
-    )
-
     EncoreModalBottomSheet(
         onDismissRequest = onDismiss,
         properties = BackNotDismissSheet,
@@ -177,7 +171,7 @@ fun CreditsSheet(
                                     if (person.role.isNotBlank()) {
                                         Text(
                                             text = person.role,
-                                            style = secondary14,
+                                            style = EncoreTheme.typography.bodySmall,
                                             maxLines = 2,
                                             overflow = TextOverflow.Ellipsis
                                         )

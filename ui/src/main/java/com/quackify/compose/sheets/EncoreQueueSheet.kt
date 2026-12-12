@@ -450,7 +450,7 @@ private fun QueueTrackRow(
                 iconRes = R.drawable.encore_icon_minus_alt_24,
                 contentDescription = stringResource(R.string.hide_recommendation),
                 onClick = onHide,
-                size = 36.dp,
+                size = 48.dp,
                 iconSize = 24.dp,
                 tint = EncoreColors.Green
             )
@@ -461,7 +461,7 @@ private fun QueueTrackRow(
                 iconRes = R.drawable.encore_icon_x_24,
                 contentDescription = stringResource(R.string.remove_from_queue),
                 onClick = onRemove,
-                size = 36.dp,
+                size = 48.dp,
                 iconSize = 24.dp,
                 tint = EncoreColors.TextSecondary
             )

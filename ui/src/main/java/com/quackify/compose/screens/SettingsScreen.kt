@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -1941,11 +1942,6 @@ fun SettingsScreen(
 }
 
 private const val APP_RESTART_DELAY_MS = 400L
-// The outgoing category page fades out over a much shorter window than the
-// incoming one takes to slide in: it stops composing and redrawing sooner,
-// which is most of the win on the way back from a heavy page like General.
-private const val SUBPAGE_EXIT_FADE_MS = 90
-
 /** The debug door swaps the whole session, so only a cold process start
  *  guarantees every in-memory hold (token memos, caches, the player) picks
  *  the new one up. The launch intent is registered with the system before
@@ -2836,7 +2832,7 @@ private fun CachedSongsSheet(
                 modifier = Modifier.padding(16.dp)
             )
         }
-        LazyColumn(modifier = Modifier.padding(bottom = 24.dp)) {
+        LazyColumn(modifier = Modifier.navigationBarsPadding().padding(bottom = 24.dp)) {
             items(rows, key = { it.trackUri }) { entry ->
                 Row(
                     modifier = Modifier

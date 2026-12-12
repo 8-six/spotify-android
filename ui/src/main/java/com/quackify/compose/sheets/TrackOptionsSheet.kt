@@ -1,5 +1,7 @@
 package com.quackify.compose.sheets
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.activity.compose.BackHandler
@@ -25,6 +27,9 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -114,6 +119,11 @@ fun TrackOptionsSheet(
     val isEpisode = track.uri.startsWith("spotify:episode:")
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
+    val scrollState = rememberScrollState()
+    val canScrollBack by remember(scrollState) { derivedStateOf { scrollState.value > 0 } }
+    val canScrollForward by remember(scrollState) { derivedStateOf { scrollState.canScrollForward } }
+    val topFadeAlpha by animateFloatAsState(targetValue = if (canScrollBack) 1f else 0f, animationSpec = tween(120), label = "trackTopFadeAlpha")
+    val bottomFadeAlpha by animateFloatAsState(targetValue = if (canScrollForward) 1f else 0f, animationSpec = tween(120), label = "trackBottomFadeAlpha")
 
     EncoreModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -133,7 +143,7 @@ fun TrackOptionsSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scrollState)
                 .padding(horizontal = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -518,7 +528,10 @@ fun TrackOptionsSheet(
                 .height(24.dp)
                 .background(
                     Brush.verticalGradient(
-                        colors = listOf(EncoreColors.Sheet, Color.Transparent)
+                        colors = listOf(
+                            EncoreColors.Sheet.copy(alpha = topFadeAlpha),
+                            Color.Transparent.copy(alpha = topFadeAlpha)
+                        )
                     )
                 )
         )
@@ -529,7 +542,10 @@ fun TrackOptionsSheet(
                 .height(24.dp)
                 .background(
                     Brush.verticalGradient(
-                        colors = listOf(Color.Transparent, EncoreColors.Sheet)
+                        colors = listOf(
+                            Color.Transparent.copy(alpha = bottomFadeAlpha),
+                            EncoreColors.Sheet.copy(alpha = bottomFadeAlpha)
+                        )
                     )
                 )
         )
