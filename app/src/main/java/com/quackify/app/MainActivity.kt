@@ -294,6 +294,7 @@ class MainActivity : ComponentActivity() {
     internal val artistCache = mutableMapOf<String, ArtistDetail>()
     internal var folderItems by mutableStateOf<List<LibraryItem>?>(null)
     internal var libraryItems by mutableStateOf<List<LibraryItem>?>(null)
+    private var libraryIncomplete = true
     internal var whatsNew by mutableStateOf<List<EncoreNotification>>(emptyList())
     // "Play all" builds its queue from the discography / What's New feed, which
     // takes a few network round-trips: the pill spins while that runs.
@@ -828,7 +829,7 @@ class MainActivity : ComponentActivity() {
                                 sawOffline = false
                                 log.i("network is back, retrying the screens that came back empty")
                                 if (feed.isEmpty()) resumeSignal++
-                                if (libraryItems.isNullOrEmpty()) Krespot.library.invalidate()
+                                if (libraryIncomplete || libraryItems.isNullOrEmpty()) Krespot.library.invalidate()
                                 if (whatsNew.isEmpty()) whatsNewFetch++
                                 if (browseCategories.isEmpty()) browseFetch++
                                 // Refetch whatever entity screen was left open
@@ -1041,25 +1042,10 @@ class MainActivity : ComponentActivity() {
         val libraryRevision by Krespot.library.revision.collectAsState()
 
         LaunchedEffect(libraryRevision) {
-            val page = Krespot.library.page(context)
-            libraryItems = page?.items?.map { item ->
-                LibraryItem(
-                    title = item.title,
-                    subtitle = item.subtitle,
-                    type = when {
-                        item.uri.startsWith("spotify:show:") -> LibraryItemType.PODCAST
-                        item.kind == ShelfKind.ARTIST -> LibraryItemType.ARTIST
-                        item.kind == ShelfKind.ALBUM -> LibraryItemType.ALBUM
-                        item.kind == ShelfKind.FOLDER -> LibraryItemType.FOLDER
-                        item.kind == ShelfKind.SHOW || item.kind == ShelfKind.EPISODE -> LibraryItemType.PODCAST
-                        else -> LibraryItemType.PLAYLIST
-                    },
-                    uri = item.uri,
-                    imageUrl = item.imageUrl.takeIf { it.isNotBlank() },
-                    isPinned = item.pinned,
-                    isPinnable = item.pinnable,
-                )
-            }
+            refreshLibrary()
+        }
+
+        LaunchedEffect(libraryRevision) {
             editableUris = Krespot.playlists.editable(context, "").map { it.uri }.toSet()
         }
 
@@ -1530,11 +1516,47 @@ class MainActivity : ComponentActivity() {
      */
     private fun retryScreensLeftEmpty() {
         if (!loading && feed.isEmpty()) resumeSignal++
-        if (libraryItems.isNullOrEmpty()) Krespot.library.invalidate()
+        if (libraryIncomplete || libraryItems.isNullOrEmpty()) Krespot.library.invalidate()
         if (whatsNew.isEmpty()) whatsNewFetch++
         if (browseCategories.isEmpty()) browseFetch++
     }
 
+
+    private suspend fun refreshLibrary() {
+        libraryIncomplete = true
+        val items = LinkedHashMap<String, LibraryItem>()
+        var page = Krespot.library.page(applicationContext)
+        if (page == null) libraryItems = null
+        while (page != null) {
+            for (item in page.items) {
+                items[item.uri] = LibraryItem(
+                    title = item.title,
+                    subtitle = item.subtitle,
+                    type = when {
+                        item.uri.startsWith("spotify:show:") -> LibraryItemType.PODCAST
+                        item.kind == ShelfKind.ARTIST -> LibraryItemType.ARTIST
+                        item.kind == ShelfKind.ALBUM -> LibraryItemType.ALBUM
+                        item.kind == ShelfKind.FOLDER -> LibraryItemType.FOLDER
+                        item.kind == ShelfKind.SHOW || item.kind == ShelfKind.EPISODE -> LibraryItemType.PODCAST
+                        else -> LibraryItemType.PLAYLIST
+                    },
+                    uri = item.uri,
+                    imageUrl = item.imageUrl.takeIf { it.isNotBlank() },
+                    isPinned = item.pinned,
+                    isPinnable = item.pinnable,
+                )
+            }
+            libraryItems = items.values.toList()
+            // The server counts rows that the parser may have skipped.
+            val nextOffset = page.offset + page.fetched
+            if (nextOffset >= page.total) {
+                libraryIncomplete = false
+                break
+            }
+            if (page.fetched <= 0) break
+            page = Krespot.library.page(applicationContext, offset = nextOffset)
+        }
+    }
 
     internal suspend fun loadMorePlaylistTracks(uri: String, offset: Int): com.quackify.backend.model.TrackPage? =
         Krespot.collections.collectionMore(applicationContext, uri, offset)
