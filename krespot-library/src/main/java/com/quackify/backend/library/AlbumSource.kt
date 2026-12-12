@@ -46,7 +46,13 @@ object AlbumSource {
     private const val OP_ALBUM_MERCH = "queryAlbumMerch"
     private const val OP_CREDITS = "queryTrackCreditsGroupedModal"
 
+    private val pages = TtlCache<String, AlbumDetail>(maxEntries = 24, ttlMs = 3 * 60_000L)
+
+    /** Forget a cached album, for example after its saved state changed. */
+    fun invalidate(uri: String) = pages.remove(uri)
+
     suspend fun album(context: Context, uri: String): AlbumDetail? {
+        pages.get(uri)?.let { return it }
         val token = EncoreAuth.token(context)
         if (token.isBlank()) return null
         val album = albumPage(context, token, uri, 0, PAGE) ?: return null
@@ -95,6 +101,7 @@ object AlbumSource {
                 "label='${detail.label}' type=${detail.type} saved=${detail.saved} discs=${detail.discCount} " +
                 "merch=${detail.merch.size}"
         )
+        pages.put(uri, detail)
         return detail
     }
 
