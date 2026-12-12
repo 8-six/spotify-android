@@ -86,6 +86,7 @@ object LibraryPageSource {
         flatten: Boolean = false,
     ): LibraryPage? {
         val key = cacheKey(order, textFilter, folderUri, flatten)
+        val startRevision = revisions.value
         val now = System.currentTimeMillis()
         if (offset == 0) {
             val hit = cache[key]
@@ -140,7 +141,8 @@ object LibraryPageSource {
                 "${page.items.size}/${page.fetched} of ${page.total} filters=${page.filters} " +
                 "kinds=${page.items.groupingBy { it.kind }.eachCount()}"
         )
-        if (offset == 0) cache[key] = Cached(page, System.currentTimeMillis())
+        // A switch or edit that cleared the cache mid-flight must not be undone by this older response.
+        if (offset == 0 && revisions.value == startRevision) cache[key] = Cached(page, System.currentTimeMillis())
         return page
     }
 
