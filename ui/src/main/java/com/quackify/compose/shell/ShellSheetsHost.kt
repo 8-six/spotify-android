@@ -399,6 +399,7 @@ internal fun ShellSheetsHost(env: ShellSheetsEnv) {
         onDismissCreate = { flags.isCreateSheetOpen = false },
         onDismissDevice = { flags.isDeviceSheetOpen = false },
         onDismissQueue = { flags.isQueueSheetOpen = false },
+        onOpenQueue = { flags.isQueueSheetOpen = true },
         onDismissSleepTimer = { flags.isSleepTimerOpen = false },
         onCanvasResolutionClick = { flags.isCanvasResolutionSheetOpen = true },
         onDismissCanvasResolution = { flags.isCanvasResolutionSheetOpen = false },

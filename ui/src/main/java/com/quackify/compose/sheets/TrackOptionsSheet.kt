@@ -49,8 +49,11 @@ import androidx.compose.ui.res.stringResource
 /**
  * - 112dp artwork thumbnail with 8dp rounded corners
  * - Centered title & artist metadata
- * - Quick action row: Add to queue
- * - Vertical action list: taste-profile exclude, Go to artist, Go to album, Show credits, Share
+ * - Quick action row: Add to queue, Play next
+ * - Vertical action list (official Spotify order): Share, Add to playlist,
+ *   Remove from this playlist, Open queue, Go to album, Go to artist,
+ *   taste-profile exclude, Go to song radio, Show credits; then the
+ *   Quackify-only rows (download, sleep timer, canvas, lyrics settings)
  * - Grapple dimensions: 36dp x 4dp with 10dp vertical margin
  * - Background: #242424 (bg_page_bottom_sheet_color)
  */
@@ -97,6 +100,8 @@ fun TrackOptionsSheet(
     onAddToPlaylist: (() -> Unit)? = null,
     /** Queues the track for a YTM-only download; null hides the row. */
     onDownload: (() -> Unit)? = null,
+    /** Opens the playback queue sheet; null hides the row. */
+    onOpenQueue: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     if (!isOpen || track == null) return
@@ -252,13 +257,22 @@ fun TrackOptionsSheet(
                 modifier = Modifier.padding(vertical = 16.dp)
             )
 
-            if (onDownload != null && !isEpisode && track.uri.startsWith("spotify:track:")) {
+            ContextMenuRowItem(
+                title = stringResource(R.string.share),
+                iconRes = R.drawable.encore_icon_share_android_24,
+                onClick = {
+                    onDismiss()
+                    onShare()
+                }
+            )
+
+            if (onAddToPlaylist != null && track.uri.startsWith("spotify:track:")) {
                 ContextMenuRowItem(
-                    title = stringResource(R.string.download),
-                    iconRes = R.drawable.encore_icon_download_24,
+                    title = stringResource(R.string.add_to_playlist),
+                    iconRes = R.drawable.encore_icon_add_to_playlist_24,
                     onClick = {
                         onDismiss()
-                        onDownload()
+                        onAddToPlaylist()
                     }
                 )
             }
@@ -274,13 +288,51 @@ fun TrackOptionsSheet(
                 )
             }
 
-            if (onAddToPlaylist != null && track.uri.startsWith("spotify:track:")) {
+            if (onOpenQueue != null) {
                 ContextMenuRowItem(
-                    title = stringResource(R.string.add_to_playlist),
-                    iconRes = R.drawable.encore_icon_add_to_playlist_24,
+                    title = stringResource(R.string.open_queue),
+                    iconRes = R.drawable.encore_icon_queue_24,
                     onClick = {
                         onDismiss()
-                        onAddToPlaylist()
+                        onOpenQueue()
+                    }
+                )
+            }
+
+            if (isEpisode) {
+                ContextMenuRowItem(
+                    title = stringResource(R.string.go_to_show),
+                    iconRes = R.drawable.encore_icon_podcasts_24,
+                    onClick = {
+                        onDismiss()
+                        onViewShow()
+                    }
+                )
+
+                ContextMenuRowItem(
+                    title = stringResource(R.string.go_to_episode),
+                    iconRes = R.drawable.encore_icon_audio_24,
+                    onClick = {
+                        onDismiss()
+                        onViewEpisode()
+                    }
+                )
+            } else {
+                ContextMenuRowItem(
+                    title = stringResource(R.string.go_to_album),
+                    iconRes = R.drawable.encore_icon_album_24,
+                    onClick = {
+                        onDismiss()
+                        onViewAlbum(track.albumName.ifBlank { track.title }, track.albumUri)
+                    }
+                )
+
+                ContextMenuRowItem(
+                    title = stringResource(R.string.go_to_artist),
+                    iconRes = R.drawable.encore_icon_artist_24,
+                    onClick = {
+                        onDismiss()
+                        onViewArtist(track.artist, track.artistUri)
                     }
                 )
             }
@@ -311,44 +363,6 @@ fun TrackOptionsSheet(
                 )
             }
 
-            if (isEpisode) {
-                ContextMenuRowItem(
-                    title = stringResource(R.string.go_to_show),
-                    iconRes = R.drawable.encore_icon_podcasts_24,
-                    onClick = {
-                        onDismiss()
-                        onViewShow()
-                    }
-                )
-
-                ContextMenuRowItem(
-                    title = stringResource(R.string.go_to_episode),
-                    iconRes = R.drawable.encore_icon_audio_24,
-                    onClick = {
-                        onDismiss()
-                        onViewEpisode()
-                    }
-                )
-            } else {
-                ContextMenuRowItem(
-                    title = stringResource(R.string.go_to_artist),
-                    iconRes = R.drawable.encore_icon_artist_24,
-                    onClick = {
-                        onDismiss()
-                        onViewArtist(track.artist, track.artistUri)
-                    }
-                )
-
-                ContextMenuRowItem(
-                    title = stringResource(R.string.go_to_album),
-                    iconRes = R.drawable.encore_icon_album_24,
-                    onClick = {
-                        onDismiss()
-                        onViewAlbum(track.albumName.ifBlank { track.title }, track.albumUri)
-                    }
-                )
-            }
-
             if (!isEpisode) {
                 ContextMenuRowItem(
                     title = stringResource(R.string.view_song_credits),
@@ -360,6 +374,16 @@ fun TrackOptionsSheet(
                 )
             }
 
+            if (onDownload != null && !isEpisode && track.uri.startsWith("spotify:track:")) {
+                ContextMenuRowItem(
+                    title = stringResource(R.string.download),
+                    iconRes = R.drawable.encore_icon_download_24,
+                    onClick = {
+                        onDismiss()
+                        onDownload()
+                    }
+                )
+            }
 
             if (onSleepTimerClick != null) {
                 val activeTimer = sleepTimer?.takeIf { it != SleepTimerOption.Off }
@@ -470,15 +494,6 @@ fun TrackOptionsSheet(
                     }
                 )
             }
-
-            ContextMenuRowItem(
-                title = stringResource(R.string.share),
-                iconRes = R.drawable.encore_icon_share_android_24,
-                onClick = {
-                    onDismiss()
-                    onShare()
-                }
-            )
 
             Spacer(modifier = Modifier.height(16.dp))
         }

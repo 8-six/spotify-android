@@ -11,6 +11,7 @@
     <string name="next">Próxima</string>
     <string name="shuffle">Aleatório</string>
     <string name="queue">Fila</string>
+    <string name="open_queue">Abrir a fila de reprodução</string>
     <string name="queue_reordered">Fila reordenada</string>
     <string name="lyrics">Letras</string>
     <string name="transcript">Transcrição</string>
