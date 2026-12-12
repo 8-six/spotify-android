@@ -98,7 +98,8 @@ fun EncoreQueueSheet(
     toastState: QuackifyToastState? = null,
     modifier: Modifier = Modifier
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
+    // Fully expanded: a half-open sheet would hide the fixed shuffle/repeat/timer row below the screen.
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val listState = rememberLazyListState()
     val haptics = LocalHapticFeedback.current
     val queueRows = remember(userQueue, nextFromContext) { (userQueue + nextFromContext).toQueueRows() }

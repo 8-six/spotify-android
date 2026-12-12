@@ -139,59 +139,42 @@ fun TrackOptionsSheet(
                 .navigationBarsPadding(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            EncoreArtworkImage(
-                imageUrl = track.imageUrl,
-                contentDescription = track.title,
-                cornerRadius = 8.dp,
-                modifier = Modifier.size(112.dp)
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Text(
-                text = track.title,
-                style = EncoreTheme.typography.titleLarge.copy(
-                    fontSize = 19.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = EncoreColors.TextPrimary
-                ),
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
-            )
-
-            Spacer(modifier = Modifier.height(4.dp))
-
+            // Official layout: a compact row, small cover then title over artist.
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+                modifier = Modifier.fillMaxWidth()
             ) {
-                if (track.isExplicit) {
-                    EncoreExplicitTag(modifier = Modifier.padding(end = 4.dp))
+                EncoreArtworkImage(
+                    imageUrl = track.imageUrl,
+                    contentDescription = track.title,
+                    cornerRadius = 4.dp,
+                    modifier = Modifier.size(56.dp)
+                )
+                Spacer(modifier = Modifier.width(16.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = track.title,
+                        style = EncoreTheme.typography.bodyMediumBold.copy(color = EncoreColors.TextPrimary),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (track.isExplicit) {
+                            EncoreExplicitTag(modifier = Modifier.padding(end = 4.dp))
+                        }
+                        Text(
+                            text = listOfNotNull(
+                                track.artist,
+                                streamCount?.takeIf { it > 0L }
+                                    ?.let { stringResource(R.string.plays_count, formatExactCount(it)) }
+                            ).joinToString(" • "),
+                            style = EncoreTheme.typography.bodySmall.copy(color = EncoreColors.TextSecondary),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false)
+                        )
+                    }
                 }
-                Text(
-                    text = track.artist,
-                    style = EncoreTheme.typography.bodyMedium.copy(
-                        fontSize = 14.sp,
-                        color = EncoreColors.TextSecondary
-                    ),
-                    textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false)
-                )
-            }
-
-            streamCount?.takeIf { it > 0L }?.let { plays ->
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = stringResource(R.string.plays_count, formatExactCount(plays)),
-                    style = EncoreTheme.typography.bodySmall.copy(color = EncoreColors.TextSecondary),
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth()
-                )
             }
 
             Spacer(modifier = Modifier.height(20.dp))
