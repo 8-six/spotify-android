@@ -923,6 +923,14 @@ fun EncoreSearchScreen(
                                 val top = topHit?.toTrackItem() ?: topTrack!!
                                 val topLabel = topHit?.kind?.sectionLabel() ?: stringResource(R.string.song)
                                 val topRound = topHit?.kind == SearchKind.ARTIST || topHit?.kind == SearchKind.USER
+                                val topPlaceholderIcon = when (topHit?.kind) {
+                                    SearchKind.ARTIST -> R.drawable.encore_icon_artist_24
+                                    SearchKind.USER -> R.drawable.encore_icon_user_24
+                                    SearchKind.SHOW, SearchKind.EPISODE -> R.drawable.encore_icon_podcasts_24
+                                    SearchKind.ALBUM -> R.drawable.encore_icon_album_24
+                                    SearchKind.PLAYLIST -> R.drawable.encore_icon_playlist_24
+                                    else -> R.drawable.encore_icon_track_24
+                                }
                                 val openTopResult = {
                                     val hit = topHit
                                     if (hit == null) {
@@ -981,7 +989,12 @@ fun EncoreSearchScreen(
                                                     cornerRadius = if (topRound) 32.dp else 4.dp
                                                 )
                                             } else {
-                                                Text(text = if (topRound) "★" else "♫", fontSize = 32.sp, color = Color.White)
+                                                                                                Icon(
+                                                    painter = painterResource(id = topPlaceholderIcon),
+                                                    contentDescription = null,
+                                                    tint = EncoreColors.TextSecondary,
+                                                    modifier = Modifier.size(32.dp)
+                                                )
                                             }
                                         }
 
@@ -1442,7 +1455,12 @@ fun EncoreSearchScreen(
                                             cornerRadius = 4.dp
                                         )
                                     } else {
-                                        Text(text = "♫", fontSize = 24.sp, color = Color.White)
+                                                                                Icon(
+                                            painter = painterResource(id = R.drawable.encore_icon_track_24),
+                                            contentDescription = null,
+                                            tint = EncoreColors.TextSecondary,
+                                            modifier = Modifier.size(24.dp)
+                                        )
                                     }
                                 }
                             }
@@ -1619,7 +1637,12 @@ private fun ArtistRow(
                     cornerRadius = 26.dp
                 )
             } else {
-                Text(text = "★", color = Color.White, fontSize = 22.sp)
+                                Icon(
+                    painter = painterResource(id = R.drawable.encore_icon_artist_24),
+                    contentDescription = null,
+                    tint = EncoreColors.TextSecondary,
+                    modifier = Modifier.size(22.dp)
+                )
             }
         }
         Spacer(modifier = Modifier.width(14.dp))
@@ -1685,7 +1708,12 @@ private fun AlbumRow(
                     cornerRadius = 4.dp
                 )
             } else {
-                Text(text = "♫", color = Color.White, fontSize = 22.sp)
+                                Icon(
+                    painter = painterResource(id = R.drawable.encore_icon_album_24),
+                    contentDescription = null,
+                    tint = EncoreColors.TextSecondary,
+                    modifier = Modifier.size(22.dp)
+                )
             }
         }
         Spacer(modifier = Modifier.width(14.dp))
@@ -1966,6 +1994,14 @@ private fun GenericHitRow(
 @Composable
 private fun SearchHitArtwork(hit: SearchHit, size: androidx.compose.ui.unit.Dp) {
     val round = hit.kind == SearchKind.ARTIST || hit.kind == SearchKind.USER
+    val placeholderIcon = when (hit.kind) {
+        SearchKind.ARTIST -> R.drawable.encore_icon_artist_24
+        SearchKind.USER -> R.drawable.encore_icon_user_24
+        SearchKind.SHOW, SearchKind.EPISODE -> R.drawable.encore_icon_podcasts_24
+        SearchKind.ALBUM -> R.drawable.encore_icon_album_24
+        SearchKind.PLAYLIST -> R.drawable.encore_icon_playlist_24
+        else -> R.drawable.encore_icon_track_24
+    }
     val shape = if (round) CircleShape else RoundedCornerShape(4.dp)
     Box(
         modifier = Modifier
@@ -1982,10 +2018,11 @@ private fun SearchHitArtwork(hit: SearchHit, size: androidx.compose.ui.unit.Dp) 
                 cornerRadius = if (round) size / 2 else 4.dp
             )
         } else {
-            Text(
-                text = if (round) "★" else "♫",
-                fontSize = 20.sp,
-                color = Color.White
+            Icon(
+                painter = painterResource(id = placeholderIcon),
+                contentDescription = null,
+                tint = EncoreColors.TextSecondary,
+                modifier = Modifier.size(20.dp)
             )
         }
     }

@@ -251,10 +251,11 @@ fun EncoreCategoryScreen(
                                             cornerRadius = 4.dp
                                         )
                                     } else {
-                                        Text(
-                                            text = "♫",
-                                            color = Color.White.copy(alpha = 0.5f),
-                                            fontSize = 44.sp
+                                        Icon(
+                                            painter = painterResource(id = if (item.isAlbum) R.drawable.encore_icon_album_24 else R.drawable.encore_icon_playlist_24),
+                                            contentDescription = null,
+                                            tint = EncoreColors.TextSecondary,
+                                            modifier = Modifier.size(44.dp)
                                         )
                                     }
 

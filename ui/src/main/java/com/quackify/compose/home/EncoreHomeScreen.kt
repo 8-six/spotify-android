@@ -686,10 +686,11 @@ private fun QuickAccessCard(
                         modifier = Modifier.size(20.dp)
                     )
                 } else {
-                    Text(
-                        text = "♫",
-                        color = Color.White,
-                        fontSize = 20.sp
+                    Icon(
+                        painter = painterResource(id = R.drawable.encore_icon_track_24),
+                        contentDescription = null,
+                        tint = EncoreColors.TextSecondary,
+                        modifier = Modifier.size(20.dp)
                     )
                 }
             }
@@ -856,10 +857,11 @@ private fun ShelfSection(
                                 cornerRadius = 4.dp
                             )
                         } else {
-                            Text(
-                                text = "♫",
-                                color = Color.White.copy(alpha = 0.5f),
-                                fontSize = 44.sp
+                            Icon(
+                                painter = painterResource(id = R.drawable.encore_icon_track_24),
+                                contentDescription = null,
+                                tint = EncoreColors.TextSecondary,
+                                modifier = Modifier.size(44.dp)
                             )
                         }
 
@@ -996,10 +998,11 @@ private fun ArtistShelfSection(
                                 )
                             }
                         } else {
-                            Text(
-                                text = "★",
-                                color = Color.White,
-                                fontSize = 38.sp
+                            Icon(
+                                painter = painterResource(id = R.drawable.encore_icon_artist_24),
+                                contentDescription = null,
+                                tint = EncoreColors.TextSecondary,
+                                modifier = Modifier.size(38.dp)
                             )
                         }
                     }

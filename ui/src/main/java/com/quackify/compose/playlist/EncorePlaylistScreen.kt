@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -58,7 +59,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -486,25 +486,6 @@ fun EncorePlaylistScreen(
         }
     }
 
-    val shrinkMaxPx = with(density) { 200.dp.toPx() }
-    val shrinkFraction by remember {
-        derivedStateOf {
-            (scrollPx / shrinkMaxPx).coerceIn(0f, 1f)
-        }
-    }
-
-    val artworkSize by remember {
-        derivedStateOf {
-            (240.dp * (1f - (shrinkFraction * 0.5f))).coerceAtLeast(120.dp)
-        }
-    }
-
-    val artworkAlpha by remember {
-        derivedStateOf {
-            (1f - (shrinkFraction * 0.95f)).coerceIn(0f, 1f)
-        }
-    }
-
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -834,6 +815,7 @@ fun EncorePlaylistScreen(
                             } else {
                             Box(
                                 modifier = Modifier
+                                    .zIndex(1f)
                                     .fillMaxWidth()
                                     .height(searchSlotHeightDp)
                                     .padding(horizontal = 16.dp, vertical = 5.dp)
@@ -874,56 +856,72 @@ fun EncorePlaylistScreen(
 
                             Spacer(modifier = Modifier.height(10.dp))
 
+                            // Full-bleed square cover behind the status bar: the
+                            // layout below shifts it up by the pull-up geometry
+                            // (toolbar/search slot above it) and shrinks the
+                            // reserved height by the same amount, so the rows
+                            // below the cover keep sitting at its bottom edge.
+                            val coverShiftPx = with(density) { (statusBarTop + 22.dp).toPx().toInt() }
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(artworkSize)
-                                    .padding(vertical = 4.dp),
-                                contentAlignment = Alignment.Center
+                                    .aspectRatio(1f)
+                                    .layout { measurable, constraints ->
+                                        val placeable = measurable.measure(constraints)
+                                        layout(
+                                            placeable.width,
+                                            (placeable.height - coverShiftPx).coerceAtLeast(0)
+                                        ) {
+                                            placeable.placeRelative(0, -coverShiftPx)
+                                        }
+                                    }
+                                    .background(smoothHeaderColor)
                             ) {
+                                if (!coverUrl.isNullOrBlank()) {
+                                    EncoreArtworkImage(
+                                        imageUrl = coverUrl,
+                                        contentDescription = currentTitle,
+                                        modifier = Modifier.fillMaxSize(),
+                                        cornerRadius = 0.dp
+                                    )
+                                } else {
+                                    Text(
+                                        text = "♫",
+                                        fontSize = 72.sp,
+                                        color = Color.White,
+                                        modifier = Modifier.align(Alignment.Center)
+                                    )
+                                }
+
                                 Box(
                                     modifier = Modifier
-                                        .size(artworkSize)
-                                        .graphicsLayer {
-                                            alpha = artworkAlpha
-                                        }
-                                        .shadow(elevation = (14 * (1f - shrinkFraction)).dp, shape = RoundedCornerShape(4.dp))
-                                        .clip(RoundedCornerShape(4.dp))
-                                        .background(smoothHeaderColor.copy(alpha = 0.9f)),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    if (!coverUrl.isNullOrBlank()) {
-                                        EncoreArtworkImage(
-                                            imageUrl = coverUrl,
-                                            contentDescription = currentTitle,
-                                            modifier = Modifier.fillMaxSize(),
-                                            cornerRadius = 4.dp
+                                        .fillMaxSize()
+                                        .background(
+                                            Brush.verticalGradient(
+                                                colorStops = arrayOf(
+                                                    0.5f to Color.Transparent,
+                                                    1.0f to smoothHeaderColor
+                                                )
+                                            )
                                         )
-                                    } else {
-                                        Text(
-                                            text = "♫",
-                                            fontSize = 72.sp,
-                                            color = Color.White
-                                        )
-                                    }
-                                }
+                                )
+
+                                Text(
+                                    text = currentTitle,
+                                    style = EncoreTheme.typography.headlineLarge.copy(
+                                        fontSize = 32.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color.White
+                                    ),
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier
+                                        .align(Alignment.BottomStart)
+                                        .padding(horizontal = 16.dp, vertical = 10.dp)
+                                )
                             }
 
-                            Spacer(modifier = Modifier.height(12.dp))
-
-                            Text(
-                                text = currentTitle,
-                                style = EncoreTheme.typography.headlineLarge.copy(
-                                    fontSize = 24.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color.White
-                                ),
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.padding(horizontal = 16.dp)
-                            )
-
-                            Spacer(modifier = Modifier.height(6.dp))
+                            Spacer(modifier = Modifier.height(8.dp))
 
                             if (currentDescription.isNotBlank()) {
                                 Text(

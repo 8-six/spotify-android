@@ -332,10 +332,11 @@ fun EncoreAlbumScreen(
                                         cornerRadius = 4.dp
                                     )
                                 } else {
-                                    Text(
-                                        text = "♫",
-                                        fontSize = 72.sp,
-                                        color = Color.White
+                                    Icon(
+                                        painter = painterResource(id = R.drawable.encore_icon_album_24),
+                                        contentDescription = null,
+                                        tint = EncoreColors.TextSecondary,
+                                        modifier = Modifier.size(72.dp)
                                     )
                                 }
                             }
@@ -676,7 +677,12 @@ fun EncoreAlbumScreen(
                                             cornerRadius = 4.dp
                                         )
                                     } else {
-                                        Text(text = "♫", color = Color.White, fontSize = 36.sp)
+                                                                                Icon(
+                                            painter = painterResource(id = R.drawable.encore_icon_album_24),
+                                            contentDescription = null,
+                                            tint = EncoreColors.TextSecondary,
+                                            modifier = Modifier.size(36.dp)
+                                        )
                                     }
                                 }
                                 Spacer(modifier = Modifier.height(8.dp))

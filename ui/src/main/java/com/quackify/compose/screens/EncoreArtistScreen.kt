@@ -609,7 +609,12 @@ fun EncoreArtistScreen(
                                     cornerRadius = 4.dp
                                 )
                             } else {
-                                Text("♫", color = Color.White, fontSize = 16.sp)
+                                                                Icon(
+                                    painter = painterResource(id = R.drawable.encore_icon_track_24),
+                                    contentDescription = null,
+                                    tint = EncoreColors.TextSecondary,
+                                    modifier = Modifier.size(16.dp)
+                                )
                             }
                         }
 
@@ -1107,7 +1112,12 @@ private fun ArtistReleaseCard(
                     cornerRadius = 4.dp
                 )
             } else {
-                Text("♫", color = Color.White, fontSize = 36.sp)
+                                Icon(
+                    painter = painterResource(id = R.drawable.encore_icon_album_24),
+                    contentDescription = null,
+                    tint = EncoreColors.TextSecondary,
+                    modifier = Modifier.size(36.dp)
+                )
             }
         }
         Spacer(modifier = Modifier.height(8.dp))
