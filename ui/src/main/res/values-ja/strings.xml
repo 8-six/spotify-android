@@ -482,7 +482,6 @@
     <string name="bluetooth_detail_connection">接続</string>
     <string name="bluetooth_detail_format">オーディオ形式</string>
     <string name="bluetooth_detail_sample_rate">サンプルレート</string>
-    <string name="browse_all">すべて見る</string>
     <string name="canvas_resolution">キャンバスの解像度</string>
     <string name="change">変更</string>
     <string name="check">確認</string>

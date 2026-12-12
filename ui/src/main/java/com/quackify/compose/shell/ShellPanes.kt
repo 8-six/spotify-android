@@ -1099,10 +1099,12 @@ internal fun ShellBrowsePane(
     onOpenAlbum: (String, String) -> Unit,
     onOpenPlaylist: (String, String, String?) -> Unit,
     onLoadMore: () -> Unit,
-    loadingMore: Boolean = false
+    loadingMore: Boolean = false,
+    accentOverride: Color? = null,
 ) {
     if (page == null) {
         EncoreBrowseScreen(
+            accentOverride = accentOverride,
             title = fallbackTitle,
             subtitle = "",
             colorHex = "",
@@ -1116,6 +1118,7 @@ internal fun ShellBrowsePane(
         )
     } else {
         EncoreBrowseScreen(
+            accentOverride = accentOverride,
             title = page.title.ifBlank { fallbackTitle },
             subtitle = page.subtitle,
             colorHex = page.colorHex,

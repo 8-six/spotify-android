@@ -81,7 +81,6 @@
     <string name="bluetooth_detail_connection">Connessione</string>
     <string name="bluetooth_detail_format">Formato audio</string>
     <string name="bluetooth_detail_sample_rate">Frequenza di campionamento</string>
-    <string name="browse_all">Sfoglia tutto</string>
     <string name="cancel">Annulla</string>
     <string name="cancel_search">Annulla ricerca</string>
     <string name="canvas">Canvas</string>

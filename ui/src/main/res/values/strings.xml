@@ -109,7 +109,6 @@
     <string name="bluetooth_detail_connection">Connection</string>
     <string name="bluetooth_detail_format">Audio format</string>
     <string name="bluetooth_detail_sample_rate">Sample rate</string>
-    <string name="browse_all">Browse all</string>
     <string name="cancel">Cancel</string>
     <string name="cancel_search">Cancel search</string>
     <string name="canvas">Canvas</string>

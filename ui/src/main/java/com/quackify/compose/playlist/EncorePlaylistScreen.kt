@@ -929,32 +929,6 @@ fun EncorePlaylistScreen(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 modifier = Modifier.padding(horizontal = 16.dp)
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(26.dp)
-                                        .clip(CircleShape)
-                                        .background(
-                                            when (isSaved) {
-                                                true -> EncoreColors.Green
-                                                else -> Color.White.copy(alpha = 0.12f)
-                                            }
-                                        )
-                                        .clickable(enabled = isSaved != null) { onSaveToggle() },
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        painter = painterResource(
-                                            id = if (isSaved == true) R.drawable.encore_icon_check_24 else R.drawable.encore_icon_plus_24
-                                        ),
-                                        contentDescription = when (isSaved) {
-                                            true -> stringResource(R.string.remove_from_library)
-                                            else -> stringResource(R.string.add_to_library)
-                                        },
-                                        tint = if (isSaved == true) Color.Black else Color.White,
-                                        modifier = Modifier.size(14.dp)
-                                    )
-                                }
-
                                 if (creator.isNotBlank()) {
                                     val ownerMember = contributors.firstOrNull { it.isOwner }
                                     val ownerName = ownerMember?.name?.takeIf { it.isNotBlank() } ?: creator
@@ -1121,30 +1095,13 @@ fun EncorePlaylistScreen(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(14.dp)
                                 ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(width = 30.dp, height = 38.dp)
-                                            .clip(RoundedCornerShape(3.dp))
-                                            .background(EncoreColors.Card),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        if (!coverUrl.isNullOrBlank()) {
-                                            EncoreArtworkImage(
-                                                imageUrl = coverUrl,
-                                                contentDescription = null,
-                                                modifier = Modifier.fillMaxSize(),
-                                                cornerRadius = 3.dp
-                                            )
-                                        } else {
-                                            Box(
-                                                modifier = Modifier
-                                                    .fillMaxSize()
-                                                    .background(smoothHeaderColor.copy(alpha = 0.8f)),
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                Text("♫", fontSize = 14.sp, color = Color.White)
-                                            }
-                                        }
+                                    if (isSaved != null) {
+                                        EncoreHeartButton(
+                                            isLiked = isSaved == true,
+                                            onLikeToggle = onSaveToggle,
+                                            size = 32.dp,
+                                            iconSize = 28.dp
+                                        )
                                     }
 
                                     Box(

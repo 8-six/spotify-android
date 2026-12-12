@@ -831,6 +831,7 @@ internal fun ShellBrowseRoute(
     ShellBrowsePane(
         page = page,
         fallbackTitle = env.active.categoryTitle,
+        accentOverride = env.active.categoryColor.takeIf { env.active.categoryUri == page?.uri },
         onBack = env.handleBack,
         onOpenBrowse = { uri, title ->
             env.active.categoryTitle = title

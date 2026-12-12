@@ -18,10 +18,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -1330,17 +1332,9 @@ fun EncoreSearchScreen(
                     .fillMaxSize()
                     .padding(horizontal = 16.dp),
                 contentPadding = PaddingValues(top = 8.dp, bottom = bottomPadding),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                item(span = { GridItemSpan(2) }) {
-                    Text(
-                        text = stringResource(R.string.browse_all),
-                        style = EncoreTheme.typography.titleLarge.copy(fontSize = 18.sp),
-                        modifier = Modifier.padding(vertical = 4.dp)
-                    )
-                }
-
                 if (categories.isEmpty()) {
                     item(span = { GridItemSpan(2) }) {
                         Box(
@@ -1363,64 +1357,86 @@ fun EncoreSearchScreen(
                     }
                 }
 
-                items(categories.distinctBy { it.uri }, key = { it.uri.ifBlank { it.title } }) { category ->
-                    Box(
+                items(
+                    categories.distinctBy { it.uri }.chunked(2),
+                    key = { pair -> pair.joinToString { it.uri.ifBlank { it.title } } },
+                    span = { GridItemSpan(2) }
+                ) { pair ->
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(96.dp)
-                            .clip(RoundedCornerShape(4.dp))
-                            .background(category.color)
-                            .clickable { onCategoryClick(category) }
+                            .height(IntrinsicSize.Max),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
-                        Column(
-                            modifier = Modifier
-                                .align(Alignment.TopStart)
-                                .padding(12.dp)
-                                .fillMaxWidth(0.65f)
-                        ) {
-                            Text(
-                                text = category.title,
-                                style = EncoreTheme.typography.titleMedium.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color.White
-                                ),
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            if (category.subtitle.isNotBlank()) {
-                                Text(
-                                    text = category.subtitle,
-                                    style = EncoreTheme.typography.bodySmall.copy(
-                                        color = Color.White.copy(alpha = 0.75f)
-                                    ),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        }
+                        pair.forEach { category ->
+                            // The official tile is a single line tall and grows by
+                            // one title line, so the height follows the wrap.
+                            var titleLines by remember(category.title) { mutableIntStateOf(1) }
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .heightIn(min = if (titleLines > 1) 91.dp else 62.dp)
+                                    .fillMaxHeight()
+                                    .clip(RoundedCornerShape(4.dp))
+                                    .background(category.color)
+                                    .clickable { onCategoryClick(category) }
+                            ) {
+                                Column(
+                                    modifier = Modifier
+                                        .align(Alignment.TopStart)
+                                        .padding(12.dp)
+                                        .fillMaxWidth(0.62f)
+                                ) {
+                                    Text(
+                                        text = category.title,
+                                        style = EncoreTheme.typography.titleMedium.copy(
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 16.sp,
+                                            lineHeight = 20.sp,
+                                            color = Color.White
+                                        ),
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                        onTextLayout = { titleLines = it.lineCount }
+                                    )
+                                    if (category.subtitle.isNotBlank()) {
+                                        Text(
+                                            text = category.subtitle,
+                                            style = EncoreTheme.typography.bodySmall.copy(
+                                                color = Color.White.copy(alpha = 0.75f)
+                                            ),
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
 
-                        Box(
-                            modifier = Modifier
-                                .size(64.dp)
-                                .align(Alignment.BottomEnd)
-                                .offset(x = 16.dp, y = 6.dp)
-                                .rotate(25f)
-                                .shadow(elevation = 6.dp, shape = RoundedCornerShape(4.dp))
-                                .clip(RoundedCornerShape(4.dp))
-                                .background(Color.White.copy(alpha = 0.25f)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            if (!category.imageUrl.isNullOrBlank()) {
-                                EncoreArtworkImage(
-                                    imageUrl = category.imageUrl,
-                                    contentDescription = category.title,
-                                    modifier = Modifier.fillMaxSize(),
-                                    cornerRadius = 4.dp
-                                )
-                            } else {
-                                Text(text = "♫", fontSize = 24.sp, color = Color.White)
+                                Box(
+                                    modifier = Modifier
+                                        .size(if (titleLines > 1) 72.dp else 52.dp)
+                                        .align(Alignment.BottomEnd)
+                                        .offset(x = 12.dp, y = 6.dp)
+                                        .rotate(25f)
+                                        .shadow(elevation = 6.dp, shape = RoundedCornerShape(4.dp))
+                                        .clip(RoundedCornerShape(4.dp))
+                                        .background(Color.White.copy(alpha = 0.25f)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    if (!category.imageUrl.isNullOrBlank()) {
+                                        EncoreArtworkImage(
+                                            imageUrl = category.imageUrl,
+                                            contentDescription = category.title,
+                                            modifier = Modifier.fillMaxSize(),
+                                            cornerRadius = 4.dp
+                                        )
+                                    } else {
+                                        Text(text = "♫", fontSize = 24.sp, color = Color.White)
+                                    }
+                                }
                             }
+                        
                         }
+                        if (pair.size == 1) Spacer(modifier = Modifier.weight(1f))
                     }
                 }
             }

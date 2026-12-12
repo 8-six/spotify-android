@@ -54,7 +54,6 @@ import com.quackify.backend.model.BrowsePage
 import com.quackify.backend.model.BrowseSection
 import androidx.compose.ui.res.stringResource
 
-private const val HEADER_TINT_WEIGHT = 0.55f
 
 @Composable
 fun EncoreBrowseScreen(
@@ -69,20 +68,29 @@ fun EncoreBrowseScreen(
     onCardClick: (title: String, uri: String) -> Unit,
     onLoadMore: () -> Unit,
     modifier: Modifier = Modifier,
+    accentOverride: Color? = null,
 ) {
-    val accent by rememberSmoothColor(target = parseHexColor(colorHex) ?: EncoreColors.Card)
+    val accent by rememberSmoothColor(target = accentOverride ?: parseHexColor(colorHex) ?: EncoreColors.Card)
     val backgroundColor = EncoreColors.Background
-    val headerTint = remember(accent, backgroundColor) { lerp(backgroundColor, accent, HEADER_TINT_WEIGHT) }
-
+    // One wash from the top edge of the screen, as in the official app: the
+    // category colour at full strength fading into the page background.
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(EncoreColors.Background)
+            .background(
+                Brush.verticalGradient(
+                    colorStops = arrayOf(
+                        0f to accent,
+                        0.32f to lerp(backgroundColor, accent, 0.25f),
+                        0.55f to backgroundColor,
+                        1f to backgroundColor
+                    )
+                )
+            )
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(headerTint)
                 .statusBarsPadding()
                 .padding(horizontal = 8.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -93,13 +101,6 @@ fun EncoreBrowseScreen(
                 onClick = onBackClick,
                 size = 48.dp,
                 iconSize = 24.dp
-            )
-            Text(
-                text = title,
-                style = EncoreTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(start = 8.dp)
             )
         }
 
@@ -148,11 +149,6 @@ fun EncoreBrowseScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(
-                            Brush.verticalGradient(
-                                listOf(accent.copy(alpha = 0.55f), EncoreColors.Background)
-                            )
-                        )
                         .padding(horizontal = 16.dp, vertical = 20.dp)
                 ) {
                     Text(

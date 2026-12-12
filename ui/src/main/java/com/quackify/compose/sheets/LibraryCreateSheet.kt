@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -14,13 +15,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,6 +26,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.quackify.compose.R
 import com.quackify.compose.theme.EncoreColors
 import com.quackify.compose.theme.EncoreAppTheme
@@ -37,10 +35,9 @@ import com.quackify.compose.theme.EncoreTheme
 import androidx.compose.ui.res.stringResource
 
 /**
- * When opened from root library: shows stringResource(R.string.create) header + Playlist, Folder.
- * When opened from within a folder: shows Playlist only (no header).
+ * A floating card above the tab bar, as in the official app. From the root
+ * library it offers Playlist and Folder; inside a folder, Playlist only.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LibraryCreateSheet(
     isOpen: Boolean,
@@ -52,64 +49,49 @@ fun LibraryCreateSheet(
 ) {
     if (!isOpen) return
 
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-
-    EncoreModalBottomSheet(
+    Dialog(
         onDismissRequest = onDismiss,
-        properties = DarkSystemBarsSheet,
-        sheetState = sheetState,
-        containerColor = EncoreColors.Card,
-        dragHandle = {
-            Box(
-                modifier = Modifier
-                    .padding(vertical = 12.dp)
-                    .size(width = 36.dp, height = 4.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(Color.White.copy(alpha = 0.4f))
-            )
-        },
-        modifier = modifier
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
-                .navigationBarsPadding()
+        Box(
+            modifier = modifier
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = 0.6f))
+                .clickable(interactionSource = null, indication = null, onClick = onDismiss),
+            contentAlignment = Alignment.BottomCenter
         ) {
-            if (showHeader) {
-                Text(
-                    text = stringResource(R.string.create),
-                    style = EncoreTheme.typography.titleLarge.copy(fontSize = 18.sp),
-                    modifier = Modifier.padding(vertical = 12.dp)
-                )
-            } else {
-                Spacer(modifier = Modifier.height(4.dp))
-            }
-
-            CreateOptionItem(
-                title = stringResource(R.string.playlist),
-                subtitle = stringResource(R.string.create_a_playlist_with_songs_or_episodes),
-                iconRes = R.drawable.encore_icon_playlist_24,
-                onClick = {
-                    onDismiss()
-                    onCreatePlaylist()
-                }
-            )
-
-            if (showHeader) {
+            Column(
+                modifier = Modifier
+                    .padding(start = 24.dp, end = 24.dp, bottom = 96.dp)
+                    .navigationBarsPadding()
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(EncoreColors.Card)
+                    .clickable(interactionSource = null, indication = null, onClick = {})
+                    .padding(vertical = 8.dp, horizontal = 16.dp)
+            ) {
                 CreateOptionItem(
-                    title = stringResource(R.string.folder),
-                    subtitle = stringResource(R.string.organize_your_playlists),
-                    iconRes = R.drawable.encore_icon_folder_24,
+                    title = stringResource(R.string.playlist),
+                    subtitle = stringResource(R.string.create_a_playlist_with_songs_or_episodes),
+                    iconRes = R.drawable.encore_icon_playlist_24,
                     onClick = {
                         onDismiss()
-                        onCreateFolder()
+                        onCreatePlaylist()
                     }
                 )
-            }
 
-            Spacer(modifier = Modifier.height(16.dp))
+                if (showHeader) {
+                    CreateOptionItem(
+                        title = stringResource(R.string.folder),
+                        subtitle = stringResource(R.string.organize_your_playlists),
+                        iconRes = R.drawable.encore_icon_folder_24,
+                        onClick = {
+                            onDismiss()
+                            onCreateFolder()
+                        }
+                    )
+                }
+            }
         }
     }
 }

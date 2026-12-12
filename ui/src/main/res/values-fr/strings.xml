@@ -485,7 +485,6 @@
     <string name="bluetooth_detail_connection">Connexion</string>
     <string name="bluetooth_detail_format">Format audio</string>
     <string name="bluetooth_detail_sample_rate">Fréquence d\'échantillonnage</string>
-    <string name="browse_all">Parcourir tout</string>
     <string name="canvas_resolution">Résolution du canvas</string>
     <string name="change">Modifier</string>
     <string name="check">Vérifier</string>

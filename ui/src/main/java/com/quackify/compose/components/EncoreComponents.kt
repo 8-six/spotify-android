@@ -645,7 +645,7 @@ fun EncoreTrackRow(
                 Text(
                     text = title,
                     style = EncoreTheme.typography.bodyMedium.copy(
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = FontWeight.Normal,
                         color = when {
                             isPlaying -> EncoreColors.Green
                             isDimmed -> EncoreColors.TextSecondary.copy(alpha = 0.55f)

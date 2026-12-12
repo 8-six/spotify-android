@@ -494,7 +494,6 @@
     <string name="bluetooth_detail_connection">Подключение</string>
     <string name="bluetooth_detail_format">Формат звука</string>
     <string name="bluetooth_detail_sample_rate">Частота дискретизации</string>
-    <string name="browse_all">Смотреть всё</string>
     <string name="canvas_resolution">Разрешение канваса</string>
     <string name="change">Изменить</string>
     <string name="check">Проверить</string>
