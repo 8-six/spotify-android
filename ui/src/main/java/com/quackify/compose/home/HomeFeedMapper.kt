@@ -18,6 +18,10 @@ private const val RECENT_SHELF_SIZE = 20
 private const val QUICK_ACCESS_SIZE = 8
 
 private const val LIKED_SONGS_URI = "spotify:collection:tracks"
+
+// The feed names the collection either way: the shared uri or the per-user one.
+private fun String.isLikedSongsCollection(): Boolean =
+    this == LIKED_SONGS_URI || (startsWith("spotify:user:") && endsWith(":collection"))
 private val LikedSongsColor = Color(0xFF5038A0)
 
 private const val LOCAL_RECENT_SHELF_ID = "local:recently-played"
@@ -114,7 +118,7 @@ fun List<HomeSection>.toShelves(): List<HomeShelf> {
 fun List<HomeSection>.toQuickAccess(likedSongsTitle: String): List<QuickAccessItem> =
     firstOrNull { it.kind == HomeFeed.SHORTS }?.items?.map { item ->
         QuickAccessItem(
-            title = if (item.uri == LIKED_SONGS_URI) likedSongsTitle else item.title,
+            title = if (item.uri.isLikedSongsCollection()) likedSongsTitle else item.title,
             coverColor = colorOf(item),
             uri = item.uri,
             imageUrl = item.imageUrl.takeIf { it.isNotBlank() },

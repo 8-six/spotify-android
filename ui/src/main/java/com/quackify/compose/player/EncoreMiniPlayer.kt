@@ -445,16 +445,19 @@ private fun MiniSeekLine(
             val th = thickness.toPx()
             val top = size.height - th
             val radius = CornerRadius(th / 2f)
+            // Inset by the card's corner radius so the line never sits in the rounded notch.
+            val inset = EncoreCornerRadii.Larger2.toPx()
+            val trackWidth = size.width - 2 * inset
             drawRoundRect(
                 color = EncoreColors.TextPrimary.copy(alpha = 0.25f),
-                topLeft = Offset(0f, top),
-                size = Size(size.width, th),
+                topLeft = Offset(inset, top),
+                size = Size(trackWidth, th),
                 cornerRadius = radius
             )
             drawRoundRect(
                 color = EncoreColors.TextPrimary,
-                topLeft = Offset(0f, top),
-                size = Size(size.width * p, th),
+                topLeft = Offset(inset, top),
+                size = Size(trackWidth * p, th),
                 cornerRadius = radius
             )
         }
