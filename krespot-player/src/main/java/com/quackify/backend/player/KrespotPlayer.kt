@@ -655,7 +655,10 @@ class KrespotPlayer(private val context: Context) {
                 pending.cancel()
             }
         }
-        manifests[trackUri] = scope.async { SourceResolver.manifest(context, spclient, trackUri) }
+        val pending = scope.async(start = kotlinx.coroutines.CoroutineStart.LAZY) {
+            SourceResolver.manifest(context, spclient, trackUri)
+        }
+        if (manifests.putIfAbsent(trackUri, pending) == null) pending.start() else pending.cancel()
     }
 
     /** Fire-and-forget full source warm for a visible row: manifest, seektable and CDN url. */
@@ -795,7 +798,7 @@ class KrespotPlayer(private val context: Context) {
             if (!pending.isCancelled) return pending
             resolving.remove(trackUri, pending)
         }
-        val deferred = scope.async {
+        val deferred = scope.async(start = kotlinx.coroutines.CoroutineStart.LAZY) {
             runSuspendCatching {
                 val known = hintFile.ifBlank { fileIds[trackUri].orEmpty() }
                 val fromKnown = known.takeIf { it.isNotBlank() }
@@ -808,12 +811,13 @@ class KrespotPlayer(private val context: Context) {
                 rememberFile(trackUri, source.fileId)
             }
         }
-        deferred.invokeOnCompletion { resolving.remove(trackUri, deferred) }
         val racing = resolving.putIfAbsent(trackUri, deferred)
         if (racing != null) {
             deferred.cancel()
             return racing
         }
+        deferred.invokeOnCompletion { resolving.remove(trackUri, deferred) }
+        deferred.start()
         return deferred
     }
 

@@ -299,7 +299,4 @@ internal class ShellNavController(
         nav.openScreen(ShellScreen.LOCAL_FILES, "local_files")
     }
 
-    fun openProfileDrawer() {
-        flags.isProfileDrawerOpen = true
-    }
 }

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Quackify</string>
     <string name="custom_spdc_startup_toast">Berjalan dengan sesi sp_dc kustom (%1$d byte)</string>
     <string name="widget_4x1_label">Quackify 4x1</string>
     <string name="widget_3x2_label">Quackify 3x2</string>
@@ -23,4 +22,8 @@
     <string name="your_library_content_filter_artists">Artis</string>
     <string name="your_library_content_filter_podcasts">Podcast</string>
     <string name="collection_liked_songs_title">Lagu yang Disukai</string>
+    <string name="sp_dc_startup_checking">Memeriksa sesi…</string>
+    <string name="sp_dc_invalid_title">Sesi kamu telah berakhir</string>
+    <string name="sp_dc_invalid_body">Masuk lagi atau beralih ke akun lain yang tersimpan.</string>
+    <string name="sp_dc_invalid_login">Masuk lagi</string>
 </resources>

@@ -722,6 +722,8 @@
     <string name="podcasts">Podcasts</string>
     <string name="result">Result</string>
     <string name="profile">Profile</string>
+    <string name="open_profile_menu">Open profile menu</string>
+    <string name="sidebar_unread">Unread</string>
     <string name="pause_episode">Pause episode</string>
     <string name="play_episode">Play episode</string>
     <string name="played">Played</string>

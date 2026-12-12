@@ -958,4 +958,6 @@
     <string name="system_bars_desc_status">Hanya bilah status</string>
     <string name="system_bars_desc_nav">Hanya bilah navigasi</string>
     <string name="system_bars_desc_none">Tersembunyi (layar penuh)</string>
+    <string name="open_profile_menu">Buka menu profil</string>
+    <string name="sidebar_unread">Belum dibaca</string>
 </resources>

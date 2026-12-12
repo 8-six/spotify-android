@@ -82,7 +82,7 @@ data class ActivityFeedState(
     val onLeave: () -> Unit = {},
     val onLoadMore: () -> Unit = {},
     val onMarkRead: (String) -> Unit = {},
-    val onDrawerOpened: () -> Unit = {},
+    val onSidebarOpened: () -> Unit = {},
 )
 
 /**
@@ -362,7 +362,6 @@ internal data class PlaybackOrigin(
 )
 
 internal class ShellUiFlags {
-    var isProfileDrawerOpen by mutableStateOf(false)
     var isProfileFollowOpen by mutableStateOf(false)
     var isAccountsSheetOpen by mutableStateOf(false)
     var isTrackOptionsOpen by mutableStateOf(false)

@@ -77,6 +77,9 @@ import com.quackify.compose.theme.EncoreColors
 import com.quackify.compose.downloads.ThinDownloadBar
 import com.quackify.compose.theme.EncoreTheme
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
@@ -955,12 +958,13 @@ fun EncoreHeartButton(
 @Composable
 fun EncoreProfileAvatar(
     userDisplayName: String,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     avatarUrl: String? = null,
     size: Dp = 36.dp,
     backgroundColor: Color = EncoreColors.CardElevated,
-    colorHex: String = ""
+    colorHex: String = "",
+    avatarDescription: String? = userDisplayName
 ) {
     val placeholderColor = parseHexColor(colorHex) ?: backgroundColor
     Box(
@@ -968,13 +972,14 @@ fun EncoreProfileAvatar(
             .size(size)
             .clip(CircleShape)
             .background(placeholderColor)
-            .clickable(onClick = onClick),
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+            .semantics { avatarDescription?.let { contentDescription = it } },
         contentAlignment = Alignment.Center
     ) {
         if (!avatarUrl.isNullOrBlank()) {
             EncoreArtworkImage(
                 imageUrl = avatarUrl,
-                contentDescription = userDisplayName,
+                contentDescription = null,
                 shape = CircleShape,
                 fallbackColor = placeholderColor,
                 modifier = Modifier.fillMaxSize()
@@ -982,6 +987,7 @@ fun EncoreProfileAvatar(
         } else {
             Text(
                 text = (userDisplayName.trim().firstOrNull() ?: 'D').uppercaseChar().toString(),
+                modifier = Modifier.clearAndSetSemantics { },
                 style = EncoreTheme.typography.bodyMedium.copy(
                     fontWeight = FontWeight.Bold,
                     color = Color.White

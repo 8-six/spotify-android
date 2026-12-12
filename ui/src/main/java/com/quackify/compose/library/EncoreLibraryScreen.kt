@@ -29,6 +29,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Icon
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -149,7 +150,9 @@ fun EncoreLibraryScreen(
         isDownloaded = true,
         uri = LOCAL_FILES_URI
     )
-    val allLibraryItems = if (isFolder) items.orEmpty() else listOf(localFilesItem) + items.orEmpty()
+    val allLibraryItems = remember(items, isFolder, localFilesItem) {
+        if (isFolder) items.orEmpty() else listOf(localFilesItem) + items.orEmpty()
+    }
     val filteredItems = remember(allLibraryItems, selectedFilter, searchFilterText, currentSort, sortDirection) {
         var result = allLibraryItems.filter { item ->
             val matchesFilter = when (selectedFilter) {
@@ -346,7 +349,9 @@ fun EncoreLibraryScreen(
                         userDisplayName = userDisplayName,
                         avatarUrl = userAvatarUrl.ifBlank { null },
                         onClick = onProfileClick,
-                        colorHex = userColorHex
+                        colorHex = userColorHex,
+                        avatarDescription = stringResource(R.string.open_profile_menu),
+                        modifier = Modifier.minimumInteractiveComponentSize()
                     )
 
                     Spacer(modifier = Modifier.width(12.dp))

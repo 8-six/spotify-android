@@ -115,7 +115,7 @@ internal class ShellSheetsEnv(
 
 /**
  * The persistent bottom sheets (track options, entity options, sort, create,
- * devices, queue, sleep timer and the profile drawer), extracted from
+ * devices, queue, sleep timer and the account switcher), extracted from
  * EncoreAppShell so that composable stays under the JIT method-size limit.
  */
 @Composable
@@ -224,8 +224,7 @@ internal fun ShellSheetsHost(env: ShellSheetsEnv) {
 
     ShellSheets(
         flags = SheetFlags(
-            profileDrawer = flags.isProfileDrawerOpen,
-            accounts = flags.isAccountsSheetOpen,
+                accounts = flags.isAccountsSheetOpen,
             trackOptions = flags.isTrackOptionsOpen,
             playlistOptions = flags.isPlaylistOptionsOpen,
             albumOptions = flags.isAlbumOptionsOpen,
@@ -343,9 +342,6 @@ internal fun ShellSheetsHost(env: ShellSheetsEnv) {
         } else {
             local.sleepTimerEndsAtMs
         },
-        userDisplayName = env.userDisplayName,
-        userAvatarUrl = env.userAvatarUrl,
-        userColorHex = env.userColorHex,
         savedAccounts = env.savedAccounts,
         activeAccountId = env.activeAccountId,
         isFolder = env.currentScreen == ShellScreen.FOLDER,
@@ -388,12 +384,10 @@ internal fun ShellSheetsHost(env: ShellSheetsEnv) {
         onLyricsProviderOrder = { order -> LyricsOptions.setProviderOrder(env.context, order) },
         activeStreamKey = playbackState?.streamSource.orEmpty(),
         onDismissLyricsProvider = { flags.isLyricsProviderSheetOpen = false },
-        onDismissProfile = { flags.isProfileDrawerOpen = false },
         onDismissAccounts = { flags.isAccountsSheetOpen = false },
         onSwitchAccount = { id -> env.onSwitchAccount?.invoke(id) },
         onAddAccount = { env.onAddAccount?.invoke() },
         onRemoveAccount = { id -> env.onRemoveAccount?.invoke(id) },
-        onOpenAccounts = { flags.isAccountsSheetOpen = true },
         onDismissTrackOptions = { flags.isTrackOptionsOpen = false },
         onDismissPlaylistOptions = { flags.isPlaylistOptionsOpen = false },
         onDismissAlbumOptions = { flags.isAlbumOptionsOpen = false },
@@ -439,28 +433,6 @@ internal fun ShellSheetsHost(env: ShellSheetsEnv) {
         },
         onCopyLink = { uri -> env.copyEntityLink(uri) },
         onShare = { uri -> env.shareEntity(uri) },
-        onWhatsNew = { env.pushCurrentState(); env.setCurrentScreen(ShellScreen.NOTIFICATIONS) },
-        onNotifications = {
-            env.navController.openActivity()
-            env.onOpenActivity?.invoke()
-        },
-        notificationsUnread = env.activityUnread,
-        whatsNewUnread = env.whatsNewUnread,
-        onFriendActivity = {
-            env.navController.openFriendActivity()
-            env.onOpenFriendActivity?.invoke()
-        },
-        onProfile = {
-            env.pushCurrentState()
-            env.setCurrentScreen(ShellScreen.PROFILE)
-            env.onLoadProfile?.invoke()
-        },
-        onHistory = {
-            env.pushCurrentState()
-            env.setCurrentScreen(ShellScreen.HISTORY)
-            env.onOpenHistory?.invoke()
-        },
-        onSettings = env.handleOpenSettings,
         onAddToQueue = { track -> env.handleQueueAdd(track.uri) },
         onPlayNext = if (env.playerListener != null) {
             { track -> env.handleQueueAddNext(track.uri) }

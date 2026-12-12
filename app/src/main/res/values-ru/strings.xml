@@ -19,4 +19,8 @@
     <string name="your_library_content_filter_artists">Исполнители</string>
     <string name="your_library_content_filter_podcasts">Подкасты</string>
     <string name="collection_liked_songs_title">Любимые треки</string>
+    <string name="sp_dc_startup_checking">Проверка сеанса…</string>
+    <string name="sp_dc_invalid_title">Срок действия сеанса истёк</string>
+    <string name="sp_dc_invalid_body">Войдите снова или переключитесь на другой сохранённый аккаунт.</string>
+    <string name="sp_dc_invalid_login">Войти снова</string>
 </resources>

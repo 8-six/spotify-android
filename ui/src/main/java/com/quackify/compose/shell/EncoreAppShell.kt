@@ -13,6 +13,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Row
@@ -441,7 +443,7 @@ fun EncoreAppShell(
     val onLeaveActivity = activityState?.onLeave
     val onLoadMoreActivity = activityState?.onLoadMore
     val onMarkReadActivity = activityState?.onMarkRead
-    val onProfileDrawerOpened = activityState?.onDrawerOpened
+    val onSidebarOpened = activityState?.onSidebarOpened
     val friendActivityFeed = friendActivityState?.feed.orEmpty()
     val friendActivityLoading = friendActivityState?.loading == true
     val friendActivityFailed = friendActivityState?.failed == true
@@ -678,9 +680,11 @@ fun EncoreAppShell(
         if (uri.isNotEmpty()) openShow(uri)
     }
 
-    val openProfileDrawer: () -> Unit = {
-        navController.openProfileDrawer()
-        onProfileDrawerOpened?.invoke()
+    val sidebarState = rememberDrawerState(DrawerValue.Closed)
+    val openProfileSidebar: () -> Unit = { shellScope.launch { sidebarState.open() } }
+    val closeProfileSidebar: () -> Unit = { shellScope.launch { sidebarState.close() } }
+    LaunchedEffect(sidebarState.currentValue) {
+        if (sidebarState.isOpen) onSidebarOpened?.invoke()
     }
 
     val openUserProfile: (String, String) -> Unit = { uri, name ->
@@ -770,7 +774,7 @@ fun EncoreAppShell(
             openShow = openShow,
             openEpisode = openEpisode,
             openUserProfile = openUserProfile,
-            openProfileDrawer = openProfileDrawer,
+            openProfileSidebar = openProfileSidebar,
             handleLibraryLongPress = handleLibraryLongPress,
             handleFolderClick = handleFolderClick,
             shareEntity = shareEntity,
@@ -1043,8 +1047,7 @@ fun EncoreAppShell(
     }
 
     BackHandler(
-        enabled = isPlayerExpanded ||
-                flags.isProfileDrawerOpen ||
+        enabled = sidebarState.isClosed && (isPlayerExpanded ||
                 flags.isProfileFollowOpen ||
                 flags.isAccountsSheetOpen ||
                 flags.isTrackOptionsOpen ||
@@ -1059,13 +1062,11 @@ fun EncoreAppShell(
                 libraryItemOptions != null ||
                 folderDraft != null ||
                 navBackStack.isNotEmpty() ||
-                currentScreen != ShellScreen.HOME
+                currentScreen != ShellScreen.HOME)
     ) {
 
         if (isPlayerExpanded) {
             isPlayerExpanded = false
-        } else if (flags.isProfileDrawerOpen) {
-            flags.isProfileDrawerOpen = false
         } else if (flags.isProfileFollowOpen) {
             flags.isProfileFollowOpen = false
         } else if (flags.isAccountsSheetOpen) {
@@ -1470,11 +1471,16 @@ fun EncoreAppShell(
         )
     }
 
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(EncoreColors.PureBlack)
+    ProfileSidebarLayout(
+        state = sidebarState,
+        allowEdgeSwipe = !isPlayerExpanded && !flags.isLogcatOpen &&
+            !flags.isHomeArrangeMode && playlistEditDraft == null,
+        onOpen = openProfileSidebar,
+        sidebar = { ShellProfileSidebar(env = hosts.sheets(), onDismiss = closeProfileSidebar) },
+        modifier = modifier.background(EncoreColors.PureBlack),
     ) {
-        this.rootContent()
+        Box(Modifier.fillMaxSize()) {
+            this.rootContent()
+        }
     }
 }

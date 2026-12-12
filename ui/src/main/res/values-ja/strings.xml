@@ -954,4 +954,6 @@
     <string name="system_bars_desc_status">ステータスバーのみ</string>
     <string name="system_bars_desc_nav">ナビゲーションバーのみ</string>
     <string name="system_bars_desc_none">非表示（全画面）</string>
+    <string name="open_profile_menu">プロフィールメニューを開く</string>
+    <string name="sidebar_unread">未読</string>
 </resources>

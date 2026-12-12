@@ -755,7 +755,7 @@ onOpenFolder = onOpenFolderBound,
     onLoadAlbum = { uri, _ -> albumUri = uri },
     onLoadArtist = { uri, _ -> artistUri = uri },
     whatsNewUnread = whatsNewHasNew,
-    activityState = buildActivityFeedState(activity, onDrawerOpened = {
+    activityState = buildActivityFeedState(activity, onSidebarOpened = {
         activity.refreshUnread()
         refreshWhatsNewDot(scope, context)
     }),
@@ -1512,7 +1512,7 @@ if (ok) {
     playlistUri = ""
     playlistDetail = null
     playlistTracks = null
-        Krespot.library.invalidate()
+    Krespot.library.invalidate()
 }
 return ok
 }
@@ -1875,7 +1875,7 @@ internal fun MainActivity.mapSearchRecent(recents: List<RecentSearches.Entry>): 
 /** Extracted so the composable stays under the JVM 64KB method cap. */
 private fun buildActivityFeedState(
     activity: ActivityFeedController,
-    onDrawerOpened: () -> Unit,
+    onSidebarOpened: () -> Unit,
 ): ActivityFeedState {
     return ActivityFeedState(
         feed = activity.feed.map { item ->
@@ -1892,7 +1892,7 @@ private fun buildActivityFeedState(
         onLeave = activity::leave,
         onLoadMore = activity::loadMore,
         onMarkRead = activity::markRead,
-        onDrawerOpened = onDrawerOpened,
+        onSidebarOpened = onSidebarOpened,
     )
 }
 

@@ -956,4 +956,6 @@
     <string name="system_bars_desc_status">Nur Statusleiste</string>
     <string name="system_bars_desc_nav">Nur Navigationsleiste</string>
     <string name="system_bars_desc_none">Ausgeblendet (Vollbild)</string>
+    <string name="open_profile_menu">Profilmenü öffnen</string>
+    <string name="sidebar_unread">Ungelesen</string>
 </resources>

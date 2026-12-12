@@ -37,6 +37,7 @@ private const val VIDEO_CACHE = 32
 
 /** The second store: the first one's remembered videos were picked by the looser reading this one replaced. */
 private const val VIDEO_STORE = "quackify.ytm.v2"
+private const val VIDEO_MATCH_POLICY = 2
 
 private const val VIDEO_INDEX = "video.keys"
 
@@ -74,8 +75,11 @@ private const val VERSION_LIVE_SHARED = 18
 
 private const val VERSION_MISS = -10
 
-/** A different take of the song: ranked, but only as the last resort. */
-private const val VERSION_TAKE_MISS = -32
+private val DISTINCT_TAKES = setOf(
+    "live", "concert", "unplugged", "acoustic", "instrumental", "karaoke",
+    "acapella", "acappella", "backing", "stems", "stem", "cover",
+    "remix", "rmx", "demo", "sped", "slowed", "nightcore",
+)
 
 /** Past this many seconds of drift the candidate is a different take. */
 private const val LENGTH_LIMIT_SECONDS = 30L
@@ -462,12 +466,8 @@ object YtMusicStreams {
 
     /**
      * The catalogue's own audio for the track: a song row, the same take, the
-     * same credit. Version markers score instead of veto, weighted so a live
-     * query keeps ranking live takes above the studio master while a video
-     * row, a cover by another artist or a grossly wrong length is still
-     * dropped rather than streamed. Nothing ever falls back onto a row the
-     * scores refused: the search engine's ordering is not an endorsement,
-     * and a refused row is how the wrong song ends up playing.
+     * same credit. Distinct takes must agree before softer version markers
+     * can affect ranking.
      */
     private fun officialRank(track: CommandTrack, candidates: List<YtCandidate>): List<YtCandidate> {
         val wanted = TitleParts.of(track.name)
@@ -477,6 +477,9 @@ object YtMusicStreams {
             val have = TitleParts.of(candidate.title)
             if (have.core.isBlank() || wanted.core.isBlank()) return@mapNotNull null
             if (!titlesMatch(wanted, have)) return@mapNotNull null
+            if (wanted.versions.intersect(DISTINCT_TAKES) != have.versions.intersect(DISTINCT_TAKES)) {
+                return@mapNotNull null
+            }
             val drift = driftSeconds(track, candidate)
             val credited = creditScore(wantedArtists, candidate.artists)
             // A credit that shares nobody with the row is a cover — unless
@@ -505,7 +508,6 @@ object YtMusicStreams {
     private fun versionScore(wanted: Set<String>, have: Set<String>): Int = when {
         wanted == have -> VERSION_EXACT
         "live" in wanted && "live" in have -> VERSION_LIVE_SHARED
-        ("live" in wanted) != ("live" in have) -> VERSION_TAKE_MISS
         else -> VERSION_MISS
     }
 
@@ -653,7 +655,8 @@ object YtMusicStreams {
         runSuspendCatching {
             val prefs = AppPrefs.prefs(context, VIDEO_STORE)
             val editor = prefs.edit()
-                .putString(uri, JSONObject().put("v", videoId).put("vis", visitor).toString())
+                .putString(uri, JSONObject().put("v", videoId).put("vis", visitor)
+                    .put("policy", VIDEO_MATCH_POLICY).toString())
             val keys = prefs.getString(VIDEO_INDEX, "").orEmpty()
                 .split(',').filter { it.isNotBlank() }.toMutableList()
             keys.remove(uri)
@@ -669,6 +672,7 @@ object YtMusicStreams {
             AppPrefs.prefs(context, VIDEO_STORE).getString(uri, null)
         }.getOrNull() ?: return null
         val json = runSuspendCatching { JSONObject(raw) }.getOrNull() ?: return null
+        if (json.optInt("policy") != VIDEO_MATCH_POLICY) return null
         val videoId = json.optString("v").takeIf { it.isNotBlank() } ?: return null
         return VideoMatch(videoId, json.optString("vis"))
     }

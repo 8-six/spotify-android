@@ -85,8 +85,8 @@ jobs:
         run: |
           # Fast-path verification for Pull Requests
           if [ "${{ github.event_name }}" = "pull_request" ]; then
-            echo "tasks=assembleStandardDebug" >> "$GITHUB_OUTPUT"
-            echo "Selected tasks: assembleStandardDebug (PR check)"
+            echo "tasks=assembleStandardDebug testStandardDebugUnitTest" >> "$GITHUB_OUTPUT"
+            echo "Selected tasks: assembleStandardDebug testStandardDebugUnitTest (PR check)"
             exit 0
           fi
 

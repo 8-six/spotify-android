@@ -19,4 +19,8 @@
     <string name="your_library_content_filter_artists">아티스트</string>
     <string name="your_library_content_filter_podcasts">팟캐스트</string>
     <string name="collection_liked_songs_title">좋아요한 곡</string>
+    <string name="sp_dc_startup_checking">세션 확인 중…</string>
+    <string name="sp_dc_invalid_title">세션이 만료되었어요</string>
+    <string name="sp_dc_invalid_body">다시 로그인하거나 저장된 다른 계정으로 전환하세요.</string>
+    <string name="sp_dc_invalid_login">다시 로그인</string>
 </resources>

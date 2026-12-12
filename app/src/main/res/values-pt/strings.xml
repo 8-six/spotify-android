@@ -19,4 +19,8 @@
     <string name="your_library_content_filter_artists">Artistas</string>
     <string name="your_library_content_filter_podcasts">Podcasts</string>
     <string name="collection_liked_songs_title">Músicas curtidas</string>
+    <string name="sp_dc_startup_checking">Verificando a sessão…</string>
+    <string name="sp_dc_invalid_title">Sua sessão expirou</string>
+    <string name="sp_dc_invalid_body">Entre novamente ou mude para outra conta salva.</string>
+    <string name="sp_dc_invalid_login">Entrar novamente</string>
 </resources>

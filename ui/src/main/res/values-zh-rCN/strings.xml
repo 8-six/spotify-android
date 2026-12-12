@@ -954,4 +954,6 @@
     <string name="system_bars_desc_status">仅状态栏</string>
     <string name="system_bars_desc_nav">仅导航栏</string>
     <string name="system_bars_desc_none">隐藏（全屏）</string>
+    <string name="open_profile_menu">打开个人资料菜单</string>
+    <string name="sidebar_unread">未读</string>
 </resources>

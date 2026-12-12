@@ -89,7 +89,7 @@ internal class ShellRouteEnv(
     val openShow: (String) -> Unit,
     val openEpisode: (String) -> Unit,
     val openUserProfile: (String, String) -> Unit,
-    val openProfileDrawer: () -> Unit,
+    val openProfileSidebar: () -> Unit,
     val handleLibraryLongPress: (LibraryItem) -> Unit,
     val handleFolderClick: (LibraryItem) -> Unit,
     val shareEntity: (String) -> Unit,
@@ -137,7 +137,7 @@ internal fun ShellHomeRoute(
             onOpenHistory?.invoke()
         },
         onOpenSettings = env.handleOpenSettings,
-        onOpenProfile = env.openProfileDrawer,
+        onOpenProfile = env.openProfileSidebar,
         onArtistClick = env.openArtist,
         onCoverResolved = { cover ->
             env.active.playlistCoverUrl = cover
@@ -229,7 +229,7 @@ internal fun ShellSearchRoute(
         onTrackSelect = env.handleTrackPlay,
         onTrackOptionsClick = env.handleTrackOptions,
         onTrackAddToQueue = env.handleTrackAddToQueue,
-        onProfileClick = env.openProfileDrawer,
+        onProfileClick = env.openProfileSidebar,
     )
 }
 
@@ -254,7 +254,7 @@ internal fun ShellLibraryRoute(
         userDisplayName = env.userDisplayName,
         userAvatarUrl = env.userAvatarUrl,
         userColorHex = env.userColorHex,
-        onProfileClick = env.openProfileDrawer,
+        onProfileClick = env.openProfileSidebar,
         onPlusClick = { env.flags.isCreateSheetOpen = true },
         onSortClick = { env.flags.isSortSheetOpen = true },
         onLocalFilesClick = { env.navController.openLocalFiles() },
@@ -954,7 +954,7 @@ internal fun ShellFolderRoute(
         onAlbumClick = env.openAlbum,
         onPodcastClick = env.handlePodcastOpen,
         onArtistClick = env.openArtist,
-        onProfileClick = env.openProfileDrawer,
+        onProfileClick = env.openProfileSidebar,
         onPlusClick = { env.flags.isCreateSheetOpen = true },
         onSortClick = { env.flags.isSortSheetOpen = true },
         currentSort = env.currentSortOption,

@@ -461,15 +461,6 @@ private fun SpDcInvalidPage(
                 ) {
                     DuckBadge(diameter = 68.dp, breath = breath, reveal = hero)
                     Spacer(Modifier.height(22.dp))
-                    SweepGlowText(
-                        text = stringResource(R.string.sp_dc_invalid_eyebrow).uppercase(),
-                        fontSize = 10.sp,
-                        color = EncoreColors.GreenLight,
-                        dim = 0.5f,
-                        letterSpacing = 3.sp,
-                        modifier = Modifier.reveal(copyReveal),
-                    )
-                    Spacer(Modifier.height(12.dp))
                     Text(
                         text = stringResource(R.string.sp_dc_invalid_title),
                         modifier = Modifier.reveal(copyReveal),
@@ -524,15 +515,6 @@ private fun SpDcInvalidPage(
             ) {
                 DuckBadge(diameter = 96.dp, breath = breath, reveal = hero)
                 Spacer(Modifier.height(32.dp))
-                SweepGlowText(
-                    text = stringResource(R.string.sp_dc_invalid_eyebrow).uppercase(),
-                    fontSize = 11.sp,
-                    color = EncoreColors.GreenLight,
-                    dim = 0.5f,
-                    letterSpacing = 3.sp,
-                    modifier = Modifier.reveal(copyReveal),
-                )
-                Spacer(Modifier.height(18.dp))
                 Text(
                     text = stringResource(R.string.sp_dc_invalid_title),
                     modifier = Modifier.reveal(copyReveal),

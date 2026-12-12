@@ -957,4 +957,6 @@
     <string name="system_bars_desc_status">Barre d\'état uniquement</string>
     <string name="system_bars_desc_nav">Barre de navigation uniquement</string>
     <string name="system_bars_desc_none">Masquées (plein écran)</string>
+    <string name="open_profile_menu">Ouvrir le menu du profil</string>
+    <string name="sidebar_unread">Non lu</string>
 </resources>

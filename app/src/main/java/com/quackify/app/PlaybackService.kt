@@ -151,6 +151,10 @@ class PlaybackService : MediaBrowserServiceCompat() {
             return START_NOT_STICKY
         }
         when (intent.action) {
+            android.provider.MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH ->
+                session?.controller?.transportControls?.playFromSearch(
+                    intent.getStringExtra(android.app.SearchManager.QUERY).orEmpty(), intent.extras
+                )
             ACTION_STOP -> {
                 log.i("stop requested, leaving the foreground")
                 stopPlayback()

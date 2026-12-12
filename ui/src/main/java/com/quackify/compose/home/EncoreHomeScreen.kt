@@ -27,6 +27,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
@@ -300,11 +301,10 @@ fun EncoreHomeScreen(
                     EncoreProfileAvatar(
                         userDisplayName = userDisplayName,
                         avatarUrl = userAvatarUrl.ifBlank { null },
-                        // Arranging holds the whole page: the drawer stays
-                        // shut until it is done, like the facet chips.
-                        onClick = { if (!arrangeMode) onProfileClick() },
+                        onClick = onProfileClick.takeUnless { arrangeMode },
                         colorHex = userColorHex,
-                        modifier = Modifier.padding(start = 16.dp)
+                        avatarDescription = stringResource(R.string.open_profile_menu),
+                        modifier = Modifier.padding(start = 10.dp).minimumInteractiveComponentSize()
                     )
 
                     Box(

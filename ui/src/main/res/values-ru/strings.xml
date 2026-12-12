@@ -966,4 +966,6 @@
     <string name="system_bars_desc_status">Только панель уведомлений</string>
     <string name="system_bars_desc_nav">Только панель навигации</string>
     <string name="system_bars_desc_none">Скрыты (во весь экран)</string>
+    <string name="open_profile_menu">Открыть меню профиля</string>
+    <string name="sidebar_unread">Не прочитано</string>
 </resources>

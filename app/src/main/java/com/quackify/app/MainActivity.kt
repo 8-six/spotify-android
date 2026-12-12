@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -494,7 +495,7 @@ class MainActivity : ComponentActivity() {
                 val notices = rememberStartupNoticeController()
                 UpdateEffects(updates)
                 val sessionToast = rememberQuackifyToastState()
-                val sessionExpiredText = context.getString(ComposeR.string.session_expired_toast)
+                val sessionExpiredText = stringResource(ComposeR.string.session_expired_toast)
                 val sessionLapsedNow = sessionLapsed
                 LaunchedEffect(sessionLapsedNow) {
                     if (sessionLapsedNow) {
@@ -1184,11 +1185,14 @@ class MainActivity : ComponentActivity() {
                         LaunchedEffect(settingsSwitches.musicVideos, settingsSwitches.otherVideos) {
                             bridge.setVideoPolicy(settingsSwitches.musicVideos, settingsSwitches.otherVideos)
                         }
-                        LaunchedEffect(playlistTracks) {
-                            val rows = playlistTracks.orEmpty()
+                        val prefetchRows = remember(playlistTracks) {
+                            playlistTracks.orEmpty()
                                 .take(PLAYLIST_PREFETCH_ROWS)
                                 .mapNotNull { it.uri.takeIf { uri -> uri.startsWith("spotify:track:") } }
-                            if (rows.isNotEmpty()) bridge.prefetchUris(rows)
+                                .distinct()
+                        }
+                        LaunchedEffect(bridge, playlistUri, prefetchRows) {
+                            if (prefetchRows.isNotEmpty()) bridge.prefetchUris(prefetchRows)
                         }
                         LaunchedEffect(bridge) {
                             log.i("starting playback bridge device=${bridge.deviceId}")
@@ -1389,7 +1393,7 @@ class MainActivity : ComponentActivity() {
                     // re-typing credentials for an account that is already
                     // signed in on this device.
                     val loginScope = rememberCoroutineScope()
-                    val switchExpiredText = context.getString(ComposeR.string.switch_account_expired)
+                    val switchExpiredText = stringResource(ComposeR.string.switch_account_expired)
                     val otherSavedAccounts = remember(savedAccountsList) {
                         val activeId = EncoreAuth.activeAccountId(context)
                         savedAccountsList.filter { it.id != activeId && it.id.isNotBlank() }

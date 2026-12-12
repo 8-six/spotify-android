@@ -18,7 +18,6 @@ import com.quackify.compose.sheets.LibrarySortOption
 import com.quackify.compose.sheets.LibrarySortSheet
 import com.quackify.compose.sheets.LyricsProviderSheet
 import com.quackify.compose.sheets.SortDirection
-import com.quackify.compose.sheets.ProfileDrawerSheet
 import com.quackify.compose.sheets.SleepTimerOption
 import com.quackify.compose.sheets.SleepTimerSheet
 import com.quackify.compose.sheets.CanvasResolutionSheet
@@ -31,7 +30,6 @@ import com.quackify.backend.core.store.StreamSource
 import com.quackify.compose.components.QuackifyToastState
 
 internal data class SheetFlags(
-    val profileDrawer: Boolean = false,
     val accounts: Boolean = false,
     val trackOptions: Boolean = false,
     val playlistOptions: Boolean = false,
@@ -96,9 +94,6 @@ internal fun ShellSheets(
     sortDirection: SortDirection = SortDirection.DESCENDING,
     sleepTimer: SleepTimerOption?,
     sleepTimerEndsAtMs: Long = 0L,
-    userDisplayName: String,
-    userAvatarUrl: String,
-    userColorHex: String = "",
     savedAccounts: List<EncoreAuth.Account>,
     activeAccountId: String,
     isFolder: Boolean = false,
@@ -129,7 +124,6 @@ internal fun ShellSheets(
     onLyricsProviderOrder: (List<com.quackify.backend.library.lyrics.LyricsProvider>) -> Unit = {},
     activeStreamKey: String = "",
     onDismissLyricsProvider: () -> Unit = {},
-    onDismissProfile: () -> Unit,
     onDismissAccounts: () -> Unit,
     onSwitchAccount: (String) -> Unit,
     onAddAccount: () -> Unit,
@@ -149,15 +143,6 @@ internal fun ShellSheets(
     onDeletePlaylist: () -> Unit,
     onCopyLink: (String) -> Unit,
     onShare: (String) -> Unit,
-    onWhatsNew: () -> Unit,
-    onNotifications: (() -> Unit)? = null,
-    notificationsUnread: Boolean = false,
-    whatsNewUnread: Boolean = false,
-    onFriendActivity: (() -> Unit)? = null,
-    onProfile: () -> Unit,
-    onHistory: () -> Unit,
-    onSettings: () -> Unit,
-    onOpenAccounts: () -> Unit,
     onAddToQueue: (TrackItem) -> Unit,
     onPlayNext: ((TrackItem) -> Unit)? = null,
     onViewArtist: (String, String) -> Unit,
@@ -185,27 +170,14 @@ internal fun ShellSheets(
     onPlaylistMoveToFolder: (() -> Unit)? = null,
     canPlaylistMoveToFolder: Boolean = false,
 ) {
-    ShellProfileSheets(
-        flags = flags,
-        userDisplayName = userDisplayName,
-        userAvatarUrl = userAvatarUrl,
-        userColorHex = userColorHex,
-        savedAccounts = savedAccounts,
+    AccountsSheet(
+        isOpen = flags.accounts,
+        onDismiss = onDismissAccounts,
+        accounts = savedAccounts,
         activeAccountId = activeAccountId,
-        notificationsUnread = notificationsUnread,
-        whatsNewUnread = whatsNewUnread,
-        onDismissProfile = onDismissProfile,
-        onDismissAccounts = onDismissAccounts,
         onSwitchAccount = onSwitchAccount,
         onAddAccount = onAddAccount,
-        onRemoveAccount = onRemoveAccount,
-        onOpenAccounts = onOpenAccounts,
-        onWhatsNew = onWhatsNew,
-        onNotifications = onNotifications,
-        onFriendActivity = onFriendActivity,
-        onProfile = onProfile,
-        onHistory = onHistory,
-        onSettings = onSettings,
+        onRemoveAccount = onRemoveAccount
     )
 
     ShellEntityOptionsSheets(
@@ -334,59 +306,6 @@ internal fun ShellSheets(
         onReorderQueue = onReorderQueue,
         onSleepTimerSelected = onSleepTimerSelected,
         onDismissAudioPipeline = onDismissAudioPipeline,
-    )
-}
-
-@Composable
-private fun ShellProfileSheets(
-    flags: SheetFlags,
-    userDisplayName: String,
-    userAvatarUrl: String,
-    userColorHex: String,
-    savedAccounts: List<EncoreAuth.Account>,
-    activeAccountId: String,
-    notificationsUnread: Boolean,
-    whatsNewUnread: Boolean,
-    onDismissProfile: () -> Unit,
-    onDismissAccounts: () -> Unit,
-    onSwitchAccount: (String) -> Unit,
-    onAddAccount: () -> Unit,
-    onRemoveAccount: (String) -> Unit,
-    onOpenAccounts: () -> Unit,
-    onWhatsNew: () -> Unit,
-    onNotifications: (() -> Unit)?,
-    onFriendActivity: (() -> Unit)?,
-    onProfile: () -> Unit,
-    onHistory: () -> Unit,
-    onSettings: () -> Unit,
-) {
-    ProfileDrawerSheet(
-        isOpen = flags.profileDrawer,
-        onDismiss = onDismissProfile,
-        onAccountsClick = onOpenAccounts,
-        onProfileClick = onProfile,
-        onWhatsNewClick = onWhatsNew,
-        onListeningHistoryClick = onHistory,
-        onSettingsClick = onSettings,
-        onNotificationsClick = onNotifications,
-        notificationsUnread = notificationsUnread,
-        whatsNewUnread = whatsNewUnread,
-        onFriendActivityClick = onFriendActivity,
-        accountsLocked = EncoreAuth.customSpDc(LocalContext.current),
-        listeningHistoryEnabled = !EncoreAuth.customSpDc(LocalContext.current),
-        userDisplayName = userDisplayName,
-        userAvatarUrl = userAvatarUrl,
-        userColorHex = userColorHex
-    )
-
-    AccountsSheet(
-        isOpen = flags.accounts,
-        onDismiss = onDismissAccounts,
-        accounts = savedAccounts,
-        activeAccountId = activeAccountId,
-        onSwitchAccount = onSwitchAccount,
-        onAddAccount = onAddAccount,
-        onRemoveAccount = onRemoveAccount
     )
 }
 

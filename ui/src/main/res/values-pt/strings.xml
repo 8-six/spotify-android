@@ -956,4 +956,6 @@
     <string name="system_bars_desc_status">Apenas barra de status</string>
     <string name="system_bars_desc_nav">Apenas barra de navegação</string>
     <string name="system_bars_desc_none">Ocultas (tela cheia)</string>
+    <string name="open_profile_menu">Abrir menu do perfil</string>
+    <string name="sidebar_unread">Não lido</string>
 </resources>

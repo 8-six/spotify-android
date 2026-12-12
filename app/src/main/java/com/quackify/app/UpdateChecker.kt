@@ -1,6 +1,7 @@
 package com.quackify.app
 
 import android.content.Context
+import androidx.core.content.pm.PackageInfoCompat
 import com.quackify.backend.core.log.Logs
 import com.quackify.compose.screens.AppUpdate
 import org.json.JSONObject
@@ -13,9 +14,19 @@ object UpdateChecker {
     private const val RELEASES_API = "https://api.github.com/repos/23fpsz/Quackify/releases/latest"
     private const val RELEASES_PAGE = "https://github.com/23fpsz/Quackify/releases/latest"
     private const val DOWNLOAD_BASE = "https://github.com/23fpsz/Quackify/releases/download"
+    private const val NIGHTLY_REPO = "8-six/spotify-android"
+    private const val NIGHTLY_API = "https://api.github.com/repos/$NIGHTLY_REPO/releases/tags/nightly"
+    private const val NIGHTLY_PACKAGE = "com.quackify.app.nightly"
+    private val NIGHTLY_TITLE = Regex("""Quackify Nightly · (nightly-\d{8}-([0-9a-f]{7,40}))""")
+    private val NIGHTLY_HEADER = Regex("""Nightly build of `main` at ([0-9a-f]{7,40}) \(version code (\d+)\)\.""")
     private val VERSION = Regex("""v?(\d+)\.(\d+)\.(\d+)\.(\d+)\.(\d+)""")
 
     fun check(context: Context): AppUpdate? {
+        if (context.packageName == NIGHTLY_PACKAGE) {
+            val installed = context.packageManager.getPackageInfo(context.packageName, 0)
+            val json = getRelease(NIGHTLY_API) ?: throw java.io.IOException("Nightly release lookup failed")
+            return nightlyUpdate(json, PackageInfoCompat.getLongVersionCode(installed))
+        }
         val current = currentVersion(context) ?: return null
         val mine = parse(current) ?: return null
         val flavor = UpdateInstaller.flavorOf(context.packageName)
@@ -73,8 +84,31 @@ object UpdateChecker {
         }
     }.getOrNull()
 
-    private fun latestRelease(flavor: String): Release? = runSuspendCatching {
-        val conn = URL(RELEASES_API).openConnection() as HttpURLConnection
+    internal fun nightlyUpdate(json: JSONObject, installedCode: Long): AppUpdate? {
+        if (json.optString("tag_name") != "nightly" || json.optBoolean("draft") ||
+            !json.optBoolean("prerelease")) return null
+        val (_, version, sha) = NIGHTLY_TITLE.matchEntire(json.optString("name"))?.groupValues ?: return null
+        val notes = json.optString("body")
+        val header = NIGHTLY_HEADER.matchEntire(notes.lineSequence().firstOrNull().orEmpty()) ?: return null
+        val code = header.groupValues[2].toLongOrNull() ?: return null
+        if (header.groupValues[1] != sha || code <= installedCode) return null
+        val name = "Quackify-$version-standard.apk"
+        val assets = json.optJSONArray("assets") ?: return null
+        val published = (0 until assets.length()).mapNotNull { index ->
+            assets.optJSONObject(index)?.takeIf { it.optString("state") == "uploaded" }?.optString("name")
+        }.toSet()
+        if (name !in published || "$name.sha256" !in published) return null
+        return AppUpdate(version, "https://github.com/$NIGHTLY_REPO/releases/download/nightly/$name", notes)
+    }
+
+    private fun latestRelease(flavor: String): Release? {
+        val json = getRelease(RELEASES_API) ?: return null
+        val tag = json.optString("tag_name").takeIf { it.isNotBlank() } ?: return null
+        return Release(tag, pickApk(json, flavor) ?: json.optString("html_url"), json.optString("body"))
+    }
+
+    private fun getRelease(url: String): JSONObject? = runSuspendCatching {
+        val conn = URL(url).openConnection() as HttpURLConnection
         conn.connectTimeout = 8000
         conn.readTimeout = 8000
         conn.instanceFollowRedirects = true
@@ -82,15 +116,7 @@ object UpdateChecker {
         conn.setRequestProperty("User-Agent", "Quackify-UpdateChecker")
         try {
             if (conn.responseCode !in 200..299) return@runSuspendCatching null
-            val body = conn.inputStream.bufferedReader().use { it.readText() }
-            val json = JSONObject(body)
-            val tag = json.optString("tag_name").orEmpty()
-            if (tag.isBlank()) return@runSuspendCatching null
-            Release(
-                tag = tag,
-                url = pickApk(json, flavor) ?: json.optString("html_url").orEmpty(),
-                notes = json.optString("body").orEmpty(),
-            )
+            JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
         } finally {
             conn.disconnect()
         }

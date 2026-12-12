@@ -220,6 +220,8 @@ androidComponents {
 }
 
 dependencies {
+    testImplementation(libs.junit)
+    testImplementation(libs.json.test)
     implementation(project(":ui"))
     implementation(project(":krespot-connect"))
     implementation(project(":krespot-player"))

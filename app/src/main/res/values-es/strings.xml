@@ -19,4 +19,8 @@
     <string name="your_library_content_filter_artists">Artistas</string>
     <string name="your_library_content_filter_podcasts">Podcasts</string>
     <string name="collection_liked_songs_title">Canciones que te gustan</string>
+    <string name="sp_dc_startup_checking">Comprobando la sesión…</string>
+    <string name="sp_dc_invalid_title">Tu sesión ha caducado</string>
+    <string name="sp_dc_invalid_body">Vuelve a iniciar sesión o cambia a otra cuenta guardada.</string>
+    <string name="sp_dc_invalid_login">Volver a iniciar sesión</string>
 </resources>

@@ -59,6 +59,11 @@ fun LastFmSettingsSection(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val tokenMissing = stringResource(R.string.lastfm_token_missing)
+    val browserInstructions = stringResource(R.string.lastfm_browser_authorization_instructions)
+    val authFailed = stringResource(R.string.lastfm_auth_failed)
+    val authSuccess = stringResource(R.string.lastfm_auth_success)
+    val disconnectedMessage = stringResource(R.string.lastfm_disconnected_message)
     var lastFmSettings by remember {
         mutableStateOf(LastFmSettings.load(context))
     }
@@ -172,7 +177,7 @@ fun LastFmSettingsSection(
                                     .call("auth.getToken")
                                 val token = result.optString("token")
                                 check(token.isNotBlank()) {
-                                    context.getString(R.string.lastfm_token_missing)
+                                    tokenMissing
                                 }
 
                                 lastFmPendingToken = token
@@ -187,9 +192,7 @@ fun LastFmSettingsSection(
                                         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                     }
                                 )
-                                lastFmAuthMessage = context.getString(
-                                    R.string.lastfm_browser_authorization_instructions
-                                )
+                                lastFmAuthMessage = browserInstructions
                             } else {
                                 val session = LastFmRuntime
                                     .client(lastFmSettings.apiKey, lastFmSettings.sharedSecret)
@@ -202,7 +205,7 @@ fun LastFmSettingsSection(
                                 val name = sessionNode?.optString("name").orEmpty()
 
                                 check(key.isNotBlank()) {
-                                    context.getString(R.string.lastfm_auth_failed)
+                                    authFailed
                                 }
 
                                 LastFmSecureStore.saveSessionKey(context, key)
@@ -217,11 +220,11 @@ fun LastFmSettingsSection(
                                 updateLastFmSettings {
                                     it.copy(scrobblingEnabled = true)
                                 }
-                                lastFmAuthMessage = context.getString(R.string.lastfm_auth_success)
+                                lastFmAuthMessage = authSuccess
                             }
                         } catch (e: Exception) {
                             lastFmAuthMessage = e.message
-                                ?: context.getString(R.string.lastfm_auth_failed)
+                                ?: authFailed
                         } finally {
                             lastFmAuthBusy = false
                         }
@@ -267,7 +270,7 @@ fun LastFmSettingsSection(
                                 syncLikesEnabled = false
                             )
                         }
-                        lastFmAuthMessage = context.getString(R.string.lastfm_disconnected_message)
+                        lastFmAuthMessage = disconnectedMessage
                     }
                     .padding(horizontal = 20.dp, vertical = 13.dp),
                 horizontalArrangement = Arrangement.Center,

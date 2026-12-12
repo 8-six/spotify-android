@@ -39,6 +39,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -454,7 +455,9 @@ fun EncoreSearchScreen(
                         userDisplayName = userDisplayName,
                         avatarUrl = userAvatarUrl.ifBlank { null },
                         onClick = onProfileClick,
-                        colorHex = userColorHex
+                        colorHex = userColorHex,
+                        avatarDescription = stringResource(R.string.open_profile_menu),
+                        modifier = Modifier.minimumInteractiveComponentSize()
                     )
 
                     Spacer(modifier = Modifier.width(12.dp))

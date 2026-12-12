@@ -268,11 +268,10 @@ object UpdateInstaller {
             }
         }
         val flags = PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        if (Build.VERSION.SDK_INT >= 33) {
-            context.registerReceiver(receiver, IntentFilter(ACTION_INSTALL_STATUS), Context.RECEIVER_NOT_EXPORTED)
-        } else {
-            context.registerReceiver(receiver, IntentFilter(ACTION_INSTALL_STATUS))
-        }
+        androidx.core.content.ContextCompat.registerReceiver(
+            context, receiver, IntentFilter(ACTION_INSTALL_STATUS),
+            androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED
+        )
         val statusIntent = Intent(ACTION_INSTALL_STATUS).setPackage(context.packageName)
         val sender = PendingIntent.getBroadcast(context, sessionId, statusIntent, flags)
         try {

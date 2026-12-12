@@ -19,4 +19,8 @@
     <string name="your_library_content_filter_artists">アーティスト</string>
     <string name="your_library_content_filter_podcasts">ポッドキャスト</string>
     <string name="collection_liked_songs_title">お気に入りの曲</string>
+    <string name="sp_dc_startup_checking">セッションを確認しています…</string>
+    <string name="sp_dc_invalid_title">セッションの有効期限が切れました</string>
+    <string name="sp_dc_invalid_body">再度ログインするか、保存済みの別のアカウントに切り替えてください。</string>
+    <string name="sp_dc_invalid_login">再度ログイン</string>
 </resources>

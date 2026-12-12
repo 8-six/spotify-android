@@ -954,4 +954,6 @@
     <string name="system_bars_desc_status">상태 표시줄만</string>
     <string name="system_bars_desc_nav">탐색 표시줄만</string>
     <string name="system_bars_desc_none">숨김 (전체 화면)</string>
+    <string name="open_profile_menu">프로필 메뉴 열기</string>
+    <string name="sidebar_unread">읽지 않음</string>
 </resources>
