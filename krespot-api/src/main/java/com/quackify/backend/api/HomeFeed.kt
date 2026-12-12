@@ -47,7 +47,7 @@ object HomeFeed {
     const val MUSIC_VIDEOS = "HomeMusicVideosSectionData"
     const val PODCAST_VIDEOS = "HomePodcastVideosCarouselSectionData"
 
-    private data class AccountFeed(val epoch: Long, val payload: HomeFeedPayload)
+    private data class AccountFeed(val epoch: Long, val facet: String, val payload: HomeFeedPayload)
     @Volatile private var cached: AccountFeed? = null
     val cachedPayload: HomeFeedPayload?
         get() = cached?.takeIf { it.epoch == com.quackify.backend.core.auth.AccountEpoch.current() }?.payload
@@ -84,10 +84,14 @@ object HomeFeed {
             token = token,
             operation = "home",
             variables = variables,
-        ) ?: return HomeFeedPayload()
+        ) ?: return cached?.takeIf { it.epoch == epoch && it.facet == facet &&
+            epoch == com.quackify.backend.core.auth.AccountEpoch.current() }?.payload ?: HomeFeedPayload()
         val payload = withContext(Dispatchers.Default) { parse(json) }
         if (epoch != com.quackify.backend.core.auth.AccountEpoch.current()) return HomeFeedPayload()
-        cached = AccountFeed(epoch, payload)
+        if (sectionsOf(json.optJSONObject("data")?.optJSONObject("home")) == null) {
+            return cached?.takeIf { it.epoch == epoch && it.facet == facet }?.payload ?: payload
+        }
+        cached = AccountFeed(epoch, facet, payload)
         val colored = payload.sections.sumOf { section -> section.items.count { it.colorHex.isNotBlank() } }
         log.i("facet='$facet' parsed ${payload.sections.size} sections, " +
                 "${payload.sections.sumOf { it.items.size }} items, $colored with extracted color, " +
@@ -101,13 +105,14 @@ object HomeFeed {
         return payload
     }
 
+    private fun sectionsOf(home: JSONObject?): JSONArray? =
+        home?.optJSONObject("sectionContainer")?.optJSONObject("sections")?.optJSONArray("items")
+
     fun parse(json: JSONObject): HomeFeedPayload {
         val home = json.optJSONObject("data")?.optJSONObject("home") ?: return HomeFeedPayload()
         val greeting = home.optJSONObject("greeting")?.let { label(it) }.orEmpty()
         val chips = chips(home.optJSONArray("homeChips"))
-        val array = home.optJSONObject("sectionContainer")
-            ?.optJSONObject("sections")
-            ?.optJSONArray("items")
+        val array = sectionsOf(home)
             ?: return HomeFeedPayload(greeting = greeting, chips = chips)
         val out = ArrayList<HomeSection>(array.length())
         for (i in 0 until array.length()) {
