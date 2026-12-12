@@ -306,6 +306,8 @@
     <string name="update_check_failed">Falha na verificação</string>
     <string name="not_signed_in">Não conectado</string>
     <string name="credits">Créditos</string>
+    <string name="hide_explicit_content">Ocultar conteúdo explícito</string>
+    <string name="hide_explicit_content_subtitle">Músicas explícitas nas listas ficam esmaecidas e não tocam</string>
     <string name="view_song_credits">Ver créditos da música</string>
     <string name="loading_credits">Carregando créditos…</string>
     <string name="no_credits_for_this_track">Sem créditos para esta música</string>

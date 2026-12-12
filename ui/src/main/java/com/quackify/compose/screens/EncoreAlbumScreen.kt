@@ -825,7 +825,8 @@ private fun AlbumTrackRow(
     modifier: Modifier = Modifier
 ) {
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
-    val isBanned = com.quackify.compose.bans.ArtistBans.isBanned(track.artistUri)
+    val isBanned = com.quackify.compose.bans.ArtistBans.isBanned(track.artistUri) ||
+        com.quackify.compose.bans.ContentFilter.blocks(track.isExplicit)
     SwipeToQueueBox(
         onAddToQueue = onAddToQueue?.takeIf { !isBanned },
         modifier = modifier

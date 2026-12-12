@@ -1268,6 +1268,14 @@ fun SettingsScreen(
                             }
                         )
                         SettingsToggleRow(
+                            title = stringResource(R.string.hide_explicit_content),
+                            subtitle = stringResource(R.string.hide_explicit_content_subtitle),
+                            isChecked = com.quackify.compose.bans.ContentFilter.hideExplicit,
+                            onCheckedChange = { on ->
+                                com.quackify.compose.bans.ContentFilter.setHideExplicit(context, on)
+                            }
+                        )
+                        SettingsToggleRow(
                             title = stringResource(R.string.autoplay),
                             subtitle = stringResource(R.string.keep_playing_a_station_when_the_album_or_playlis),
                             isChecked = autoplayOnEnd,

@@ -559,7 +559,8 @@ fun EncoreTrackRow(
     onLongClick: (() -> Unit)? = onMoreClick
 ) {
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
-    val isBanned = com.quackify.compose.bans.ArtistBans.isBanned(artistUri)
+    val isBanned = com.quackify.compose.bans.ArtistBans.isBanned(artistUri) ||
+        com.quackify.compose.bans.ContentFilter.blocks(isExplicit)
     val isDimmed = isBanned || !playable
     SwipeToQueueBox(
         onAddToQueue = onAddToQueue?.takeIf { !isBanned },
