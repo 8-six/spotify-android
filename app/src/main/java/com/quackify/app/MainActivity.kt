@@ -562,6 +562,14 @@ class MainActivity : ComponentActivity() {
                         LaunchedEffect(tokenChecked, resumeSignal, homeFacet) {
                             if (!tokenChecked) return@LaunchedEffect
                             if (resumeSignal == 0) loading = true
+                            if (resumeSignal == 0 && homeFacet.isBlank() && feed.isEmpty()) {
+                                HomeFeed.stored(context)?.let { saved ->
+                                    feed = saved.sections
+                                    homeGreeting = saved.greeting
+                                    if (saved.chips.isNotEmpty()) homeChips = saved.chips
+                                    loading = false
+                                }
+                            }
                             val payload = HomeFeed.load(context, homeFacet)
                             if (payload.sections.isNotEmpty() || resumeSignal == 0) {
                                 feed = payload.sections

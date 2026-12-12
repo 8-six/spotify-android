@@ -62,6 +62,34 @@ object HomeFeed {
         "",
     )
 
+    private fun storeFile(context: Context): java.io.File {
+        val id = EncoreAuth.activeAccountId(context)
+        val name = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(id.toByteArray()).joinToString("") { "%02x".format(it) }.take(24)
+        return java.io.File(java.io.File(context.filesDir, "home_feed"), "$name.json")
+    }
+
+    /**
+     * The last default-facet feed this account fetched, read from disk so a
+     * cold start paints at once while the network answers. Filed per account,
+     * so a switch never shows another account's shelves.
+     */
+    suspend fun stored(context: Context): HomeFeedPayload? = withContext(Dispatchers.IO) {
+        runSuspendCatching {
+            val file = storeFile(context)
+            if (!file.exists()) return@runSuspendCatching null
+            parse(JSONObject(file.readText())).takeIf { it.sections.isNotEmpty() }
+        }.getOrNull()
+    }
+
+    private suspend fun store(context: Context, json: JSONObject) = withContext(Dispatchers.IO) {
+        runSuspendCatching {
+            val file = storeFile(context)
+            file.parentFile?.mkdirs()
+            file.writeText(json.toString())
+        }.onFailure { log.w("home feed could not be stored: ${it.message}") }
+    }
+
     suspend fun load(context: Context, facet: String = ""): HomeFeedPayload {
         val epoch = com.quackify.backend.core.auth.AccountEpoch.current()
         val token = EncoreAuth.token(context)
@@ -92,6 +120,7 @@ object HomeFeed {
             return cached?.takeIf { it.epoch == epoch && it.facet == facet }?.payload ?: payload
         }
         cached = AccountFeed(epoch, facet, payload)
+        if (facet.isEmpty() && payload.sections.isNotEmpty()) store(context, json)
         val colored = payload.sections.sumOf { section -> section.items.count { it.colorHex.isNotBlank() } }
         log.i("facet='$facet' parsed ${payload.sections.size} sections, " +
                 "${payload.sections.sumOf { it.items.size }} items, $colored with extracted color, " +
