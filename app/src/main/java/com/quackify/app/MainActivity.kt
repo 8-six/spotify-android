@@ -102,6 +102,7 @@ import com.quackify.compose.home.toRecentlyPlayedShelf
 import com.quackify.compose.home.toShelves
 import com.quackify.compose.home.toTrackItem
 import com.quackify.compose.library.LibraryItem
+import com.quackify.compose.library.LibraryLoadState
 import com.quackify.compose.library.LibraryItemType
 import com.quackify.compose.player.TimeSyncedLyric
 import com.quackify.compose.player.LyricWordSpan
@@ -134,6 +135,7 @@ import com.quackify.compose.shell.PlaylistEditDraft
 import com.quackify.compose.shell.ShellDeepLink
 import com.quackify.compose.theme.EncoreAppTheme
 import com.quackify.compose.util.rememberIsOffline
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -298,6 +300,8 @@ class MainActivity : ComponentActivity() {
     internal val artistCache = mutableMapOf<String, ArtistDetail>()
     internal var folderItems by mutableStateOf<List<LibraryItem>?>(null)
     internal var libraryItems by mutableStateOf<List<LibraryItem>?>(null)
+    /** Real load state of the library page: Loading until a page lands (Loaded) or fails (Failed). */
+    internal var libraryLoadState by mutableStateOf(LibraryLoadState.Loading)
     private var libraryIncomplete = true
     internal var whatsNew by mutableStateOf<List<EncoreNotification>>(emptyList())
     // "Play all" builds its queue from the discography / What's New feed, which
@@ -1530,38 +1534,58 @@ class MainActivity : ComponentActivity() {
 
 
     private suspend fun refreshLibrary() {
+        libraryLoadState = LibraryLoadState.Loading
         libraryIncomplete = true
         val items = LinkedHashMap<String, LibraryItem>()
-        var page = Krespot.library.page(applicationContext)
-        if (page == null) libraryItems = null
-        while (page != null) {
-            for (item in page.items) {
-                items[item.uri] = LibraryItem(
-                    title = item.title,
-                    subtitle = item.subtitle,
-                    type = when {
-                        item.uri.startsWith("spotify:show:") -> LibraryItemType.PODCAST
-                        item.kind == ShelfKind.ARTIST -> LibraryItemType.ARTIST
-                        item.kind == ShelfKind.ALBUM -> LibraryItemType.ALBUM
-                        item.kind == ShelfKind.FOLDER -> LibraryItemType.FOLDER
-                        item.kind == ShelfKind.SHOW || item.kind == ShelfKind.EPISODE -> LibraryItemType.PODCAST
-                        else -> LibraryItemType.PLAYLIST
-                    },
-                    uri = item.uri,
-                    imageUrl = item.imageUrl.takeIf { it.isNotBlank() },
-                    isPinned = item.pinned,
-                    isPinnable = item.pinnable,
-                )
+        try {
+            var page = Krespot.library.page(applicationContext)
+            if (page == null) {
+                libraryItems = null
+                libraryLoadState = LibraryLoadState.Failed
+                return
             }
-            libraryItems = items.values.toList()
-            // The server counts rows that the parser may have skipped.
-            val nextOffset = page.offset + page.fetched
-            if (nextOffset >= page.total) {
-                libraryIncomplete = false
-                break
+            while (page != null) {
+                for (item in page.items) {
+                    items[item.uri] = LibraryItem(
+                        title = item.title,
+                        subtitle = item.subtitle,
+                        type = when {
+                            item.uri.startsWith("spotify:show:") -> LibraryItemType.PODCAST
+                            item.kind == ShelfKind.ARTIST -> LibraryItemType.ARTIST
+                            item.kind == ShelfKind.ALBUM -> LibraryItemType.ALBUM
+                            item.kind == ShelfKind.FOLDER -> LibraryItemType.FOLDER
+                            item.kind == ShelfKind.SHOW || item.kind == ShelfKind.EPISODE -> LibraryItemType.PODCAST
+                            else -> LibraryItemType.PLAYLIST
+                        },
+                        uri = item.uri,
+                        imageUrl = item.imageUrl.takeIf { it.isNotBlank() },
+                        isPinned = item.pinned,
+                        isPinnable = item.pinnable,
+                    )
+                }
+                libraryItems = items.values.toList()
+                // The server counts rows that the parser may have skipped.
+                val nextOffset = page.offset + page.fetched
+                if (nextOffset >= page.total) {
+                    libraryIncomplete = false
+                    libraryLoadState = LibraryLoadState.Loaded
+                    break
+                }
+                if (page.fetched <= 0) {
+                    libraryLoadState = LibraryLoadState.Failed
+                    break
+                }
+                page = Krespot.library.page(applicationContext, offset = nextOffset)
+                if (page == null) {
+                    libraryLoadState = LibraryLoadState.Failed
+                    break
+                }
             }
-            if (page.fetched <= 0) break
-            page = Krespot.library.page(applicationContext, offset = nextOffset)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            log.w("library refresh failed", e)
+            libraryLoadState = LibraryLoadState.Failed
         }
     }
 

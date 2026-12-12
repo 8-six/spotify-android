@@ -1,5 +1,6 @@
 package com.quackify.compose.components
 
+import com.quackify.compose.R
 import com.quackify.compose.theme.EncoreColors
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -7,8 +8,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -26,11 +28,11 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
-import com.quackify.compose.theme.EncoreTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -140,9 +142,11 @@ fun EncoreArtworkImage(
                 )
             }
         } else {
-            Text(
-                text = "♪",
-                style = EncoreTheme.typography.titleMedium.copy(color = Color.White.copy(alpha = 0.5f))
+            Icon(
+                painter = painterResource(id = R.drawable.encore_icon_track_24),
+                contentDescription = null,
+                tint = EncoreColors.TextSecondary,
+                modifier = Modifier.size(24.dp)
             )
         }
     }

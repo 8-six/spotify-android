@@ -188,7 +188,12 @@ fun EncoreShowScreen(
                                 cornerRadius = 6.dp,
                             )
                         } else {
-                            Text(text = "◉", fontSize = 64.sp, color = Color.White)
+                            Icon(
+                                painter = painterResource(id = R.drawable.encore_icon_podcasts_24),
+                                contentDescription = null,
+                                tint = EncoreColors.TextSecondary,
+                                modifier = Modifier.size(64.dp)
+                            )
                         }
                     }
 

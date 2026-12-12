@@ -428,7 +428,7 @@ private fun LazyListScope.historySection(
                     id = if (isExpanded) R.drawable.encore_icon_chevron_up_24
                     else R.drawable.encore_icon_chevron_down_24
                 ),
-                contentDescription = if (isExpanded) "Collapse $label" else "Expand $label",
+                contentDescription = if (isExpanded) stringResource(R.string.collapse_group, label) else stringResource(R.string.expand_group, label),
                 tint = EncoreColors.TextSecondary,
                 modifier = Modifier.size(20.dp)
             )
@@ -519,8 +519,7 @@ private fun HistoryArtistGroup(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = "${group.tracks.size} song" +
-                        if (group.tracks.size == 1) "" else "s",
+                    text = pluralStringResource(R.plurals.song_count, group.tracks.size, group.tracks.size),
                     style = EncoreTheme.typography.bodySmall.copy(
                         color = EncoreColors.TextSecondary
                     ),
@@ -532,8 +531,7 @@ private fun HistoryArtistGroup(
                     id = if (isExpanded) R.drawable.encore_icon_chevron_up_24
                     else R.drawable.encore_icon_chevron_down_24
                 ),
-                contentDescription = if (isExpanded) "Collapse ${group.artist}"
-                else "Expand ${group.artist}",
+                contentDescription = if (isExpanded) stringResource(R.string.collapse_group, group.artist) else stringResource(R.string.expand_group, group.artist),
                 tint = EncoreColors.TextSecondary,
                 modifier = Modifier.size(20.dp)
             )

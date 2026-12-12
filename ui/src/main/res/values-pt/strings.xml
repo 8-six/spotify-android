@@ -971,4 +971,9 @@
     <string name="library_playlists_recommended_by_spotify">Indicadas pelo Spotify</string>
     <string name="clear_playlist_filter">Limpar subfiltro da playlist</string>
     <string name="playing_from_liked_songs">Tocando das Músicas curtidas</string>
+    <string name="song_with_artist">Música • %1$s</string>
+    <string name="podcast_with_publisher">Podcast • %1$s</string>
+    <string name="album_with_artist">Álbum • %1$s</string>
+    <string name="album_with_year_artist">Álbum • %1$s • %2$s</string>
+    <string name="couldn_t_load_your_library">Não foi possível carregar sua biblioteca</string>
 </resources>

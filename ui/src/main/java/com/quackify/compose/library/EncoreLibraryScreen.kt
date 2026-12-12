@@ -33,6 +33,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Icon
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -72,6 +73,16 @@ enum class LibraryItemType {
     ALBUM,
     ARTIST,
     FOLDER
+}
+
+/**
+ * Load state of the top-level library page, so the screen can tell a
+ * failed load apart from a genuinely empty library.
+ */
+enum class LibraryLoadState {
+    Loading,
+    Loaded,
+    Failed
 }
 
 data class LibraryItem(
@@ -154,6 +165,8 @@ fun EncoreLibraryScreen(
     currentSort: LibrarySortOption = LibrarySortOption.RECENTS,
     sortDirection: SortDirection = SortDirection.DESCENDING,
     loading: Boolean = false,
+    loadState: LibraryLoadState = LibraryLoadState.Loaded,
+    onRefresh: () -> Unit = { com.quackify.backend.library.Krespot.library.invalidate() },
     userDisplayName: String = "Duck User",
     userAvatarUrl: String = "",
     userColorHex: String = "",
@@ -174,13 +187,13 @@ fun EncoreLibraryScreen(
     var isSearchActive by remember { mutableStateOf(false) }
     var searchFilterText by remember { mutableStateOf("") }
     val bottomPadding = rememberBottomPadding()
-    var refreshing by remember { mutableStateOf(false) }
-    // The page set is reloaded by the invalidate; the spinner only needs to
-    // last long enough to be seen.
-    androidx.compose.runtime.LaunchedEffect(refreshing) {
-        if (refreshing) {
-            kotlinx.coroutines.delay(1200)
-            refreshing = false
+    // The spinner is tied to the real load: it shows only after a pull (or
+    // the failed state's retry) and ends when the load leaves Loading.
+    var refreshRequested by remember { mutableStateOf(false) }
+    val refreshing = refreshRequested && loadState == LibraryLoadState.Loading
+    androidx.compose.runtime.LaunchedEffect(loadState) {
+        if (loadState != LibraryLoadState.Loading) {
+            refreshRequested = false
         }
     }
 
@@ -566,7 +579,7 @@ fun EncoreLibraryScreen(
             }
         }
 
-        if (loading && filteredItems.isEmpty()) {
+        if (loading && filteredItems.isEmpty() && loadState != LibraryLoadState.Failed) {
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
@@ -577,6 +590,43 @@ fun EncoreLibraryScreen(
                         LibraryGridSkeleton(rows = 5)
                     } else {
                         LibraryListSkeleton(rows = 9)
+                    }
+                }
+            }
+        } else if (
+            loadState == LibraryLoadState.Failed &&
+            !isFolder &&
+            items.isNullOrEmpty() &&
+            searchFilterText.isBlank()
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(32.dp)
+                    .padding(bottom = bottomPadding),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = stringResource(R.string.couldn_t_load_your_library),
+                        style = EncoreTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = stringResource(R.string.check_your_internet_connection_and_try_again),
+                        style = EncoreTheme.typography.bodyMedium.copy(color = EncoreColors.TextSecondary),
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    TextButton(
+                        onClick = {
+                            refreshRequested = true
+                            onRefresh()
+                        }
+                    ) {
+                        Text(text = stringResource(R.string.try_again), color = EncoreColors.Green)
                     }
                 }
             }
@@ -636,8 +686,8 @@ fun EncoreLibraryScreen(
             PullToRefreshBox(
                 isRefreshing = refreshing,
                 onRefresh = {
-                    refreshing = true
-                    com.quackify.backend.library.Krespot.library.invalidate()
+                    refreshRequested = true
+                    onRefresh()
                 },
                 modifier = Modifier.fillMaxSize()
             ) {
@@ -774,8 +824,8 @@ LazyVerticalGrid(
             PullToRefreshBox(
                 isRefreshing = refreshing,
                 onRefresh = {
-                    refreshing = true
-                    com.quackify.backend.library.Krespot.library.invalidate()
+                    refreshRequested = true
+                    onRefresh()
                 },
                 modifier = Modifier.fillMaxSize()
             ) {

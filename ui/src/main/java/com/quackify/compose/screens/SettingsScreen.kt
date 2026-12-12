@@ -1126,7 +1126,7 @@ fun SettingsScreen(
                                 )
                                 Text(
                                     text = when {
-                                        updateChecking -> "Checking\u2026"
+                                        updateChecking -> stringResource(R.string.checking)
                                         updateError != null -> stringResource(R.string.update_check_failed)
                                         updateVersion != null -> stringResource(R.string.update_available)
                                         updateChecked -> stringResource(R.string.up_to_date)

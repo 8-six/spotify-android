@@ -1459,7 +1459,7 @@ fun EncoreSearchScreen(
 /**
  * - 48dp cover art thumbnail (`@dimen/track_row_cover_art_size`)
  * - Title: `TextAppearance.Encore.BodyMedium`, colored green when playing
- * - Subtitle: `TextAppearance.Encore.BodySmall` with explicit badge + "Song • <artist>"
+ * - Subtitle: `TextAppearance.Encore.BodySmall` with explicit badge + the song_with_artist string
  * - Animated play indicator if track is currently playing
  * - Context action: 3-dots more button (`encore_icon_more_android_24`)
  *
@@ -1553,7 +1553,7 @@ private fun SearchTrackRow(
                         EncoreExplicitTag(modifier = Modifier.padding(end = 4.dp))
                     }
                     Text(
-                        text = "Song • ${track.artist}",
+                        text = stringResource(R.string.song_with_artist, track.artist),
                         style = EncoreTheme.typography.bodySmall.copy(
                             color = EncoreColors.TextSecondary.takeIf { !isBanned }
                                 ?: EncoreColors.TextSecondary.copy(alpha = 0.55f)
@@ -1698,7 +1698,7 @@ private fun AlbumRow(
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
-                text = if (album.year.isBlank()) "Album • ${album.artist}" else "Album • ${album.year} • ${album.artist}",
+                text = if (album.year.isBlank()) stringResource(R.string.album_with_artist, album.artist) else stringResource(R.string.album_with_year_artist, album.year, album.artist),
                 style = EncoreTheme.typography.bodySmall.copy(color = EncoreColors.TextSecondary),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -2051,7 +2051,7 @@ private fun PodcastRow(
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
-                text = "Podcast • ${podcast.publisher}",
+                text = stringResource(R.string.podcast_with_publisher, podcast.publisher),
                 style = EncoreTheme.typography.bodySmall.copy(color = EncoreColors.TextSecondary),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis

@@ -996,4 +996,9 @@
     <string name="library_playlists_recommended_by_spotify">Recommended by Spotify</string>
     <string name="clear_playlist_filter">Clear playlist sub-filter</string>
     <string name="playing_from_liked_songs">Playing from Liked Songs</string>
+    <string name="song_with_artist">Song • %1$s</string>
+    <string name="podcast_with_publisher">Podcast • %1$s</string>
+    <string name="album_with_artist">Album • %1$s</string>
+    <string name="album_with_year_artist">Album • %1$s • %2$s</string>
+    <string name="couldn_t_load_your_library">Couldn\'t load your library</string>
 </resources>

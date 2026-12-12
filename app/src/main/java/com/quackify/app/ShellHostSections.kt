@@ -33,6 +33,7 @@ import com.quackify.compose.screens.CategoryRecommendationItem
 import com.quackify.compose.screens.CategoryShelf
 import com.quackify.compose.shell.EncoreAppShell
 import com.quackify.compose.search.SearchHistoryItem
+import com.quackify.compose.library.LibraryLoadState
 import com.quackify.backend.model.SearchKind
 import com.quackify.compose.shell.ShellAlbumState
 import com.quackify.compose.shell.ShellArtistState
@@ -583,6 +584,8 @@ internal fun MainActivity.ShellAppHostSection(
             homeRefreshing = homeRefreshing,
             onHomeRefresh = ::refreshHome,
             libraryItems = libraryItems,
+            libraryLoadState = libraryLoadState,
+            onRefreshLibrary = { Krespot.library.invalidate() },
             notifications = whatsNew,
             onHomeFacetSelected = { facet -> homeFacet = facet },
             searchResults = remember(searchHits) { mapSearchResults(searchHits) },    onSearchQueryChange = { query -> searchTerm = query },
@@ -602,7 +605,7 @@ internal fun MainActivity.ShellAppHostSection(
             onLoadSearchSection = onLoadSearchSectionBound,
             onOpenBrowse = onOpenBrowseBound,
             onOpenCategory = onOpenCategoryBound,
-            libraryLoading = libraryItems == null,
+            libraryLoading = libraryLoadState == LibraryLoadState.Loading && libraryItems == null,
             playlistDetail = playlistDetail,
             playlistTracks = playlistTracks,
             playlistLoading = playlistLoading,

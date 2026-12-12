@@ -76,6 +76,7 @@ import com.quackify.compose.home.HomeShelf
 import com.quackify.compose.home.QuickAccessItem
 import com.quackify.compose.home.RecommendationCard
 import com.quackify.compose.library.LibraryItem
+import com.quackify.compose.library.LibraryLoadState
 import com.quackify.compose.library.LibraryItemType
 import com.quackify.compose.player.TimeSyncedLyric
 import com.quackify.compose.player.TranscriptLine
@@ -173,6 +174,8 @@ class ShellRouteData(
     val homeRefreshing: Boolean = false,
     val onHomeRefresh: () -> Unit = {},
     val libraryItems: List<LibraryItem>?,
+    val libraryLoadState: LibraryLoadState = LibraryLoadState.Loaded,
+    val onRefreshLibrary: () -> Unit = {},
     val notifications: List<EncoreNotification>,
     val onHomeFacetSelected: (String) -> Unit,
     val onOpenHistory: (() -> Unit)? = null,
@@ -1172,6 +1175,8 @@ fun EncoreAppShell(
                         env = hosts.route(),
                         libraryItems = routeData.libraryItems,
                         libraryLoading = routeData.libraryLoading,
+                        libraryLoadState = routeData.libraryLoadState,
+                        onRefreshLibrary = routeData.onRefreshLibrary,
                     )
 
                     ShellScreen.LOCAL_FILES -> ShellLocalFilesRoute(

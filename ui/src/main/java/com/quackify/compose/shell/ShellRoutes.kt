@@ -31,6 +31,7 @@ import com.quackify.compose.home.QuickAccessItem
 import com.quackify.compose.home.RecommendationCard
 import com.quackify.compose.library.EncoreLibraryScreen
 import com.quackify.compose.library.LibraryItem
+import com.quackify.compose.library.LibraryLoadState
 import com.quackify.compose.library.LibraryItemType
 import com.quackify.compose.playlist.TrackItem
 import com.quackify.compose.screens.ArtistRelease
@@ -243,6 +244,8 @@ internal fun ShellLibraryRoute(
     env: ShellRouteEnv,
     libraryItems: List<LibraryItem>?,
     libraryLoading: Boolean,
+    libraryLoadState: LibraryLoadState = LibraryLoadState.Loaded,
+    onRefreshLibrary: () -> Unit = {},
 ) {
     EncoreLibraryScreen(
         onItemClick = { itemTitle, itemUri ->
@@ -256,6 +259,8 @@ internal fun ShellLibraryRoute(
         onArtistClick = env.openArtist,
         items = libraryItems,
         loading = libraryLoading,
+        loadState = libraryLoadState,
+        onRefresh = onRefreshLibrary,
         userDisplayName = env.userDisplayName,
         userAvatarUrl = env.userAvatarUrl,
         userColorHex = env.userColorHex,

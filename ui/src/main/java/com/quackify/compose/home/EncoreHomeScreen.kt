@@ -1060,7 +1060,12 @@ private fun BaselineGridSection(
                             cornerRadius = 4.dp
                         )
                     } else {
-                        Text(text = "♫", color = Color.White.copy(alpha = 0.5f), fontSize = 24.sp)
+                        Icon(
+                            painter = painterResource(id = R.drawable.encore_icon_track_24),
+                            contentDescription = null,
+                            tint = EncoreColors.TextSecondary,
+                            modifier = Modifier.size(24.dp)
+                        )
                     }
                 }
                 Spacer(modifier = Modifier.width(12.dp))
