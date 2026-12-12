@@ -70,20 +70,11 @@ import java.util.Locale
  * to live on the top bar, plus every lyrics setting the reader might want to
  * flip without leaving the screen. Each entry applies immediately through
  * [LyricsOptions]; changing a translation or source setting re-fetches the
- * current track's lyrics on its own.
- *
- * [coolReading] is the CoolLyrics borrow: while the reader under this sheet
- * is reading in CoolLyrics, the mode keeps the screen on by itself and the
- * "Keep screen on" row waits greyed out, because the stored switch is only
- * borrowed — never written — and flipping it would lie about what the mode
- * will hand back when it leaves.
- */
+ * current track's lyrics on its own. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LyricsShortcutSheet(
     streamSource: String = "",
-    wordSynced: Boolean,
-    coolReading: Boolean = false,
     onDismiss: () -> Unit,
     onShareClick: () -> Unit,
     onOpenTranslationLanguage: () -> Unit,
@@ -96,8 +87,6 @@ fun LyricsShortcutSheet(
     val translationLanguage = LyricsOptions.translationLanguage
     val prioritizeWordSynced = LyricsOptions.prioritizeWordSynced
     val keepScreenOn = LyricsOptions.keepScreenOn
-    val deepFeelEnabled = LyricsOptions.deepFeelEnabled
-    val coolLyricsEnabled = LyricsOptions.coolLyricsEnabled
     val nextTrackPeek = LyricsOptions.nextTrackPeek
     val offsetTenths = LyricsOptions.offsetTenths
     val activeStream = StreamSource.entries.firstOrNull { it.key == streamSource }
@@ -196,32 +185,6 @@ fun LyricsShortcutSheet(
             )
 
             ShortcutToggleRow(
-                title = stringResource(R.string.lyrics_deepfeel),
-                subtitle = stringResource(R.string.lyrics_deepfeel_desc),
-                isChecked = deepFeelEnabled,
-                onCheckedChange = { on ->
-                    onDismiss()
-                    LyricsOptions.setDeepFeelEnabled(context, on)
-                }
-            )
-
-            // CoolLyrics draws one word-sung line at a time on a landscape
-            // canvas: with line-synced lyrics it has no word timings to
-            // reveal and never takes over the reader, so the row only reads
-            // while the current lyrics actually carry them.
-            if (wordSynced) {
-                ShortcutToggleRow(
-                    title = stringResource(R.string.lyrics_cool),
-                    subtitle = stringResource(R.string.lyrics_cool_desc),
-                    isChecked = coolLyricsEnabled,
-                    onCheckedChange = { on ->
-                        onDismiss()
-                        LyricsOptions.setCoolLyricsEnabled(context, on)
-                    }
-                )
-            }
-
-            ShortcutToggleRow(
                 title = stringResource(R.string.lyrics_next_up),
                 subtitle = stringResource(R.string.lyrics_next_up_desc),
                 isChecked = nextTrackPeek,
@@ -269,19 +232,10 @@ fun LyricsShortcutSheet(
                 }
             )
 
-            // While CoolLyrics reads, the mode holds the screen on by
-            // itself and the stored switch is only borrowed: the row waits
-            // greyed out until the borrow ends, and the subtitle says who is
-            // holding it. The thumb reads on either way — that is what the
-            // reader is doing to the window right now.
             ShortcutToggleRow(
                 title = stringResource(R.string.lyrics_keep_screen_on),
-                subtitle = stringResource(
-                    if (coolReading) R.string.lyrics_keep_screen_on_locked
-                    else R.string.lyrics_keep_screen_on_desc
-                ),
-                isChecked = keepScreenOn || coolReading,
-                enabled = !coolReading,
+                subtitle = stringResource(R.string.lyrics_keep_screen_on_desc),
+                isChecked = keepScreenOn,
                 onCheckedChange = { on ->
                     onDismiss()
                     LyricsOptions.setKeepScreenOn(context, on)

@@ -1897,9 +1897,6 @@ fun EncoreNowPlayingScreen(
         if (isLyricsMenuOpen) {
             LyricsShortcutSheet(
                 streamSource = streamSource,
-                wordSynced = lyrics.any { it.isWordSynced },
-                coolReading = isLyricsFullscreen &&
-                    LyricsOptions.coolLyricsEnabled && lyrics.any { it.isWordSynced },
                 onDismiss = { isLyricsMenuOpen = false },
                 onShareClick = { isLyricsShareOpen = true },
                 onOpenTranslationLanguage = { isTranslationLanguageSheetOpen = true },
@@ -5167,7 +5164,7 @@ private fun FullscreenLyricsView(
     // carried up and out by the peek itself, and the new song's lines slide
     // in from below. The old sheet's data is held for the exit so it keeps
     // rendering what the user was just reading while it leaves.
-    val deepFeel = LyricsOptions.deepFeelEnabled
+    val deepFeel = false
     val nextPeekEnabled = LyricsOptions.nextTrackPeek
     // Where the reading column sits: the lines, the next-up peek and the
     // credit line all follow it, so the whole reader leans one way.
@@ -5232,9 +5229,7 @@ private fun FullscreenLyricsView(
         (if (handoffExit) heldPeekLyrics else nextTrackLyrics).isNotEmpty()
 
     val deepFeelPalette = rememberDeepFeelPalette(artworkColor)
-    val coolReaderActive = LyricsOptions.coolLyricsEnabled && !handoffExit &&
-        sheetLyrics.any { it.isWordSynced }
-    val deepVisuals = deepFeel || coolReaderActive
+    val deepVisuals = deepFeel
     val glowPhases = if (deepVisuals) rememberDeepFeelGlowPhases() else null
     val flowPhases = if (deepVisuals) rememberDeepFeelFlowPhases() else null
     var heldLyricIndex by remember { mutableStateOf<Int?>(null) }
@@ -5287,15 +5282,8 @@ private fun FullscreenLyricsView(
     }
 
     // Keep the screen awake while the reader is open, if the user asked for
-    // it — or while CoolLyrics reads: the stage hands one word-sung line at
-    // a time, and a screen that sleeps mid-line cuts the show, so the mode
-    // keeps the screen on by itself. The stored setting is only borrowed,
-    // never written: leaving CoolLyrics (or the reader) hands the window
-    // straight back the value it had, and the shortcut sheet greys its row
-    // out while the borrow runs. Window flag, not a wake lock: nothing to
-    // acquire or release by hand, and Android clears it never — the flag
-    // simply rides on this window and is removed the moment it is cleared.
-    val keepScreenOn = LyricsOptions.keepScreenOn || coolReaderActive
+    // it. Window flag, not a wake lock: nothing to acquire or release by hand.
+    val keepScreenOn = LyricsOptions.keepScreenOn
     DisposableEffect(keepScreenOn) {
         val window = (context as? Activity)?.window ?: return@DisposableEffect onDispose { }
         if (keepScreenOn) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -5333,17 +5321,6 @@ private fun FullscreenLyricsView(
         // the middle of the screen instead of the middle of whatever the
         // header left below it. The classic reader keeps its header in flow
         // above its list, exactly as before.
-        if (coolReaderActive) {
-            CoolLyricsStage(
-                lyrics = sheetLyrics,
-                clockMs = clockMs,
-                activeIndex = activeIndex,
-                ink = ink,
-                palette = deepFeelPalette,
-                glowPhases = glowPhases,
-                modifier = Modifier.fillMaxSize()
-            )
-        }
         Column(
             modifier = Modifier.fillMaxSize()
         ) {
@@ -5409,14 +5386,6 @@ private fun FullscreenLyricsView(
                             )
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 EncoreIconButton(
-                                    iconRes = R.drawable.encore_icon_deepfeel_24,
-                                    contentDescription = stringResource(R.string.lyrics_deepfeel),
-                                    onClick = { LyricsOptions.setDeepFeelEnabled(context, !deepFeel) },
-                                    tint = ink,
-                                    isActive = deepFeel,
-                                    activeTint = deepFeelPalette.accent
-                                )
-                                EncoreIconButton(
                                     iconRes = R.drawable.encore_icon_more_android_24,
                                     contentDescription = stringResource(R.string.lyrics_menu),
                                     onClick = onLyricsMenuClick,
@@ -5456,7 +5425,6 @@ private fun FullscreenLyricsView(
 
         Spacer(modifier = Modifier.height(EncoreSpacers.Looser2))
 
-        if (!coolReaderActive) {
             Box(modifier = Modifier.fillMaxSize()) {
         LazyColumn(
             state = listState,
@@ -5829,7 +5797,7 @@ private fun FullscreenLyricsView(
             }
         }
             }
-        }
+        
         }
 
         if (lyricsToast.entries.isNotEmpty()) {
