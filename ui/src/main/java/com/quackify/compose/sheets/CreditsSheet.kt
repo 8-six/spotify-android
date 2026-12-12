@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -23,7 +22,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -31,12 +29,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.quackify.compose.components.EncoreArtworkImage
 import com.quackify.compose.share.Share
+import com.quackify.backend.model.CreditPerson
 import com.quackify.backend.model.Credits
 import com.quackify.compose.theme.EncoreColors
 import com.quackify.compose.theme.EncoreSpacers
@@ -45,6 +43,20 @@ import androidx.compose.ui.res.stringResource
 import com.quackify.compose.R
 
 private const val SpotifySupportUrl = "https://support.spotify.com/contact-spotify-support/"
+
+/** Merges duplicate entries for the same person, joining their roles with " • ". */
+private fun List<CreditPerson>.mergedByName(): List<CreditPerson> =
+    groupBy { it.name.trim() }
+        .filterKeys { it.isNotEmpty() }
+        .map { (name, people) ->
+            val roles = people
+                .map { it.role.trim() }
+                .filter { it.isNotBlank() }
+                .distinctBy { it.lowercase() }
+            val uri = people.firstOrNull { it.uri.startsWith("spotify:artist:") }?.uri
+                ?: people.firstOrNull { it.uri.isNotBlank() }?.uri.orEmpty()
+            CreditPerson(name = name, role = roles.joinToString(" \u2022 "), uri = uri)
+        }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -60,9 +72,13 @@ fun CreditsSheet(
 ) {
     if (!isOpen) return
     val context = LocalContext.current
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
+    val secondary14 = EncoreTheme.typography.bodyMedium.copy(
+        fontSize = 14.sp,
+        lineHeight = 20.sp,
+        color = EncoreColors.TextSecondary
+    )
 
     EncoreModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -85,132 +101,137 @@ fun CreditsSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .fillMaxHeight(0.9f)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp)
-                .navigationBarsPadding()
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                EncoreArtworkImage(
-                    imageUrl = imageUrl,
-                    contentDescription = title,
-                    modifier = Modifier.size(72.dp),
-                    cornerRadius = 4.dp
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp)
+            ) {
+                Text(
+                    text = title,
+                    style = EncoreTheme.typography.bodyMediumBold,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth()
                 )
-                Spacer(modifier = Modifier.width(14.dp))
-                Column(modifier = Modifier.weight(1f)) {
+                if (subtitle.isNotBlank()) {
+                    Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = stringResource(R.string.credits_song_title),
-                        style = EncoreTheme.typography.marginal.copy(color = EncoreColors.TextSecondary)
+                        text = subtitle,
+                        style = secondary14,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.fillMaxWidth()
                     )
-                    Text(
-                        text = title,
-                        style = EncoreTheme.typography.titleLarge.copy(fontSize = 20.sp),
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    if (subtitle.isNotBlank()) {
-                        Text(
-                            text = subtitle,
-                            style = EncoreTheme.typography.bodySmall.copy(color = EncoreColors.TextSecondary),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
                 }
+                Spacer(modifier = Modifier.height(16.dp))
+                HorizontalDivider(color = EncoreColors.Divider, thickness = 1.dp)
             }
 
-            if (credits == null) {
-                Spacer(modifier = Modifier.height(EncoreSpacers.Looser))
-                Text(
-                    text = stringResource(R.string.loading_credits),
-                    style = EncoreTheme.typography.bodyMedium.copy(color = EncoreColors.TextSecondary)
-                )
-            } else if (credits.isEmpty) {
-                Spacer(modifier = Modifier.height(EncoreSpacers.Looser))
-                Text(
-                    text = stringResource(R.string.no_credits_for_this_track),
-                    style = EncoreTheme.typography.bodyMedium.copy(color = EncoreColors.TextSecondary)
-                )
-            } else {
-                credits.groups.forEach { group ->
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 24.dp)
+            ) {
+                if (credits == null) {
                     Spacer(modifier = Modifier.height(EncoreSpacers.Looser))
                     Text(
-                        text = group.name,
-                        style = EncoreTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                        text = stringResource(R.string.loading_credits),
+                        style = EncoreTheme.typography.bodyMedium.copy(color = EncoreColors.TextSecondary)
                     )
-                    Spacer(modifier = Modifier.height(EncoreSpacers.Tighter2))
-                    group.people.forEach { person ->
-                        val opens = person.uri.startsWith("spotify:artist:")
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .then(
-                                    if (opens) {
-                                        Modifier.clickable { onArtistClick(person.uri, person.name) }
-                                    } else {
-                                        Modifier
+                } else if (credits.isEmpty) {
+                    Spacer(modifier = Modifier.height(EncoreSpacers.Looser))
+                    Text(
+                        text = stringResource(R.string.no_credits_for_this_track),
+                        style = EncoreTheme.typography.bodyMedium.copy(color = EncoreColors.TextSecondary)
+                    )
+                } else {
+                    credits.groups.forEach { group ->
+                        Spacer(modifier = Modifier.height(EncoreSpacers.Looser))
+                        Text(
+                            text = group.name,
+                            style = EncoreTheme.typography.titleSmall
+                        )
+                        Spacer(modifier = Modifier.height(EncoreSpacers.Tighter2))
+                        group.people.mergedByName().forEach { person ->
+                            val opens = person.uri.startsWith("spotify:artist:")
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 48.dp)
+                                    .then(
+                                        if (opens) {
+                                            Modifier.clickable { onArtistClick(person.uri, person.name) }
+                                        } else {
+                                            Modifier
+                                        }
+                                    )
+                                    .padding(vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = person.name,
+                                        style = EncoreTheme.typography.bodyMedium,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    if (person.role.isNotBlank()) {
+                                        Text(
+                                            text = person.role,
+                                            style = secondary14,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
                                     }
-                                )
-                                .padding(vertical = 5.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = person.name,
-                                style = EncoreTheme.typography.bodyMedium.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    color = EncoreColors.TextPrimary
-                                ),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f)
-                            )
-                            if (person.role.isNotBlank()) {
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Text(
-                                    text = person.role,
-                                    style = EncoreTheme.typography.bodySmall.copy(
-                                        color = EncoreColors.TextSecondary
-                                    ),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
+                                }
                             }
                         }
                     }
-                }
 
-                if (credits.sources.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(EncoreSpacers.Looser))
-                    HorizontalDivider(color = EncoreColors.PureBlack.copy(alpha = 0.5f), thickness = 1.dp)
-                    Spacer(modifier = Modifier.height(EncoreSpacers.Base))
-                    Text(
-                        text = stringResource(R.string.sources),
-                        style = EncoreTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
-                    )
-                    Spacer(modifier = Modifier.height(EncoreSpacers.Tighter2))
-                    credits.sources.forEach { source ->
+                    if (credits.sources.isNotEmpty()) {
+                        Spacer(modifier = Modifier.height(EncoreSpacers.Looser))
+                        HorizontalDivider(color = EncoreColors.PureBlack.copy(alpha = 0.5f), thickness = 1.dp)
+                        Spacer(modifier = Modifier.height(EncoreSpacers.Base))
                         Text(
-                            text = source,
-                            style = EncoreTheme.typography.bodyMedium.copy(color = EncoreColors.TextSecondary),
-                            modifier = Modifier.padding(vertical = 3.dp)
+                            text = stringResource(R.string.sources),
+                            style = EncoreTheme.typography.titleSmall
                         )
+                        Spacer(modifier = Modifier.height(EncoreSpacers.Tighter2))
+                        credits.sources.forEach { source ->
+                            Text(
+                                text = source,
+                                style = EncoreTheme.typography.bodyMedium.copy(color = EncoreColors.TextSecondary),
+                                modifier = Modifier.padding(vertical = 3.dp)
+                            )
+                        }
                     }
                 }
+                Spacer(modifier = Modifier.height(EncoreSpacers.Base))
             }
 
-            OutlinedButton(
-                onClick = { Share.openUrl(context, SpotifySupportUrl) },
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 48.dp),
-                shape = RoundedCornerShape(50),
-                border = BorderStroke(1.dp, EncoreColors.Divider),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = EncoreColors.TextPrimary)
+                    .navigationBarsPadding()
+                    .padding(horizontal = 24.dp, vertical = 16.dp)
             ) {
-                Text(text = stringResource(R.string.report_credit_error))
+                OutlinedButton(
+                    onClick = { Share.openUrl(context, SpotifySupportUrl) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp),
+                    shape = RoundedCornerShape(50),
+                    border = BorderStroke(1.dp, EncoreColors.Divider),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = EncoreColors.TextPrimary)
+                ) {
+                    Text(text = stringResource(R.string.report_credit_error))
+                }
             }
-
-            Spacer(modifier = Modifier.height(24.dp))
         }
     }
 }

@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -59,16 +58,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
+import java.text.DateFormat
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import com.quackify.compose.R
 import com.quackify.compose.components.EncoreExplicitTag
 import com.quackify.compose.components.matchesCurrent
 import com.quackify.compose.components.matchesCurrentContext
 import com.quackify.compose.components.EncoreFastScroll
-import com.quackify.compose.components.EncoreHeartButton
 import com.quackify.compose.components.EncoreIconButton
 import com.quackify.compose.components.ShuffleMode
 import com.quackify.compose.components.EncorePlayButton
-import com.quackify.compose.components.EncorePlayIndicator
 import com.quackify.compose.components.EncoreArtworkImage
 import com.quackify.compose.components.SwipeToQueueBox
 import com.quackify.compose.components.rememberSmoothColor
@@ -76,7 +77,6 @@ import com.quackify.compose.components.ShimmerBlock
 import com.quackify.compose.components.ShimmerHost
 import com.quackify.compose.theme.EncoreAnimation
 import com.quackify.compose.format.formatCollectionDuration
-import com.quackify.compose.format.formatExactCount
 import com.quackify.backend.model.collectionDuration
 import com.quackify.compose.downloads.TrackDownloads
 import com.quackify.compose.playlist.TrackItem
@@ -98,8 +98,8 @@ private const val PRELOAD_REMAINING_TRACKS = 25
  * - Collapsible overlay top bar (transparent at rest, solid coverColor when scrolled)
  * - Album artwork starting directly under status bar at statusBarTop + 8.dp with smooth scaling
  * - Continuous header gradient extending from Y=0 and smoothly fading to pure #121212
- * - Official Encore download, heart, and 3-dot option buttons
- * - Track rows with disc headers, numbers, and copyrights section
+ * - Official Encore save, download, and share (or 3-dot option) buttons
+ * - Track rows with disc headers and copyrights section
  * - "More by [Artist]" discography shelf
  */
 @Composable
@@ -126,6 +126,7 @@ fun EncoreAlbumScreen(
     onTrackLikeToggle: (TrackItem) -> Unit = {},
     onTrackAddToQueue: ((TrackItem) -> Unit)? = null,
     onAlbumOptionsClick: () -> Unit = {},
+    onShareClick: (() -> Unit)? = null,
     isSaved: Boolean = false,
     onLikeToggle: () -> Unit = {},
     onArtistClick: (String) -> Unit = {},
@@ -156,6 +157,10 @@ fun EncoreAlbumScreen(
     }
     val isDownloaded = leadingDownloads.isNotEmpty() &&
         leadingDownloads.all { leading -> downloadRegistry.any { it.uri == leading.uri } }
+    val localizedReleaseDate = remember(releaseDate, downloadContext) {
+        val locale = downloadContext.resources.configuration.locales[0] ?: Locale.getDefault()
+        localizedReleaseDateOrNull(releaseDate, locale)
+    }
     val shuffleActive = rowBelongsToThisAlbum && shuffleMode != ShuffleMode.OFF
     val bottomPadding = rememberBottomPadding()
     val listState = rememberLazyListState()
@@ -417,11 +422,14 @@ fun EncoreAlbumScreen(
 
                         Spacer(modifier = Modifier.height(4.dp))
 
-                        Text(
-                            text = stringResource(R.string.album_with_year, releaseYear),
-                            style = EncoreTheme.typography.marginal.copy(color = EncoreColors.TextSecondary),
-                            modifier = Modifier.padding(horizontal = 16.dp)
-                        )
+                        val metaDate = localizedReleaseDate ?: releaseYear
+                        if (metaDate.isNotBlank()) {
+                            Text(
+                                text = stringResource(R.string.album_with_year, metaDate),
+                                style = EncoreTheme.typography.marginal.copy(color = EncoreColors.TextSecondary),
+                                modifier = Modifier.padding(horizontal = 16.dp)
+                            )
+                        }
 
                         Spacer(modifier = Modifier.height(14.dp))
 
@@ -437,6 +445,16 @@ fun EncoreAlbumScreen(
                                 horizontalArrangement = Arrangement.spacedBy(16.dp)
                             ) {
                                 EncoreIconButton(
+                                    iconRes = if (isSaved) R.drawable.encore_icon_saved_24 else R.drawable.encore_icon_save_24,
+                                    contentDescription = stringResource(
+                                        if (isSaved) R.string.remove_from_your_library else R.string.save_album
+                                    ),
+                                    onClick = onLikeToggle,
+                                    tint = if (isSaved) Color.Unspecified else EncoreColors.TextPrimary,
+                                    iconSize = 24.dp
+                                )
+
+                                EncoreIconButton(
                                     iconRes = if (isDownloaded) R.drawable.encore_icon_downloaded_24 else R.drawable.encore_icon_download_24,
                                     contentDescription = if (isDownloaded) stringResource(R.string.downloaded) else stringResource(R.string.download),
                                     onClick = {
@@ -448,35 +466,21 @@ fun EncoreAlbumScreen(
                                     iconSize = 24.dp
                                 )
 
-                                Box(
-                                    modifier = Modifier
-                                        .size(32.dp)
-                                        .clip(CircleShape)
-                                        .clickable(onClick = onLikeToggle),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        painter = painterResource(
-                                            id = if (isSaved) R.drawable.encore_icon_saved_24 else R.drawable.encore_icon_save_24
-                                        ),
-                                        contentDescription = stringResource(R.string.save_album),
-                                        tint = if (isSaved) Color.Unspecified else EncoreColors.TextPrimary,
-                                        modifier = Modifier.size(22.dp)
-                                    )
-                                }
-
-                                Box(
-                                    modifier = Modifier
-                                        .size(32.dp)
-                                        .clip(CircleShape)
-                                        .clickable(onClick = onAlbumOptionsClick),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        painter = painterResource(id = R.drawable.encore_icon_more_android_24),
-                                        contentDescription = stringResource(R.string.album_options),
+                                if (onShareClick != null) {
+                                    EncoreIconButton(
+                                        iconRes = R.drawable.encore_icon_share_android_24,
+                                        contentDescription = stringResource(R.string.share),
+                                        onClick = onShareClick,
                                         tint = EncoreColors.TextSecondary,
-                                        modifier = Modifier.size(22.dp)
+                                        iconSize = 24.dp
+                                    )
+                                } else {
+                                    EncoreIconButton(
+                                        iconRes = R.drawable.encore_icon_more_android_24,
+                                        contentDescription = stringResource(R.string.album_options),
+                                        onClick = onAlbumOptionsClick,
+                                        tint = EncoreColors.TextSecondary,
+                                        iconSize = 24.dp
                                     )
                                 }
                             }
@@ -554,11 +558,10 @@ fun EncoreAlbumScreen(
                         }
                     }
 
-                    itemsIndexed(disc.tracks) { index, track ->
+                    items(disc.tracks) { track ->
                         val isCurrentTrack =
                             rowBelongsToThisAlbum && matchesCurrent(track.uri, currentTrackUri, track.title, currentTrackTitle)
                         AlbumTrackRow(
-                            trackNumber = index + 1,
                             track = track,
                             isPlaying = isCurrentTrack && isPlaying,
                             onClick = { onTrackSelect(track) },
@@ -585,11 +588,10 @@ fun EncoreAlbumScreen(
                     )
                 }
             } else {
-                itemsIndexed(tracks) { index, track ->
+                items(tracks) { track ->
                     val isCurrentTrack =
                         rowBelongsToThisAlbum && matchesCurrent(track.uri, currentTrackUri, track.title, currentTrackTitle)
                     AlbumTrackRow(
-                        trackNumber = index + 1,
                         track = track,
                         isPlaying = isCurrentTrack && isPlaying,
                         onClick = { onTrackSelect(track) },
@@ -606,9 +608,10 @@ fun EncoreAlbumScreen(
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 20.dp)
                 ) {
-                    if (releaseDate.isNotBlank()) {
+                    val footerReleaseDate = localizedReleaseDate ?: releaseDate
+                    if (footerReleaseDate.isNotBlank()) {
                         Text(
-                            text = releaseDate,
+                            text = footerReleaseDate,
                             style = EncoreTheme.typography.bodySmallBold.copy(color = EncoreColors.TextPrimary)
                         )
                         Spacer(modifier = Modifier.height(2.dp))
@@ -833,14 +836,12 @@ fun EncoreAlbumScreen(
 }
 
 /**
- * - Numbered left index or 3-bar Encore equalizer
- * - Title and secondary artist subtitle
+ * - Title (16sp regular, green while playing) and secondary artist subtitle
  * - Explicit [E] badge
- * - 3-dot context action
+ * - Green check-circle when saved, then 3-dot context action
  */
 @Composable
 private fun AlbumTrackRow(
-    trackNumber: Int,
     track: TrackItem,
     isPlaying: Boolean,
     onClick: () -> Unit,
@@ -871,27 +872,6 @@ private fun AlbumTrackRow(
                 .padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                modifier = Modifier.width(28.dp),
-                contentAlignment = Alignment.CenterStart
-            ) {
-                if (isPlaying) {
-                    EncorePlayIndicator(
-                        isPlaying = true,
-                        color = EncoreColors.Green,
-                        size = 14.dp
-                    )
-                } else {
-                    Text(
-                        text = trackNumber.toString(),
-                        style = EncoreTheme.typography.bodyMedium.copy(
-                            color = EncoreColors.TextSecondary,
-                            fontWeight = FontWeight.Medium
-                        )
-                    )
-                }
-            }
-
             Column(
                 modifier = Modifier
                     .weight(1f)
@@ -900,7 +880,7 @@ private fun AlbumTrackRow(
                 Text(
                     text = track.title,
                     style = EncoreTheme.typography.bodyMedium.copy(
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.Normal,
                         color = when {
                             isPlaying -> EncoreColors.Green
                             isBanned -> EncoreColors.TextSecondary.copy(alpha = 0.55f)
@@ -922,6 +902,7 @@ private fun AlbumTrackRow(
                     Text(
                         text = track.artist,
                         style = EncoreTheme.typography.bodySmall.copy(
+                            fontSize = 14.sp,
                             color = EncoreColors.TextSecondary.takeIf { !isBanned }
                                 ?: EncoreColors.TextSecondary.copy(alpha = 0.55f)
                         ),
@@ -931,20 +912,12 @@ private fun AlbumTrackRow(
                 }
             }
 
-            if (track.plays > 0L) {
-                Text(
-                    text = formatExactCount(track.plays),
-                    style = EncoreTheme.typography.bodySmall.copy(color = EncoreColors.TextSecondary),
-                    maxLines = 1,
-                    modifier = Modifier.padding(end = 12.dp)
-                )
-            }
-
-            if (!isBanned) {
-                EncoreHeartButton(
-                    isLiked = track.saved == true,
-                    onLikeToggle = onLikeToggle,
-                    size = 36.dp,
+            if (!isBanned && track.saved == true) {
+                EncoreIconButton(
+                    iconRes = R.drawable.encore_icon_saved_24,
+                    contentDescription = stringResource(R.string.remove_from_your_library),
+                    onClick = onLikeToggle,
+                    tint = Color.Unspecified,
                     iconSize = 20.dp
                 )
             }
@@ -959,6 +932,28 @@ private fun AlbumTrackRow(
             )
         }
     }
+}
+
+/**
+ * [releaseDate] arrives preformatted by the library layer ("April 28, 2023"
+ * for day precision, "April 2023"/"2023" when coarser) or as ISO
+ * "yyyy-MM-dd". Only a full day-precision date can be reformatted as a
+ * localized medium date; anything else returns null so callers fall back
+ * to the release year instead of inventing a day.
+ */
+private fun localizedReleaseDateOrNull(releaseDate: String, locale: Locale): String? {
+    val raw = releaseDate.trim()
+    if (raw.isEmpty()) return null
+    val parsed = listOf("yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd", "MMMM d, yyyy")
+        .firstNotNullOfOrNull { pattern -> parseReleaseDate(raw, pattern) }
+        ?: return null
+    return DateFormat.getDateInstance(DateFormat.MEDIUM, locale).format(parsed)
+}
+
+private fun parseReleaseDate(raw: String, pattern: String): Date? = try {
+    SimpleDateFormat(pattern, Locale.US).apply { isLenient = false }.parse(raw)
+} catch (_: Exception) {
+    null
 }
 
 private fun calculateTotalDuration(durations: List<Long>): String {

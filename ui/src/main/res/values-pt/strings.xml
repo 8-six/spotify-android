@@ -124,8 +124,8 @@
     <string name="remove_from_queue">Remover da fila</string>
     <string name="removed_from_queue">Removido da fila</string>
     <string name="add_to_your_library">Adicionar à Sua Biblioteca</string>
-    <string name="remove_from_your_library">Remover da Sua Biblioteca</string>
-    <string name="save_to_your_library">Salvar na Sua Biblioteca</string>
+    <string name="remove_from_your_library">Remover da sua biblioteca</string>
+    <string name="save_to_your_library">Salvar na sua biblioteca</string>
     <string name="save_album">Salvar álbum</string>
     <string name="copy_link">Copiar link</string>
     <string name="link_copied">Link copiado</string>
@@ -329,7 +329,7 @@
     <string name="artist_unblocked">Artista desbloqueado</string>
     <string name="allow_this_artist_to_play">Permitir que este artista toque</string>
     <string name="dont_play_this_artist">Não tocar este artista</string>
-    <string name="exclude_from_taste_profile">Excluir do seu perfil de gosto</string>
+    <string name="exclude_from_taste_profile">Excluir faixa do seu perfil de preferências</string>
     <string name="include_in_taste_profile">Incluir no seu perfil de gosto</string>
     <string name="five_minutes">5 minutos</string>
     <string name="ten_minutes">10 minutos</string>
@@ -827,7 +827,7 @@
     <string name="clear_listening_history">Limpar histórico de reprodução</string>
     <string name="clear_listening_history_warning">Esta ação não pode ser desfeita. Limpar seu histórico de reprodução é permanente e apagará todo o histórico de reprodução desta conta, incluindo suas estatísticas. Você não poderá recuperá-lo.</string>
     <string name="clear_listening_history_confirm">Limpar histórico</string>
-    <string name="music">Música</string>
+    <string name="music">Músicas</string>
     <string name="home_greeting">Mostrar saudação</string>
     <string name="home_greeting_subtitle">A linha de Bom dia no topo do Início</string>
     <string name="home_shortcuts">Atalhos no Início</string>
