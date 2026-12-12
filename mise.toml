@@ -1,0 +1,34 @@
+# Local development toolchain (dev only).
+#   mise install          # JDK 21, Android command-line tools
+#   mise trust            # once per clone
+#   mise run sdk          # install the Android SDK packages this project compiles against
+#   mise run build        # assemble the standard debug APK
+[tools]
+java = "temurin-21"
+# Android command-line tools (sdkmanager); sets ANDROID_HOME/ANDROID_SDK_ROOT to the install dir.
+android-sdk = "19.0"
+
+[tasks.sdk]
+description = "Install Android SDK packages (platform 37.2, build-tools, platform-tools)"
+run = """
+set -e
+sdkmanager --licenses < <(yes) > /dev/null || true
+sdkmanager "platforms;android-37.2" "build-tools;37.0.0" "platform-tools"
+echo "sdk.dir=$ANDROID_HOME" > local.properties
+"""
+
+[tasks.build]
+description = "Assemble the standard debug APK"
+run = "./gradlew assembleStandardDebug"
+
+[tasks.install-debug]
+description = "Build and install the standard debug APK on a connected device"
+run = "./gradlew installStandardDebug"
+
+[tasks.test]
+description = "JVM unit tests"
+run = "./gradlew testStandardDebugUnitTest"
+
+[tasks.lint]
+description = "Android lint"
+run = "./gradlew lintStandardDebug"

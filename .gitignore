@@ -19,9 +19,7 @@ build/
 *.aar
 
 # Agent Guidelines & Internal Runbooks
-agents.md
 AGENT.md
-AGENTS.md
 
 # Secrets & local credentials
 *.env
