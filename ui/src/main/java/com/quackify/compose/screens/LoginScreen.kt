@@ -241,7 +241,7 @@ fun LoginScreen(
                         onDuplicateLogin?.invoke(result.account)
                         return@LaunchedEffect
                     }
-                    EncoreAuth.saveLogin(context, cookies!!, result.account)
+                    EncoreAuth.saveLogin(context, cookies ?: return@LaunchedEffect, result.account)
                     val userId = EncoreAuth.userId(context)
                     log.i("account id resolved='$userId'")
                     LoginFlow.harvest(context, log = { log.i(it) })

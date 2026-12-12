@@ -608,7 +608,9 @@ object TrackDownloads {
                     ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
             }.getOrNull().orEmpty()
             pendingByUri[trackUri] = uri
-            return resolver.openOutputStream(uri)!! to path
+            val out = resolver.openOutputStream(uri)
+                ?: throw IllegalStateException("MediaStore gave no output stream")
+            return out to path
         }
         val dir = File(
             Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
