@@ -1,0 +1,111 @@
+name: Nightly
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  nightly:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3.2.2
+        with:
+          packages: platform-tools
+      - name: Install Android SDK packages
+        run: sdkmanager "platforms;android-37.2" "build-tools;37.0.0"
+      - name: Set version and signing key
+        env:
+          NIGHTLY_KEYSTORE: ${{ secrets.NIGHTLY_KEYSTORE }}
+          TZ: UTC
+        run: |
+          : "${NIGHTLY_KEYSTORE:?Set the NIGHTLY_KEYSTORE Actions secret}"
+          umask 077
+          keystore="$RUNNER_TEMP/quackify-nightly.p12"
+          printf '%s' "$NIGHTLY_KEYSTORE" | base64 --decode > "$keystore"
+          echo "RELEASE_STORE_FILE=$keystore" >> "$GITHUB_ENV"
+          echo "NIGHTLY_VERSION_CODE=$(git rev-list --count HEAD)" >> "$GITHUB_ENV"
+          echo "NIGHTLY_VERSION_NAME=nightly-$(git show -s --date=format-local:%Y%m%d --format=%cd HEAD)-$(git rev-parse --short=7 HEAD)" >> "$GITHUB_ENV"
+      - name: Check and build
+        env:
+          RELEASE_STORE_PASSWORD: ${{ secrets.NIGHTLY_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: nightly
+          RELEASE_KEY_PASSWORD: ${{ secrets.NIGHTLY_KEYSTORE_PASSWORD }}
+        run: |
+          : "${RELEASE_STORE_PASSWORD:?Set the NIGHTLY_KEYSTORE_PASSWORD Actions secret}"
+          ./gradlew testStandardDebugUnitTest :app:assembleStandardNightly
+      - name: Publish rolling prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NIGHTLY_CERT_SHA256: ${{ vars.NIGHTLY_CERT_SHA256 }}
+        run: |
+          : "${NIGHTLY_CERT_SHA256:?Set the NIGHTLY_CERT_SHA256 Actions variable}"
+          head=$(git rev-parse HEAD)
+          current=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [[ "$head" != "$current" ]]; then
+            echo "Skipping a superseded nightly for $head; main is now $current."
+            exit 0
+          fi
+
+          apk="Quackify-$NIGHTLY_VERSION_NAME-standard.apk"
+          cp app/build/outputs/apk/standard/nightly/*-standard-nightly.apk "$apk"
+          signature=$("$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs "$apk")
+          fingerprint=$(awk -F ': ' '/certificate SHA-256 digest:/ {print $NF}' <<< "$signature" | sort -u)
+          if [[ "$fingerprint" != "$NIGHTLY_CERT_SHA256" ]]; then
+            echo "::error::The Nightly APK signer does not match NIGHTLY_CERT_SHA256."
+            exit 1
+          fi
+          sha256sum "$apk" > "$apk.sha256"
+
+          previous=$(git rev-parse -q --verify refs/tags/nightly || true)
+          range=${previous:+$previous..HEAD}
+          {
+            echo "Nightly build of \`main\` at $(git rev-parse --short=7 HEAD) (version code $NIGHTLY_VERSION_CODE)."
+            echo
+            echo "Installs beside the stable app as **Quackify Nightly** (\`com.quackify.app.nightly\`)."
+            echo
+            echo "### Changes"
+            git log --no-merges --max-count=100 --format='- %s (%h)' ${range:--20}
+          } > nightly-notes.md
+
+          title="Quackify Nightly · $NIGHTLY_VERSION_NAME"
+          if ! assets=$(gh release view nightly --json assets --jq '.assets[].name'); then
+            gh release create nightly "$apk" "$apk.sha256" \
+              --prerelease --latest=false --target "$head" --title "$title" --notes-file nightly-notes.md
+            exit 0
+          fi
+
+          # Publish the new pair before removing the previous downloads.
+          for asset in "$apk" "$apk.sha256"; do
+            if ! grep -Fxq "$asset" <<< "$assets"; then
+              gh release upload nightly "$asset"
+            fi
+          done
+          gh api --method PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/nightly" \
+            -f sha="$head" -F force=true > /dev/null
+          gh release edit nightly --draft=false --prerelease --latest=false --title "$title" --notes-file nightly-notes.md
+          while IFS= read -r asset; do
+            case "$asset" in
+              "$apk"|"$apk.sha256") ;;
+              Quackify-nightly-*-standard.apk|Quackify-nightly-*-standard.apk.sha256)
+                gh release delete-asset nightly "$asset" --yes ;;
+            esac
+          done <<< "$assets"

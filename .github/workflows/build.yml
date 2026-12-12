@@ -1,24 +1,6 @@
 name: Build Quackify
 
 on:
-  push:
-    branches: [ "main", "master" ]
-    paths:
-      - 'app/**'
-      - 'ui/**'
-      - 'krespot-model/**'
-      - 'krespot-core/**'
-      - 'krespot-api/**'
-      - 'krespot-library/**'
-      - 'krespot-connect/**'
-      - 'krespot-player/**'
-      - 'gradle/**'
-      - 'build.gradle.kts'
-      - 'gradle.properties'
-      - 'settings.gradle.kts'
-      - 'gradlew'
-      - 'gradlew.bat'
-
   pull_request:
     branches: [ "main", "master" ]
 
@@ -54,7 +36,7 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -73,6 +55,12 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
           cache: gradle
+
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3.2.2
+        with:
+          packages: platform-tools
+      - name: Install Android SDK packages
+        run: sdkmanager "platforms;android-37.2" "build-tools;37.0.0"
 
       - name: Decode Keystore
         env:
@@ -102,13 +90,6 @@ jobs:
             exit 0
           fi
 
-          # Automated pushes build only release variants
-          if [ "${{ github.event_name }}" = "push" ]; then
-            echo "tasks=assembleRelease" >> "$GITHUB_OUTPUT"
-            echo "Selected tasks: assembleRelease (automated push)"
-            exit 0
-          fi
-
           # Manual runs (workflow_dispatch) follow user selection
           FLAVOR="${INPUT_FLAVOR:-all}"
           TYPE="${INPUT_TYPE:-release}"
@@ -118,11 +99,11 @@ jobs:
           }
 
           if [ "$FLAVOR" = "all" ] && [ "$TYPE" = "all" ]; then
-            TASKS="assemble"
+            TASKS="assembleDebug assembleRelease"
           elif [ "$FLAVOR" = "all" ]; then
             TASKS="assemble$(capitalise "$TYPE")"
           elif [ "$TYPE" = "all" ]; then
-            TASKS="assemble$(capitalise "$FLAVOR")"
+            TASKS="assemble$(capitalise "$FLAVOR")Debug assemble$(capitalise "$FLAVOR")Release"
           else
             TASKS="assemble$(capitalise "$FLAVOR")$(capitalise "$TYPE")"
           fi
@@ -214,7 +195,7 @@ jobs:
 
       - name: Prepare Release Info
         id: release_info
-        if: ${{ github.event_name != 'pull_request' && (github.event_name == 'push' || github.event.inputs.create_draft == 'true') }}
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.create_draft }}
         run: |
           VERSION_NAME=$(sed -nE 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' app/build.gradle.kts | head -n 1)
           if [ -z "$VERSION_NAME" ]; then
@@ -234,6 +215,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.release_info.outputs.tag }}
+          target_commitish: ${{ github.sha }}
           name: ${{ steps.release_info.outputs.title }}
           draft: true
           prerelease: false

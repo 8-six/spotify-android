@@ -164,6 +164,12 @@ android {
                 }
             }
         }
+        create("nightly") {
+            initWith(getByName("release"))
+            matchingFallbacks += "release"
+            applicationIdSuffix = ".nightly"
+            manifestPlaceholders["appName"] = "Quackify Nightly"
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
@@ -180,6 +186,9 @@ val islandFlavors = mapOf(
 )
 
 androidComponents {
+    beforeVariants(selector().withBuildType("nightly")) { variant ->
+        variant.enable = variant.productFlavors.any { it.second == "standard" }
+    }
     onVariants { variant ->
         islandFlavors[variant.flavorName]?.let { id ->
             variant.applicationId.set(id)
@@ -195,6 +204,10 @@ androidComponents {
             GenerateShortcutsXmlTask::outputDir,
         )
         variant.outputs.forEach { output ->
+            if (variant.buildType == "nightly") {
+                output.versionCode.set(providers.environmentVariable("NIGHTLY_VERSION_CODE").map { it.toInt() }.orElse(1))
+                output.versionName.set(providers.environmentVariable("NIGHTLY_VERSION_NAME").orElse("nightly-local"))
+            }
             if (output is com.android.build.api.variant.impl.VariantOutputImpl) {
                 val appName = "Quackify"
                 val versionName = android.defaultConfig.versionName ?: "1.0.0"

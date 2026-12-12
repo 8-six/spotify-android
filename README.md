@@ -53,7 +53,7 @@ Or open Android Studio, select the **app** configuration with the **standardDebu
 
 Official builds published by the devs are on the [Releases page](https://github.com/23fpsz/Quackify/releases/latest) — grab the latest one for a tested, stable experience.
 
-Automatic builds are produced on every commit/push by the devs: the [Build Quackify](https://github.com/23fpsz/Quackify/actions/workflows/build.yml) workflow compiles the app and attaches the APKs to the run artifacts. These are bleeding-edge builds straight from the source — they may contain unfinished work, so use them at your own risk.
+This fork builds a rolling [Nightly prerelease](https://github.com/8-six/spotify-android/releases/tag/nightly) on pushes to `main`. Superseded runs skip publication. The prerelease includes a signed Standard APK and its SHA-256 checksum. Quackify Nightly installs alongside the stable app as `com.quackify.app.nightly`.
 
 ## Contributing
 
