@@ -102,14 +102,6 @@ android {
             applicationId = "com.quackify.app"
             isDefault = true
         }
-        create("spotify") {
-            dimension = "islandId"
-            applicationId = "com.spotify.music"
-        }
-        create("apple") {
-            dimension = "islandId"
-            applicationId = "com.apple.android.music"
-        }
     }
 
     signingConfigs {
@@ -180,19 +172,8 @@ android {
     }
 }
 
-val islandFlavors = mapOf(
-    "spotify" to "com.spotify.music",
-    "apple" to "com.apple.android.music"
-)
-
 androidComponents {
-    beforeVariants(selector().withBuildType("nightly")) { variant ->
-        variant.enable = variant.productFlavors.any { it.second == "standard" }
-    }
     onVariants { variant ->
-        islandFlavors[variant.flavorName]?.let { id ->
-            variant.applicationId.set(id)
-        }
         val generateShortcutsXml = tasks.register<GenerateShortcutsXmlTask>(
             "generate${variant.name.replaceFirstChar { it.uppercase() }}ShortcutsXml"
         ) {

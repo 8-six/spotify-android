@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Safe Android emulator helper for this repo. Usage: scripts/emulator.sh <command>
 #   status | start | install | launch | shot <file.png> | logcat | stop
+# Set EMULATOR_WINDOW=1 on start to show the emulator window (needs a display) so a person can use it.
 # Safeguards: refuses to start when memory is low, caps the emulator with a cgroup memory limit
 # (the kernel kills only the emulator, never the machine), headless, 2 cores, 2 GB guest RAM.
 set -euo pipefail
@@ -39,8 +40,10 @@ cmd_start() {
   fi
   adb start-server > /dev/null 2>&1 # the emulator must find the adb server when it starts
   : > "$LOG"
+  local window_flag="-no-window"
+  if [[ -n "${EMULATOR_WINDOW:-}" ]]; then window_flag=""; fi
   setsid nohup systemd-run --user --scope -p "MemoryMax=${CGROUP_LIMIT}" -p MemorySwapMax=0 \
-    nice -n 10 "$ANDROID_HOME/emulator/emulator" -avd "$AVD" -no-window -no-audio -no-boot-anim \
+    nice -n 10 "$ANDROID_HOME/emulator/emulator" -avd "$AVD" $window_flag -no-audio -no-boot-anim \
     -gpu swiftshader_indirect -no-snapshot -memory 2048 -cores 2 > "$LOG" 2>&1 &
   local i
   for i in $(seq 1 60); do

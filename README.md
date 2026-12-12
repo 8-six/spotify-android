@@ -35,7 +35,7 @@ cd Quackify
 
 ### 2. Build & run
 
-Quackify has build flavors, so pick one when building:
+Quackify has a single `standard` build flavor:
 
 ```bash
 # standard flavor (com.quackify.app)
@@ -45,7 +45,6 @@ Quackify has build flavors, so pick one when building:
 ./gradlew assembleStandardDebug
 ```
 
-Other flavors: `installSpotifyDebug` and `installAppleDebug` (cloned island variants).
 
 Or open Android Studio, select the **app** configuration with the **standardDebug** build variant, and hit **Run** (`Shift + F10`).
 
