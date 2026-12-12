@@ -34,6 +34,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -772,6 +773,8 @@ private fun ShareFormatControls(
                     val isSelected = color == selectedColor
                     Box(
                         modifier = Modifier
+                            .clickable { onSelectColor(color) }
+                            .minimumInteractiveComponentSize()
                             .size(28.dp)
                             .clip(CircleShape)
                             .background(color)
@@ -780,7 +783,6 @@ private fun ShareFormatControls(
                                 color = Color.White,
                                 shape = CircleShape
                             )
-                            .clickable { onSelectColor(color) }
                     )
                 }
             }

@@ -75,6 +75,7 @@ import androidx.compose.foundation.text.input.maxLengthTrim
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
@@ -7360,9 +7361,6 @@ private fun NowPlayingEpisodeCommentsCard(
 
                     Box(
                         modifier = Modifier
-                            .size(36.dp)
-                            .clip(CircleShape)
-                            .background(if (draftState.text.isBlank() || posting) EncoreColors.PureBlack.copy(alpha = 0.3f) else EncoreColors.Green)
                             .clickable(enabled = draftState.text.isNotBlank() && !posting) {
                                 val text = draftState.text.toString().trim()
                                 if (text.isEmpty()) return@clickable
@@ -7375,7 +7373,11 @@ private fun NowPlayingEpisodeCommentsCard(
                                         onRefresh()
                                     }
                                 }
-                            },
+                            }
+                            .minimumInteractiveComponentSize()
+                            .size(36.dp)
+                            .clip(CircleShape)
+                            .background(if (draftState.text.isBlank() || posting) EncoreColors.PureBlack.copy(alpha = 0.3f) else EncoreColors.Green),
                         contentAlignment = Alignment.Center
                     ) {
                         if (posting) {
@@ -7624,13 +7626,14 @@ private fun ReactionPickerRow(
             val selected = emoji == current
             Box(
                 modifier = Modifier
+                    .clickable { onPick(emoji) }
+                    .minimumInteractiveComponentSize()
                     .size(30.dp)
                     .clip(CircleShape)
                     .background(
                         if (selected) EncoreColors.Green.copy(alpha = 0.25f)
                         else EncoreColors.PureBlack.copy(alpha = 0.3f)
-                    )
-                    .clickable { onPick(emoji) },
+                    ),
                 contentAlignment = Alignment.Center
             ) {
                 Text(

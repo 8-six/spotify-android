@@ -9,11 +9,11 @@ Target: match the everyday workflows of the official Spotify Android app while k
 - [x] Replace the profile bottom sheet with a leading-edge sidebar. Keep the avatar entry points, account switcher, profile, notifications, friend activity, What’s New, history and settings.
 - [x] Add a shell-wide inward swipe outside Android’s Back gesture inset. Give child gestures priority. Keep swipe-to-close, Back, scrim tap and a visible Close button.
 - [ ] Verify the sidebar on a device: avatar and edge swipe from each tab and detail screen; return to the same scroll position; Back, swipe and scrim dismiss in the correct order; modal sheets take priority; system Back still works in gesture navigation. Check RTL, keyboard, TalkBack, large text, landscape and split screen.
-- [ ] Review Home, Search and Library together. Align header and avatar placement, chip spacing, artwork sizes and row actions. Preserve the existing navigation and artwork hierarchy.
+- [x] Review Home, Search and Library together. Align header and avatar placement, chip spacing, artwork sizes and row actions. Preserve the existing navigation and artwork hierarchy.
 - [ ] Review playlist, album, artist, show and episode screens. Use shared Encore headers, rows and actions where behavior matches. Keep real differences such as episode progress and credits.
 - [ ] Review the mini player, Now Playing, lyrics, queue and device picker as one flow. Align controls, feedback and transitions. Keep Canvas and artwork color where they identify the current recording.
 - [ ] Clean up Settings, profile, empty states, errors and option sheets. Remove repeated headings, filler, decorative badges and redundant dividers. Keep real unread indicators and actionable messages.
-- [ ] Check touch targets, labels, focus order, contrast, reduced motion, RTL and 200% text across the main journeys. Capture a phone and tablet reference for visual review.
+- [ ] Touch targets are now 48 dp for shared icon buttons, detail-screen back buttons, comment Post, emoji and share-colour controls. Still to check on device: remaining custom controls, labels, focus order, contrast, reduced motion, RTL and 200% text across the main journeys. Capture a phone and tablet reference for visual review.
 
 ## Playback and account reliability
 
