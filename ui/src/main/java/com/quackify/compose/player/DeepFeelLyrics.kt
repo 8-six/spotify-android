@@ -14,18 +14,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.asImageBitmap
@@ -64,37 +58,12 @@ internal fun rememberDeepFeelPalette(artworkColor: Color): DeepFeelPalette = rem
     )
 }
 
-internal class DeepFeelGlowPhases(
-    val breathe: State<Float>,
-    val sweep: State<Float>
-)
-
-/** One full out-and-back of the glow's breathe, in milliseconds. */
-private const val GLOW_BREATHE_LOOP_MS = 2 * 8_600L
-
-/** One full pass of the glow's sweep, in milliseconds. */
-private const val GLOW_SWEEP_LOOP_MS = 6_400L
-
 /**
  * The Reverse-mode breathing the old infinite transitions carried: a
  * sawtooth loop folded back on itself, half a loop each way — the same
  * 0→1→0 the Reverse repeat ran.
  */
 private fun reverseWave(clock: Float): Float = 1f - kotlin.math.abs(2f * clock - 1f)
-
-@Composable
-internal fun rememberDeepFeelGlowPhases(): DeepFeelGlowPhases {
-    // The same capped wall-clock the mesh shimmer rides: these phases used
-    // to run at the display's full frame rate, uncapped — the one ambient
-    // system the Personalization frame cap never reached — and a 120Hz
-    // panel turned the lyrics reader into constant ambient work.
-    val breatheLoop = rememberAmbientClock("deepFeelGlowBreathe", GLOW_BREATHE_LOOP_MS)
-    val sweep = rememberAmbientClock("deepFeelGlowSweep", GLOW_SWEEP_LOOP_MS)
-    return DeepFeelGlowPhases(
-        breathe = remember(breatheLoop) { derivedStateOf { reverseWave(breatheLoop.value) } },
-        sweep = sweep,
-    )
-}
 
 private const val DEEP_FEEL_TAU = 6.2831855f
 
@@ -131,8 +100,7 @@ private const val FLOW_BREATHE_LOOP_MS = 2 * 7_000L
 
 @Composable
 internal fun rememberDeepFeelFlowPhases(): DeepFeelFlowPhases {
-    // On the capped wall-clock like every other ambient system — see
-    // rememberDeepFeelGlowPhases.
+    // On the capped wall-clock like every other ambient system.
     val clock = rememberAmbientClock("deepFeelFlowClock", FLOW_CLOCK_LOOP_MS)
     val breatheLoop = rememberAmbientClock("deepFeelFlowBreathe", FLOW_BREATHE_LOOP_MS)
     val breathe = remember(breatheLoop) { derivedStateOf { reverseWave(breatheLoop.value) } }
@@ -160,88 +128,6 @@ internal fun rememberDeepFeelFlowPhases(): DeepFeelFlowPhases {
         }
     }
     return DeepFeelFlowPhases(clock, breathe, blobs)
-}
-
-internal fun Modifier.deepFeelLineGlow(
-    palette: DeepFeelPalette,
-    phases: DeepFeelGlowPhases?,
-    progress: Float
-): Modifier {
-    if (phases == null) return this
-    return drawBehind {
-        if (progress <= 0.01f) return@drawBehind
-        val w = size.width
-        val h = size.height
-        if (w <= 0f || h <= 0f) return@drawBehind
-        val breathe = phases.breathe.value
-        val sweep = phases.sweep.value
-        val pulse = sin(breathe * PI.toFloat())
-        // The wash bleeds past the text block so the highlight reads as a
-        // band of light rather than a box behind words: a cushion of air
-        // above and below, and vertical ramps that dissolve the band into
-        // the backdrop instead of cutting it off.
-        val pad = 6.dp.toPx()
-        val bandTop = -pad
-        val bandBottom = h + pad
-        val bandHeight = bandBottom - bandTop
-        // The top and bottom fades occupy this share of the band each; the
-        // middle stays at full strength so the active line itself never dims.
-        val fadeSpan = (bandHeight * 0.34f).coerceAtLeast(1f)
-        val core = (0.5f + 0.07f * sin(DEEP_FEEL_TAU * sweep)).coerceIn(0.08f, 0.92f)
-        // Painted as ONE rect, then faded at the edges by masking the same
-        // layer with a vertical alpha ramp. The band was once sliced into
-        // stacked rects and the seams between slices — each painted twice
-        // where they overlapped — showed up as faint white hairlines
-        // cutting the highlight into little boxes; one surface, one mask,
-        // and the band is seamless.
-        val wash = Brush.horizontalGradient(
-            0.0f to palette.accent.copy(alpha = 0f),
-            0.06f to palette.accent.copy(alpha = 0.10f + 0.04f * pulse),
-            (core * 0.5f) to palette.base.copy(alpha = 0.30f + 0.09f * pulse),
-            core to palette.base.copy(alpha = 0.38f + 0.11f * pulse),
-            (core + (1f - core) * 0.5f) to palette.base.copy(alpha = 0.30f + 0.09f * pulse),
-            0.94f to palette.accent.copy(alpha = 0.10f + 0.04f * pulse),
-            1.0f to palette.accent.copy(alpha = 0f)
-        )
-        val bandRect = Rect(0f, bandTop, w, bandBottom)
-        // The vertical fade as a piecewise-linear smoothstep: full strength
-        // through the middle, easing out over the fade span at both edges —
-        // the same eased shape the sliced version had, minus the seams.
-        val fadeFraction = (fadeSpan / bandHeight).coerceIn(0.02f, 0.49f)
-        val maskBrush = Brush.verticalGradient(
-            0.0f to Color.Transparent,
-            (fadeFraction * 0.25f) to Color.White.copy(alpha = 0.16f),
-            (fadeFraction * 0.5f) to Color.White.copy(alpha = 0.5f),
-            (fadeFraction * 0.75f) to Color.White.copy(alpha = 0.84f),
-            fadeFraction to Color.White,
-            (1f - fadeFraction) to Color.White,
-            (1f - fadeFraction * 0.75f) to Color.White.copy(alpha = 0.84f),
-            (1f - fadeFraction * 0.5f) to Color.White.copy(alpha = 0.5f),
-            (1f - fadeFraction * 0.25f) to Color.White.copy(alpha = 0.16f),
-            1.0f to Color.Transparent,
-            startY = bandTop,
-            endY = bandBottom
-        )
-        drawIntoCanvas { canvas ->
-            canvas.saveLayer(bandRect, Paint())
-            drawRect(
-                brush = wash,
-                topLeft = Offset(0f, bandTop),
-                size = Size(w, bandHeight),
-                alpha = progress
-            )
-            // DstIn multiplies the layer's alpha by the mask, dissolving
-            // the band's top and bottom edges into the backdrop in one
-            // continuous surface.
-            drawRect(
-                brush = maskBrush,
-                topLeft = Offset(0f, bandTop),
-                size = Size(w, bandHeight),
-                blendMode = BlendMode.DstIn
-            )
-            canvas.restore()
-        }
-    }
 }
 
 internal fun Modifier.deepFeelBackdrop(

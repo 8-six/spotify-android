@@ -109,7 +109,6 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
@@ -982,7 +981,7 @@ fun EncoreNowPlayingScreen(
                 // The settled reader's floor: while one is fully arrived the
                 // content below declines to draw at all, which takes the
                 // covered player — its wash, its cards, everything the
-                // reader's DeepFeel clocks would otherwise composite over —
+                // ambient clocks below would otherwise composite over —
                 // out of every frame's render pass.
                 .drawWithContent { if (!readersSettled) drawContent() }
         ) {
@@ -5160,7 +5159,6 @@ private fun FullscreenLyricsView(
     // carried up and out by the peek itself, and the new song's lines slide
     // in from below. The old sheet's data is held for the exit so it keeps
     // rendering what the user was just reading while it leaves.
-    val deepFeel = false
     val nextPeekEnabled = LyricsOptions.nextTrackPeek
     // Where the reading column sits: the lines, the next-up peek and the
     // credit line all follow it, so the whole reader leans one way.
@@ -5225,35 +5223,27 @@ private fun FullscreenLyricsView(
         (if (handoffExit) heldPeekLyrics else nextTrackLyrics).isNotEmpty()
 
     val deepFeelPalette = rememberDeepFeelPalette(artworkColor)
-    val deepVisuals = deepFeel
-    val glowPhases = if (deepVisuals) rememberDeepFeelGlowPhases() else null
-    val flowPhases = if (deepVisuals) rememberDeepFeelFlowPhases() else null
     var heldLyricIndex by remember { mutableStateOf<Int?>(null) }
     // While the reader holds a lyric down (and for a short grace window
     // after they let go), the auto-scroll that chases the active line is
     // suspended: they scrolled away on purpose to read ahead.
     var suppressAutoScroll by remember { mutableStateOf(false) }
-    val flowReveal by animateFloatAsState(
-        targetValue = if (deepVisuals) 1f else 0f,
-        animationSpec = tween(durationMillis = 900, easing = EncoreAnimation.DecelerateInterpolator),
-        label = "deepFeelFlowReveal"
-    )
     val serverBackground = lyricsBackgroundColor?.let { Color(it.toULong().toLong()) }
     val serverInk = lyricsTextColor?.let { Color(it.toULong().toLong()) }
     val ink by animateColorAsState(
-        targetValue = if (deepVisuals) Color.White else serverInk ?: contrastInk(dominantColor),
+        targetValue = serverInk ?: contrastInk(dominantColor),
         animationSpec = tween(durationMillis = 600, easing = EncoreAnimation.DecelerateInterpolator),
-        label = "deepFeelInk"
+        label = "lyricsInk"
     )
     val backgroundTop by animateColorAsState(
-        targetValue = if (deepVisuals) deepFeelPalette.deepTop else serverBackground ?: dominantColor,
+        targetValue = serverBackground ?: dominantColor,
         animationSpec = tween(durationMillis = 600, easing = EncoreAnimation.DecelerateInterpolator),
-        label = "deepFeelBackgroundTop"
+        label = "lyricsBackgroundTop"
     )
     val backgroundBottom by animateColorAsState(
-        targetValue = if (deepVisuals) deepFeelPalette.deepBottom else serverBackground ?: dominantColor,
+        targetValue = serverBackground ?: dominantColor,
         animationSpec = tween(durationMillis = 600, easing = EncoreAnimation.DecelerateInterpolator),
-        label = "deepFeelBackgroundBottom"
+        label = "lyricsBackgroundBottom"
     )
     LaunchedEffect(heldLyricIndex, selectionMode) {
         if (heldLyricIndex != null || selectionMode) {
@@ -5303,13 +5293,12 @@ private fun FullscreenLyricsView(
                 topColor = backgroundTop,
                 bottomColor = backgroundBottom,
                 palette = deepFeelPalette,
-                phases = flowPhases,
-                flowReveal = flowReveal
+                phases = null,
+                flowReveal = 0f
             )
             .statusBarsPadding()
             .navigationBarsPadding()
-        // No horizontal padding here: the DeepFeel highlight wash runs from
-        // screen edge to screen edge, so the list itself is full-bleed and
+        // No horizontal padding here: the list itself is full-bleed and
         // each line pads its own text inward.
     ) {
         // The cool reader centers on the whole screen: the stage spans the
@@ -5449,72 +5438,27 @@ private fun FullscreenLyricsView(
             itemsIndexed(sheetLyrics) { index, line ->
                 val isCurrentLine = index == sheetActiveIndex
                 val lineAlpha by animateFloatAsState(
-                    targetValue = when {
-                        !deepFeel -> if (isCurrentLine) 1f else 0.35f
-                        isCurrentLine -> 1f
-                        index < sheetActiveIndex -> 0.16f
-                        else -> 0.38f
-                    },
+                    targetValue = if (isCurrentLine) 1f else 0.35f,
                     animationSpec = tween(durationMillis = 420, easing = EncoreAnimation.DecelerateInterpolator),
-                    label = "deepFeelLineAlpha"
+                    label = "lyricLineAlpha"
                 )
-                val lineScale by animateFloatAsState(
-                    targetValue = when {
-                        !deepFeel -> 1f
-                        isCurrentLine -> 1f
-                        index < sheetActiveIndex -> 0.82f
-                        else -> 0.87f
-                    },
-                    animationSpec = tween(durationMillis = 420, easing = EncoreAnimation.DecelerateInterpolator),
-                    label = "deepFeelLineScale"
-                )
-                val activation by animateFloatAsState(
-                    targetValue = if (deepFeel && isCurrentLine) 1f else 0f,
-                    animationSpec = tween(durationMillis = 520, easing = EncoreAnimation.DecelerateInterpolator),
-                    label = "deepFeelLineActivation"
-                )
-                val distance = (index - sheetActiveIndex).absoluteValue
-                val lineBlur by animateDpAsState(
-                    targetValue = when {
-                        !deepFeel -> 0.dp
-                        heldLyricIndex == index -> 0.dp
-                        // Blur is a per-line render effect and does nothing before API 31,
-                        // so two levels keep the depth without a layer per distance.
-                        android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S -> 0.dp
-                        distance >= 4 -> 7.dp
-                        distance >= 2 -> 3.5.dp
-                        else -> 0.dp
-                    },
-                    animationSpec = tween(durationMillis = 420, easing = EncoreAnimation.DecelerateInterpolator),
-                    label = "deepFeelLineBlur"
-                )
-                val lineBlurModifier = if (lineBlur > 0.dp) Modifier.blur(lineBlur) else Modifier
                 val lineFont by animateFloatAsState(
-                    targetValue = when {
-                        !deepFeel -> if (isCurrentLine) 28f else 23f
-                        isCurrentLine -> 30f
-                        else -> 23f
-                    },
+                    targetValue = if (isCurrentLine) 28f else 23f,
                     animationSpec = tween(durationMillis = 420, easing = EncoreAnimation.DecelerateInterpolator),
-                    label = "deepFeelLineFont"
+                    label = "lyricLineFont"
                 )
                 val lineVerticalPadding by animateDpAsState(
-                    targetValue = when {
-                        isCurrentLine -> 12.dp
-                        deepFeel -> 2.dp
-                        else -> 3.dp
-                    },
+                    targetValue = if (isCurrentLine) 12.dp else 3.dp,
                     animationSpec = tween(durationMillis = 420, easing = EncoreAnimation.DecelerateInterpolator),
-                    label = "deepFeelLineVerticalPadding"
+                    label = "lyricLineVerticalPadding"
                 )
                 val lineInteraction = remember { MutableInteractionSource() }
                 val swipeDrag = remember { Animatable(0f) }
                 val linePressed by lineInteraction.collectIsPressedAsState()
                 val holdConsumed = remember { mutableStateOf(false) }
-                // A ~360ms press means "let me read this", in DeepFeel and
-                // in the plain reader alike: it peels the blur off the line
-                // (if any), suspends the active-line auto-scroll and, on
-                // release, does not fire the tap-to-seek.
+                // A ~360ms press means "let me read this": it suspends the
+                // active-line auto-scroll and, on release, does not fire
+                // the tap-to-seek.
                 LaunchedEffect(linePressed) {
                     if (linePressed) {
                         delay(360.milliseconds)
@@ -5529,42 +5473,18 @@ private fun FullscreenLyricsView(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = lineVerticalPadding)
-                        .then(lineBlurModifier)
-                        .deepFeelLineGlow(
-                            palette = deepFeelPalette,
-                            phases = glowPhases,
-                            progress = activation
-                        )
                         .graphicsLayer {
                             // The drag nudge rides the swipe direction so a
                             // left swipe (right layout) leans the line left.
                             val nudge = (swipeDrag.value * 0.22f).coerceAtMost(28.dp.toPx())
                             translationX = if (readAlignment == LyricsAlignment.RIGHT) -nudge else nudge
-                            scaleX = lineScale
-                            scaleY = lineScale
                             alpha = lineAlpha
-                            // DeepFeel shrinks the non-active lines; the
-                            // pivot sits where the column sits so they shrink
-                            // in place instead of leaning toward the left
-                            // edge under centre/right layouts.
-                            transformOrigin = TransformOrigin(
-                                when (readAlignment) {
-                                    LyricsAlignment.LEFT -> 0f
-                                    LyricsAlignment.RIGHT -> 1f
-                                    else -> 0.5f
-                                },
-                                0.5f
-                            )
                         }
-                        .pointerInput(selectionSwipeThresholdPx, deepFeel, readAlignment) {
-                            // DeepFeel is about the wash and the drift; the
-                            // swipe-to-copy gesture fights its full-bleed
-                            // lines, so it stays a plain-reader tool. In the
-                            // plain reader the swipe follows the column: a
-                            // right-aligned reader swipes LEFT toward the
-                            // edge its text hugs, everything else swipes
-                            // right as it always has.
-                            if (deepFeel) return@pointerInput
+                        .pointerInput(selectionSwipeThresholdPx, readAlignment) {
+                            // The swipe follows the column: a right-aligned
+                            // reader swipes LEFT toward the edge its text
+                            // hugs, everything else swipes right as it
+                            // always has.
                             val swipeFromRight = readAlignment == LyricsAlignment.RIGHT
                             coroutineScope {
                                 var swiped = 0f
@@ -5620,8 +5540,6 @@ private fun FullscreenLyricsView(
                                 onSeekMs(line.startTimeMs)
                             }
                         }
-                        // The wash behind the active line is full-bleed, so
-                        // the horizontal inset lives on the text itself.
                         .padding(horizontal = EncoreSpacers.Looser2)
                 ) {
                     Row(verticalAlignment = Alignment.Top) {
@@ -5693,7 +5611,7 @@ private fun FullscreenLyricsView(
                                     lyric = line,
                                     positionMs = clockMs,
                                     sungColor = ink,
-                                    unsungColor = ink.copy(alpha = if (deepFeel) 0.42f else 0.35f),
+                                    unsungColor = ink.copy(alpha = 0.35f),
                                     style = EncoreTheme.typography.titleLarge.copy(
                                         fontSize = (lineFont * LyricsOptions.textScale).sp,
                                         lineHeight = (lineFont * LyricsOptions.textScale * 1.42f).sp,
@@ -5739,7 +5657,7 @@ private fun FullscreenLyricsView(
                                     style = EncoreTheme.typography.bodyMedium.copy(
                                         fontSize = 15.sp,
                                         lineHeight = 21.sp,
-                                        color = ink.copy(alpha = if (deepFeel) 0.5f else 0.55f),
+                                        color = ink.copy(alpha = 0.55f),
                                         textAlign = lineTextAlign
                                     ),
                                     modifier = Modifier
@@ -5765,8 +5683,7 @@ private fun FullscreenLyricsView(
                     nextTrack = sheetPeekTrack,
                     nextLyrics = sheetPeekLyrics,
                     ink = ink,
-                    accent = if (deepFeel) deepFeelPalette.accent else ink,
-                    deepFeel = deepFeel,
+                    accent = ink,
                     handoffExit = handoffExit,
                     peekLead = peekLead,
                     peekAlign = columnAlign,
@@ -5821,7 +5738,6 @@ private fun NextTrackPeekReveal(
     nextLyrics: List<TimeSyncedLyric>,
     ink: Color,
     accent: Color,
-    deepFeel: Boolean,
     handoffExit: Boolean,
     peekLead: Float,
     peekAlign: Alignment.Horizontal = Alignment.CenterHorizontally,
@@ -5846,12 +5762,10 @@ private fun NextTrackPeekReveal(
             peekAlign = peekAlign,
             peekTextAlign = peekTextAlign,
             ink = ink,
-            // In the plain reader the backdrop IS the dominant colour, so
-            // tinting the eyebrow with it made the "next up" label vanish
-            // into the background; the contrast ink keeps it legible in
-            // both modes.
+            // The backdrop IS the dominant colour, so tinting the
+            // eyebrow with it would make the "next up" label vanish into
+            // the background; the contrast ink keeps it legible.
             accent = accent,
-            deepFeel = deepFeel,
             // During the hand-off the peek is the engine: it is already
             // the next song's opening, so it travels further upward than
             // the sheet carrying it and the old lines appear to be dragged
@@ -5930,7 +5844,7 @@ private fun LyricSelectionCheckbox(
  * by line — 0%, 25%, 50%, 75%, 100% blur — so the farther down you read,
  * the more the song feels like it is still wrapped in fog. No seek, no
  * glow, no translation: it is something to glance at, not to read along
- * with, and it stays quieter than the real lyric sheet in both modes.
+ * with, and it stays quieter than the real lyric sheet.
  */
 @Composable
 private fun NextTrackPeek(
@@ -5938,7 +5852,6 @@ private fun NextTrackPeek(
     nextLyrics: List<TimeSyncedLyric>,
     ink: Color,
     accent: Color,
-    deepFeel: Boolean,
     leadFraction: Float = 0f,
     peekAlign: Alignment.Horizontal = Alignment.CenterHorizontally,
     peekTextAlign: TextAlign = TextAlign.Center,
@@ -5966,12 +5879,12 @@ private fun NextTrackPeek(
             Box(
                 modifier = Modifier
                     .size(width = 20.dp, height = 2.dp)
-                    .background(accent.copy(alpha = if (deepFeel) 0.9f else 0.6f))
+                    .background(accent.copy(alpha = 0.6f))
             )
             Text(
                 text = stringResource(R.string.lyrics_next_up),
                 style = EncoreTheme.typography.marginalBold.copy(
-                    color = accent.copy(alpha = if (deepFeel) 0.95f else 0.8f),
+                    color = accent.copy(alpha = 0.8f),
                     fontSize = 11.sp,
                     letterSpacing = 1.4.sp
                 )
@@ -5979,13 +5892,13 @@ private fun NextTrackPeek(
             Box(
                 modifier = Modifier
                     .size(width = 20.dp, height = 2.dp)
-                    .background(accent.copy(alpha = if (deepFeel) 0.9f else 0.6f))
+                    .background(accent.copy(alpha = 0.6f))
             )
         }
         Text(
             text = stringResource(R.string.lyrics_next_track_name, nextTrack.title, nextTrack.artist),
             style = EncoreTheme.typography.bodyMedium.copy(
-                color = ink.copy(alpha = if (deepFeel) 0.8f else 0.75f),
+                color = ink.copy(alpha = 0.75f),
                 fontWeight = FontWeight.Bold,
                 textAlign = peekTextAlign
             ),
@@ -6003,7 +5916,6 @@ private fun NextTrackPeek(
                 animationSpec = tween(durationMillis = 420, easing = EncoreAnimation.DecelerateInterpolator),
                 label = "nextPeekBlur"
             )
-            val lineAlpha = if (deepFeel) 0.44f else 0.5f
             Text(
                 text = line.text,
                 style = EncoreTheme.typography.bodyMedium.copy(
@@ -6011,7 +5923,7 @@ private fun NextTrackPeek(
                     fontSize = 16.sp,
                     lineHeight = 24.sp,
                     fontWeight = FontWeight.Bold,
-                    color = ink.copy(alpha = lineAlpha - index * 0.04f)
+                    color = ink.copy(alpha = 0.5f - index * 0.04f)
                 ),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
