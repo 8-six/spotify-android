@@ -34,6 +34,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -430,10 +431,16 @@ fun EncoreHomeScreen(
                             .padding(vertical = 64.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(
-                            text = stringResource(R.string.couldn_t_load_your_feed),
-                            style = EncoreTheme.typography.bodyMedium.copy(color = EncoreColors.TextSecondary)
-                        )
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(
+                                text = stringResource(R.string.couldn_t_load_your_feed),
+                                style = EncoreTheme.typography.bodyMedium.copy(color = EncoreColors.TextSecondary)
+                            )
+                            Spacer(modifier = Modifier.height(12.dp))
+                            TextButton(onClick = onRefresh) {
+                                Text(text = stringResource(R.string.try_again), color = EncoreColors.Green)
+                            }
+                        }
                     }
                 }
             }

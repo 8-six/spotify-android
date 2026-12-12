@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -549,30 +550,30 @@ fun EncoreSearchScreen(
                             }
 
                             if (searchQuery.isNotEmpty()) {
-                                Icon(
-                                    painter = painterResource(id = R.drawable.encore_icon_x_24),
+                                EncoreIconButton(
+                                    iconRes = R.drawable.encore_icon_x_24,
                                     contentDescription = stringResource(R.string.clear_search),
+                                    onClick = {
+                                        searchQuery = ""
+                                        selectedSearchTab = 0
+                                        suggestionsPinned = false
+                                        onSearchQueryChange("")
+                                        focusManager.clearFocus()
+                                    },
                                     tint = EncoreColors.TextSecondary,
-                                    modifier = Modifier
-                                        .size(24.dp)
-                                        .clickable {
-                                            searchQuery = ""
-                                            selectedSearchTab = 0
-                                            suggestionsPinned = false
-                                            onSearchQueryChange("")
-                                            focusManager.clearFocus()
-                                        }
+                                    size = 48.dp,
+                                    iconSize = 24.dp
                                 )
                             } else if (isSearchBarFocused && canVoiceSearch) {
-                                Icon(
-                                    painter = painterResource(id = R.drawable.encore_icon_mic_24),
+                                EncoreIconButton(
+                                    iconRes = R.drawable.encore_icon_mic_24,
                                     contentDescription = stringResource(R.string.voice_search),
+                                    onClick = {
+                                        runSuspendCatching { voiceSearchLauncher.launch(speechIntent) }
+                                    },
                                     tint = EncoreColors.TextSecondary,
-                                    modifier = Modifier
-                                        .size(22.dp)
-                                        .clickable {
-                                            runSuspendCatching { voiceSearchLauncher.launch(speechIntent) }
-                                        }
+                                    size = 48.dp,
+                                    iconSize = 22.dp
                                 )
                             }
                         }
@@ -716,31 +717,42 @@ fun EncoreSearchScreen(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(vertical = 24.dp),
+                                .padding(vertical = 16.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .height(32.dp)
-                                    .clip(RoundedCornerShape(16.dp))
-                                    .border(
-                                        BorderStroke(1.dp, Color(0xFF727272)),
-                                        RoundedCornerShape(16.dp)
-                                    )
-                                    .clickable {
-                                recentSearches.clear()
-                                onClearRecent()
-                            }
-                                    .padding(horizontal = 16.dp),
+                                    .height(48.dp)
+                                    .clip(RoundedCornerShape(24.dp))
+                                    .clickable(
+                                        interactionSource = remember { MutableInteractionSource() },
+                                        indication = null,
+                                        onClick = {
+                                            recentSearches.clear()
+                                            onClearRecent()
+                                        }
+                                    ),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text(
-                                    text = stringResource(R.string.clear_recent_searches),
-                                    style = EncoreTheme.typography.bodySmallBold.copy(
-                                        color = EncoreColors.TextPrimary,
-                                        fontSize = 12.sp
+                                Box(
+                                    modifier = Modifier
+                                        .height(32.dp)
+                                        .clip(RoundedCornerShape(16.dp))
+                                        .border(
+                                            BorderStroke(1.dp, Color(0xFF727272)),
+                                            RoundedCornerShape(16.dp)
+                                        )
+                                        .padding(horizontal = 16.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.clear_recent_searches),
+                                        style = EncoreTheme.typography.bodySmallBold.copy(
+                                            color = EncoreColors.TextPrimary,
+                                            fontSize = 12.sp
+                                        )
                                     )
-                                )
+                                }
                             }
                         }
                     }

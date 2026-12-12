@@ -95,6 +95,7 @@ import com.quackify.compose.components.EncoreExplicitTag
 import com.quackify.compose.components.ShuffleMode
 import com.quackify.compose.components.EncoreFastScroll
 import com.quackify.compose.components.EncoreHeartButton
+import com.quackify.compose.components.EncoreIconButton
 import com.quackify.compose.components.EncoreTrackRow
 import com.quackify.compose.components.InlineLoadingDots
 import com.quackify.compose.components.TrackListSkeleton
@@ -924,6 +925,20 @@ fun EncorePlaylistScreen(
 
                             Spacer(modifier = Modifier.height(6.dp))
 
+                            if (currentDescription.isNotBlank()) {
+                                Text(
+                                    text = currentDescription,
+                                    style = EncoreTheme.typography.bodySmall.copy(
+                                        color = EncoreColors.TextSecondary
+                                    ),
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.padding(horizontal = 16.dp)
+                                )
+
+                                Spacer(modifier = Modifier.height(6.dp))
+                            }
+
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -1093,7 +1108,7 @@ fun EncorePlaylistScreen(
                             ) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     if (isSaved != null) {
                                         EncoreHeartButton(
@@ -1104,87 +1119,53 @@ fun EncorePlaylistScreen(
                                         )
                                     }
 
-                                    Box(
-                                        modifier = Modifier
-                                            .size(32.dp)
-                                            .clip(CircleShape)
-                                            .clickable {
-                                                leadingDownloads.forEach { leading ->
-                                                    TrackDownloads.enqueue(sortContext, leading)
-                                                }
-                                            },
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(
-                                            painter = painterResource(
-                                                id = if (isDownloaded) R.drawable.encore_icon_downloaded_24 else R.drawable.encore_icon_download_24
-                                            ),
-                                            contentDescription = if (isDownloaded) stringResource(R.string.downloaded) else stringResource(R.string.download),
-                                            tint = if (isDownloaded) EncoreColors.Green else EncoreColors.TextSecondary,
-                                            modifier = Modifier.size(24.dp)
-                                        )
-                                    }
+                                    EncoreIconButton(
+                                        iconRes = if (isDownloaded) R.drawable.encore_icon_downloaded_24 else R.drawable.encore_icon_download_24,
+                                        contentDescription = if (isDownloaded) stringResource(R.string.downloaded) else stringResource(R.string.download),
+                                        onClick = {
+                                            leadingDownloads.forEach { leading ->
+                                                TrackDownloads.enqueue(sortContext, leading)
+                                            }
+                                        },
+                                        tint = if (isDownloaded) EncoreColors.Green else EncoreColors.TextSecondary,
+                                        iconSize = 24.dp
+                                    )
 
-                                    Box(
-                                        modifier = Modifier
-                                            .size(32.dp)
-                                            .clip(CircleShape)
-                                            .background(Color.Transparent)
-                                            .clickable(onClick = onShareClick),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(
-                                            painter = painterResource(id = R.drawable.encore_icon_share_android_24),
-                                            contentDescription = stringResource(R.string.share),
-                                            tint = EncoreColors.TextSecondary,
-                                            modifier = Modifier.size(22.dp)
-                                        )
-                                    }
+                                    EncoreIconButton(
+                                        iconRes = R.drawable.encore_icon_share_android_24,
+                                        contentDescription = stringResource(R.string.share),
+                                        onClick = onShareClick,
+                                        tint = EncoreColors.TextSecondary,
+                                        iconSize = 22.dp
+                                    )
 
-                                    Box(
-                                        modifier = Modifier
-                                            .size(32.dp)
-                                            .clip(CircleShape)
-                                            .background(Color.Transparent)
-                                            .clickable { isSortSheetOpen = true },
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(
-                                            painter = painterResource(id = R.drawable.encore_icon_sort_by_24),
-                                            contentDescription = stringResource(R.string.sort),
-                                            tint = if (sortOption != PlaylistSort.CUSTOM && sortOption != PlaylistSort.DEFAULT) EncoreColors.Green else EncoreColors.TextSecondary,
-                                            modifier = Modifier.size(22.dp)
-                                        )
-                                    }
+                                    EncoreIconButton(
+                                        iconRes = R.drawable.encore_icon_sort_by_24,
+                                        contentDescription = stringResource(R.string.sort),
+                                        onClick = { isSortSheetOpen = true },
+                                        tint = if (sortOption != PlaylistSort.CUSTOM && sortOption != PlaylistSort.DEFAULT) EncoreColors.Green else EncoreColors.TextSecondary,
+                                        iconSize = 22.dp
+                                    )
                                 }
 
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(36.dp)
-                                            .clip(CircleShape)
-                                            .clickable {
-                                                if (realShuffle) onShuffleToggleClick()
-                                                else isShuffle = !isShuffle
-                                            },
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(
-                                            painter = painterResource(
-                                                id = if (realShuffle && shuffleMode == ShuffleMode.SMART_SHUFFLE) {
-                                                    R.drawable.encore_icon_shuffle_smart_24
-                                                } else {
-                                                    R.drawable.encore_icon_shuffle_24
-                                                }
-                                            ),
-                                            contentDescription = stringResource(R.string.shuffle),
-                                            tint = if (shuffleActive) EncoreColors.Green else EncoreColors.TextSecondary,
-                                            modifier = Modifier.size(24.dp)
-                                        )
-                                    }
+                                    EncoreIconButton(
+                                        iconRes = if (realShuffle && shuffleMode == ShuffleMode.SMART_SHUFFLE) {
+                                            R.drawable.encore_icon_shuffle_smart_24
+                                        } else {
+                                            R.drawable.encore_icon_shuffle_24
+                                        },
+                                        contentDescription = stringResource(R.string.shuffle),
+                                        onClick = {
+                                            if (realShuffle) onShuffleToggleClick()
+                                            else isShuffle = !isShuffle
+                                        },
+                                        tint = if (shuffleActive) EncoreColors.Green else EncoreColors.TextSecondary,
+                                        iconSize = 24.dp
+                                    )
 
                                     Box(
                                         modifier = Modifier
@@ -1660,7 +1641,7 @@ private fun PlaylistChipsRow(
 
         if (onEditClick != null) {
             PlaylistChip(
-                iconRes = R.drawable.encore_icon_sort_24,
+                iconRes = R.drawable.encore_icon_edit_24,
                 label = stringResource(R.string.edit),
                 onClick = onEditClick
             )

@@ -361,43 +361,33 @@ fun EncoreArtistScreen(
                     contentAlignment = Alignment.BottomStart
                 ) {
                     Column {
-                        Text(
-                            text = artistName,
-                            style = EncoreTheme.typography.headlineLarge.copy(
-                                color = Color.White,
-                                fontSize = 44.sp,
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = (-1).sp,
-                                lineHeight = 46.sp
-                            ),
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-
-                        Spacer(modifier = Modifier.height(6.dp))
-
-                        if (verified) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = artistName,
+                                style = EncoreTheme.typography.headlineLarge.copy(
+                                    color = Color.White,
+                                    fontSize = 44.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    letterSpacing = (-1).sp,
+                                    lineHeight = 46.sp
+                                ),
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false)
+                            )
+                            if (verified) {
+                                Spacer(modifier = Modifier.width(6.dp))
                                 Icon(
                                     painter = painterResource(id = R.drawable.encore_icon_verified_check_active_24),
                                     contentDescription = stringResource(R.string.verified_artist),
                                     tint = Color(0xFF3D91F4),
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    text = stringResource(R.string.verified_artist),
-                                    style = EncoreTheme.typography.bodySmall.copy(
-                                        color = Color.White,
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.SemiBold
-                                    )
+                                    modifier = Modifier.size(20.dp)
                                 )
                             }
-                            Spacer(modifier = Modifier.height(3.dp))
                         }
 
                         if (monthlyListeners.isNotBlank()) {
+                            Spacer(modifier = Modifier.height(6.dp))
                             Text(
                                 text = stringResource(R.string.monthly_listeners_count, monthlyListeners),
                                 style = EncoreTheme.typography.bodySmall.copy(

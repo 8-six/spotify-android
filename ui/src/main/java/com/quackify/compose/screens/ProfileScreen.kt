@@ -62,6 +62,7 @@ import com.quackify.compose.theme.EncoreAppTheme
 import com.quackify.compose.theme.EncoreTheme
 import com.quackify.compose.theme.rememberBottomPadding
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
 
 data class ProfileContextCard(
     val uri: String,
@@ -392,7 +393,12 @@ private fun ProfileHeader(
                 modifier = Modifier.padding(horizontal = 12.dp)
             ) {
                 Text(
-                    text = "${formatCount(profile.followersCount)} followers • ${formatCount(profile.followingCount)} following",
+                    text = pluralStringResource(
+                        R.plurals.profile_follow_stats,
+                        profile.followersCount.toInt(),
+                        formatCount(profile.followersCount),
+                        formatCount(profile.followingCount)
+                    ),
                     style = EncoreTheme.typography.bodySmall.copy(color = EncoreColors.TextSecondary),
                     textAlign = TextAlign.Center,
                     modifier = Modifier

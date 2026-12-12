@@ -988,4 +988,8 @@
     <string name="stream_quality_normal">Normal</string>
     <string name="stream_quality_high">High</string>
     <string name="disc_number">DISC %1$d</string>
+    <plurals name="profile_follow_stats">
+        <item quantity="one">%1$s follower • %2$s following</item>
+        <item quantity="other">%1$s followers • %2$s following</item>
+    </plurals>
 </resources>
