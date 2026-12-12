@@ -367,7 +367,7 @@ fun EncoreAlbumScreen(
                                 modifier = Modifier
                                     .size(24.dp)
                                     .clip(CircleShape)
-                                    .background(Color(0xFF333333)),
+                                    .background(EncoreColors.CardElevated),
                                 contentAlignment = Alignment.Center
                             ) {
                                 if (!artistImageUrl.isNullOrBlank()) {

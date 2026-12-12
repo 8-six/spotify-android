@@ -261,7 +261,7 @@ fun EncoreLibraryScreen(
                                     .fillMaxWidth()
                                     .height(44.dp)
                                     .clip(RoundedCornerShape(4.dp))
-                                    .background(Color(0xFF282828))
+                                    .background(EncoreColors.Card)
                                     .padding(start = 12.dp, end = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -271,7 +271,7 @@ fun EncoreLibraryScreen(
                                             text = stringResource(R.string.search_your_library),
                                             style = EncoreTheme.typography.bodyMedium.copy(
                                                 fontWeight = FontWeight.Bold,
-                                                color = Color(0xFFB3B3B3)
+                                                color = EncoreColors.TextSecondary
                                             )
                                         )
                                     }
@@ -284,7 +284,7 @@ fun EncoreLibraryScreen(
                                         onClick = { searchFilterText = "" },
                                         size = 32.dp,
                                         iconSize = 16.dp,
-                                        tint = Color(0xFFB3B3B3)
+                                        tint = EncoreColors.TextSecondary
                                     )
                                 }
                             }

@@ -70,7 +70,7 @@ fun FolderOptionsSheet(
         onDismissRequest = onDismiss,
         properties = DarkSystemBarsSheet,
         sheetState = sheetState,
-        containerColor = Color(0xFF282828),
+        containerColor = EncoreColors.Card,
         dragHandle = {
             Box(
                 modifier = Modifier
@@ -98,7 +98,7 @@ fun FolderOptionsSheet(
                     modifier = Modifier
                         .size(56.dp)
                         .clip(RoundedCornerShape(6.dp))
-                        .background(Color(0xFF333333)),
+                        .background(EncoreColors.CardElevated),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(

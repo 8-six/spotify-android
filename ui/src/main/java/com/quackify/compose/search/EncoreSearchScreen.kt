@@ -582,7 +582,7 @@ fun EncoreSearchScreen(
                             searchFieldFocusRequester?.let { Modifier.focusRequester(it) } ?: Modifier
                         )
                         .clip(RoundedCornerShape(8.dp))
-                        .background(if (isSearching) Color(0xFF282828) else Color.White)
+                        .background(if (isSearching) EncoreColors.Card else Color.White)
                         .onFocusChanged {
                             isSearchBarFocused = it.isFocused
                             if (it.isFocused) suggestionsPinned = false
@@ -1943,7 +1943,7 @@ private fun SearchHitArtwork(hit: SearchHit, size: androidx.compose.ui.unit.Dp) 
         modifier = Modifier
             .size(size)
             .clip(shape)
-            .background(parseHexColor(hit.colorHex) ?: Color(0xFF282828)),
+            .background(parseHexColor(hit.colorHex) ?: EncoreColors.Card),
         contentAlignment = Alignment.Center
     ) {
         if (hit.imageUrl.isNotBlank()) {

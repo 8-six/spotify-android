@@ -1,5 +1,6 @@
 package com.quackify.compose.components
 
+import com.quackify.compose.theme.EncoreColors
 import android.content.res.Configuration
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
@@ -67,7 +68,7 @@ private val QuackifyToastBackground = Color(0xFFFFFFFF)
 private val QuackifyToastTextColor = Color(0xFF191414)
 
 /** Spotify renders snackbar actions in their signature green. */
-private val QuackifyToastActionColor = Color(0xFF1DB954)
+private val QuackifyToastActionColor = EncoreColors.Green
 
 /** A tappable action rendered next to the toast message. */
 class QuackifyToastAction(

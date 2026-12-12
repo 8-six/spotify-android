@@ -552,7 +552,7 @@ fun EncorePlaylistScreen(
                         .weight(1f)
                         .height(38.dp)
                         .clip(RoundedCornerShape(8.dp))
-                        .background(Color(0xFF282828))
+                        .background(EncoreColors.Card)
                         .padding(horizontal = 10.dp),
                     contentAlignment = Alignment.CenterStart
                 ) {
@@ -992,7 +992,7 @@ fun EncorePlaylistScreen(
                                                         .size(if (index == 0) 24.dp else 20.dp)
                                                         .zIndex(if (index == 0) 2f else 1f)
                                                         .clip(CircleShape)
-                                                        .background(Color(0xFF333333)),
+                                                        .background(EncoreColors.CardElevated),
                                                     contentAlignment = Alignment.Center
                                                 ) {
                                                     if (url.isNotBlank()) {
@@ -1125,7 +1125,7 @@ fun EncorePlaylistScreen(
                                         modifier = Modifier
                                             .size(width = 30.dp, height = 38.dp)
                                             .clip(RoundedCornerShape(3.dp))
-                                            .background(Color(0xFF282828)),
+                                            .background(EncoreColors.Card),
                                         contentAlignment = Alignment.Center
                                     ) {
                                         if (!coverUrl.isNullOrBlank()) {
@@ -1855,7 +1855,7 @@ private fun PlaylistEmptyCurationHeader(
                 modifier = Modifier
                     .size(120.dp)
                     .clip(RoundedCornerShape(8.dp))
-                    .background(Color(0xFF282828))
+                    .background(EncoreColors.Card)
                     .clickable(onClick = onEditCoverClick),
                 contentAlignment = Alignment.Center
             ) {
@@ -1953,7 +1953,7 @@ private fun PlaylistEmptyCurationHeader(
                         modifier = Modifier
                             .size(24.dp)
                             .clip(CircleShape)
-                            .background(Color(0xFF333333))
+                            .background(EncoreColors.CardElevated)
                             .then(
                                 if (contributorsClickable) {
                                     Modifier.clickable { onContributorsClick?.invoke() }
@@ -1981,7 +1981,7 @@ private fun PlaylistEmptyCurationHeader(
                                     .size(if (index == 0) 24.dp else 20.dp)
                                     .zIndex(if (index == 0) 2f else 1f)
                                     .clip(CircleShape)
-                                    .background(Color(0xFF333333)),
+                                    .background(EncoreColors.CardElevated),
                                 contentAlignment = Alignment.Center
                             ) {
                                 if (url.isNotBlank()) {

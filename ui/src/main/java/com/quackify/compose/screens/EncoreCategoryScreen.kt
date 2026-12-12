@@ -64,7 +64,7 @@ data class CategoryRecommendationItem(
     val title: String,
     val subtitle: String,
     val imageUrl: String? = null,
-    val coverColor: Color = Color(0xFF282828),
+    val coverColor: Color = EncoreColors.Card,
     val uri: String = "",
     val isAlbum: Boolean = false,
     val artistName: String? = null
@@ -84,7 +84,7 @@ fun getCategoryColor(title: String): Color = when (title.trim()) {
     "New Releases" -> Color(0xFFE8115B)
     "Pop" -> Color(0xFF148A08)
     "Hip-Hop" -> Color(0xFFBC5900)
-    "Rock" -> Color(0xFFE91429)
+    "Rock" -> EncoreColors.Error
     "Latin" -> Color(0xFFE1118C)
     "Dance/Electronic" -> Color(0xFFD84000)
     "Discover" -> Color(0xFF8D67AB)

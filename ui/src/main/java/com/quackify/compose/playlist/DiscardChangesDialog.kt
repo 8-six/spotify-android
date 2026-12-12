@@ -86,7 +86,7 @@ fun DiscardChangesDialog(
                     Text(
                         text = stringResource(R.string.if_you_go_back_now_you_ll_lose_your_changes),
                         fontSize = 14.sp,
-                        color = Color(0xFF333333),
+                        color = EncoreColors.CardElevated,
                         textAlign = TextAlign.Center,
                         lineHeight = 20.sp,
                         modifier = Modifier.padding(horizontal = 8.dp)

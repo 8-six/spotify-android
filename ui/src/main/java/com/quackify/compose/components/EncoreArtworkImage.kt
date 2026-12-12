@@ -1,5 +1,6 @@
 package com.quackify.compose.components
 
+import com.quackify.compose.theme.EncoreColors
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -63,7 +64,7 @@ fun EncoreArtworkImage(
     modifier: Modifier = Modifier,
     shape: Shape? = null,
     cornerRadius: Dp? = null,
-    fallbackColor: Color = Color(0xFF282828),
+    fallbackColor: Color = EncoreColors.Card,
     contentScale: ContentScale = ContentScale.Crop,
     requestSize: Int? = null,
     loading: Boolean = false

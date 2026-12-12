@@ -332,7 +332,7 @@ private fun WhatsNewRow(
                 .background(
                     Brush.linearGradient(
                         if (item.isMusic) listOf(Color(0xFF8D67AB), Color(0xFF1E3264))
-                        else listOf(Color(0xFF006450), Color(0xFF1DB954))
+                        else listOf(Color(0xFF006450), EncoreColors.Green)
                     )
                 ),
             contentAlignment = Alignment.Center

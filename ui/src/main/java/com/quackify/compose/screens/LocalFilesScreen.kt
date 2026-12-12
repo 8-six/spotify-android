@@ -587,16 +587,6 @@ private fun LocalFileInfoSheet(
         properties = DarkSystemBarsSheet,
         sheetState = sheetState,
         containerColor = EncoreColors.Card,
-        dragHandle = {
-            Box(
-                modifier = Modifier
-                    .padding(vertical = 10.dp)
-                    .width(36.dp)
-                    .height(4.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(Color.White.copy(alpha = 0.3f))
-            )
-        }
     ) {
         Column(
             modifier = Modifier
@@ -743,16 +733,6 @@ private fun LocalPlaylistPickerSheet(
         properties = DarkSystemBarsSheet,
         sheetState = sheetState,
         containerColor = EncoreColors.Card,
-        dragHandle = {
-            Box(
-                modifier = Modifier
-                    .padding(vertical = 10.dp)
-                    .width(36.dp)
-                    .height(4.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(Color.White.copy(alpha = 0.3f))
-            )
-        }
     ) {
         Column(
             modifier = Modifier
@@ -868,16 +848,6 @@ private fun LocalPlaylistOptionsSheet(
         properties = DarkSystemBarsSheet,
         sheetState = sheetState,
         containerColor = EncoreColors.Card,
-        dragHandle = {
-            Box(
-                modifier = Modifier
-                    .padding(vertical = 10.dp)
-                    .width(36.dp)
-                    .height(4.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(Color.White.copy(alpha = 0.3f))
-            )
-        }
     ) {
         Column(
             modifier = Modifier

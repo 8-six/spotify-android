@@ -532,7 +532,7 @@ fun EncorePodcastScreen(
                                     Box(
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(100.dp))
-                                            .background(Color(0xFF282828))
+                                            .background(EncoreColors.Card)
                                             .clickable { }
                                             .padding(horizontal = 14.dp, vertical = 7.dp),
                                         contentAlignment = Alignment.Center

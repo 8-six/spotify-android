@@ -1,5 +1,6 @@
 package com.quackify.compose.home
 
+import com.quackify.compose.theme.EncoreColors
 import androidx.compose.ui.graphics.Color
 import com.quackify.backend.api.HomeFeed
 import com.quackify.backend.model.HomeItem
@@ -235,7 +236,7 @@ fun ShelfItem.toArtistRelease(): ArtistRelease {
         title = title,
         year = subtitle.substringBefore(" \u2022 ").trim(),
         type = if (rawType.equals("Ep", ignoreCase = true)) "EP" else rawType,
-        color = parseHexColor(colorHex) ?: Color(0xFF333333),
+        color = parseHexColor(colorHex) ?: EncoreColors.CardElevated,
         imageUrl = imageUrl.takeIf { it.isNotBlank() },
         uri = uri
     )

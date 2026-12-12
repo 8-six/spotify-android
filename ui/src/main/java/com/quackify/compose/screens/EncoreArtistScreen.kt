@@ -89,7 +89,7 @@ data class ArtistRelease(
     val title: String,
     val year: String,
     val type: String, // stringResource(R.string.album) or stringResource(R.string.single)
-    val color: Color = Color(0xFF333333),
+    val color: Color = EncoreColors.CardElevated,
     val imageUrl: String? = null,
     val uri: String = ""
 )
@@ -401,7 +401,7 @@ fun EncoreArtistScreen(
                             Text(
                                 text = stringResource(R.string.monthly_listeners_count, monthlyListeners),
                                 style = EncoreTheme.typography.bodySmall.copy(
-                                    color = Color(0xFFB3B3B3),
+                                    color = EncoreColors.TextSecondary,
                                     fontSize = 13.sp
                                 )
                             )

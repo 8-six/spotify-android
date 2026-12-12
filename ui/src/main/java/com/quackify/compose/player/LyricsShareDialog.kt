@@ -124,13 +124,13 @@ fun LyricsShareDialog(
     val palette = remember {
         listOf(
             initialDominantColor,
-            Color(0xFF1DB954),
-            Color(0xFFE91429),
+            EncoreColors.Green,
+            EncoreColors.Error,
             Color(0xFF8D67AB), // Purple
             Color(0xFF2E77D0), // Blue
             Color(0xFFE1306C), // Magenta
             Color(0xFFF59B23), // Amber
-            Color(0xFF282828), // Dark Graphite
+            EncoreColors.Card, // Dark Graphite
             Color(0xFFFFFFFF),  // White
             Color(0xFFF3E7D3), // Cream
             Color(0xFFBBD7F2), // Sky
@@ -748,7 +748,7 @@ private fun ShareFormatControls(
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
-                    .background(Color(0xFF282828))
+                    .background(EncoreColors.Card)
                     .clickable(onClick = onCycleAlignment)
                     .padding(horizontal = 12.dp, vertical = 8.dp)
             ) {
@@ -837,7 +837,7 @@ private fun ShareOptionChip(
             .background(
                 when {
                     active -> EncoreColors.Green
-                    else -> Color(0xFF282828)
+                    else -> EncoreColors.Card
                 }
             )
             .clickable(enabled = enabled, onClick = onClick)

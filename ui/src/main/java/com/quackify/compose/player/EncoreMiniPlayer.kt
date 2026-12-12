@@ -74,7 +74,7 @@ import kotlin.math.abs
 import androidx.compose.ui.res.stringResource
 import com.quackify.compose.sheets.DeviceIcons
 
-private val MINI_PLAYER_BASE = Color(0xFF282828)
+private val MINI_PLAYER_BASE = EncoreColors.Card
 private const val MINI_PLAYER_TINT_STRENGTH = 0.22f
 private const val MINI_PLAYER_MAX_LUMINANCE = 0.30f
 private const val MINI_PLAYER_TINT_DURATION = 650

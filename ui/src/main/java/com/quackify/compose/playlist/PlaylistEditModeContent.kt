@@ -258,7 +258,7 @@ fun PlaylistEditModeContent(
                             Row(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(24.dp))
-                                    .background(Color(0xFF282828))
+                                    .background(EncoreColors.Card)
                                     .padding(horizontal = 4.dp, vertical = 2.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -405,7 +405,7 @@ fun PlaylistEditModeContent(
                         .fillMaxWidth()
                         .height(48.dp)
                         .clip(CircleShape)
-                        .background(Color(0xFF282828))
+                        .background(EncoreColors.Card)
                         .clickable {
                             isSelectMode = true
                             isMoveSubmenu = false
@@ -433,7 +433,7 @@ fun PlaylistEditModeContent(
                         modifier = Modifier
                             .size(48.dp)
                             .clip(CircleShape)
-                            .background(Color(0xFF282828))
+                            .background(EncoreColors.Card)
                             .clickable {
                                 isSelectMode = false
                                 isMoveSubmenu = false
@@ -454,7 +454,7 @@ fun PlaylistEditModeContent(
                             .weight(1f)
                             .height(48.dp)
                             .clip(CircleShape)
-                            .background(Color(0xFF282828))
+                            .background(EncoreColors.Card)
                             .clickable(enabled = hasSelection) {
                                 isMoveSubmenu = true
                             },
@@ -475,7 +475,7 @@ fun PlaylistEditModeContent(
                             .weight(1f)
                             .height(48.dp)
                             .clip(CircleShape)
-                            .background(Color(0xFF282828))
+                            .background(EncoreColors.Card)
                             .clickable(enabled = hasSelection) {
                                 val selectedItems = selectedIndices.sortedDescending().map { editedTracks[it] }
                                 val previousList = editedTracks.toList()
@@ -508,7 +508,7 @@ fun PlaylistEditModeContent(
                         modifier = Modifier
                             .size(48.dp)
                             .clip(CircleShape)
-                            .background(Color(0xFF282828))
+                            .background(EncoreColors.Card)
                             .clickable {
                                 isMoveSubmenu = false
                             },
@@ -527,7 +527,7 @@ fun PlaylistEditModeContent(
                             .weight(1f)
                             .height(48.dp)
                             .clip(CircleShape)
-                            .background(Color(0xFF282828))
+                            .background(EncoreColors.Card)
                             .clickable {
                                 val selectedItems = selectedIndices.sorted().map { editedTracks[it] }
                                 val previousList = editedTracks.toList()
@@ -556,7 +556,7 @@ fun PlaylistEditModeContent(
                             .weight(1f)
                             .height(48.dp)
                             .clip(CircleShape)
-                            .background(Color(0xFF282828))
+                            .background(EncoreColors.Card)
                             .clickable {
                                 val selectedItems = selectedIndices.sorted().map { editedTracks[it] }
                                 val previousList = editedTracks.toList()
@@ -674,7 +674,7 @@ private fun EditTrackRow(
             modifier = Modifier
                 .size(48.dp)
                 .clip(RoundedCornerShape(4.dp))
-                .background(Color(0xFF282828)),
+                .background(EncoreColors.Card),
             contentAlignment = Alignment.Center
         ) {
             EncoreArtworkImage(

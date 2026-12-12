@@ -1,5 +1,6 @@
 package com.quackify.compose.components
 
+import com.quackify.compose.theme.EncoreColors
 import android.graphics.Bitmap
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -25,7 +26,7 @@ import com.quackify.backend.core.util.runSuspendCatching
 @Composable
 fun rememberArtworkDominantColor(
     imageUrl: String?,
-    fallbackColor: Color = Color(0xFF282828)
+    fallbackColor: Color = EncoreColors.Card
 ): Color {
     var dominant by remember(imageUrl) { mutableStateOf(fallbackColor) }
     val context = LocalContext.current
@@ -80,7 +81,7 @@ private fun dominantColorOf(bitmap: Bitmap): Color {
             }
         }
     }
-    if (bestScore <= 0f) return Color(0xFF282828)
+    if (bestScore <= 0f) return EncoreColors.Card
     return vividColorOf(bestR, bestG, bestB)
 }
 
