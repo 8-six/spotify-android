@@ -3,6 +3,8 @@ package com.quackify.compose.library
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -95,7 +97,7 @@ data class LibraryItem(
 /** The Local Files shelf's own uri — no catalogue ever mints this one. */
 const val LOCAL_FILES_URI = "quackify:local-files"
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun EncoreLibraryScreen(
     onItemClick: (String, String) -> Unit,
@@ -131,6 +133,15 @@ fun EncoreLibraryScreen(
     var isSearchActive by remember { mutableStateOf(false) }
     var searchFilterText by remember { mutableStateOf("") }
     val bottomPadding = rememberBottomPadding()
+    var refreshing by remember { mutableStateOf(false) }
+    // The page set is reloaded by the invalidate; the spinner only needs to
+    // last long enough to be seen.
+    androidx.compose.runtime.LaunchedEffect(refreshing) {
+        if (refreshing) {
+            kotlinx.coroutines.delay(1200)
+            refreshing = false
+        }
+    }
 
     val filters = listOf(
         "Playlists" to stringResource(R.string.playlists),
@@ -528,7 +539,15 @@ fun EncoreLibraryScreen(
                 }
             }
         } else if (isGridView) {
-            LazyVerticalGrid(
+            PullToRefreshBox(
+                isRefreshing = refreshing,
+                onRefresh = {
+                    refreshing = true
+                    com.quackify.backend.library.Krespot.library.invalidate()
+                },
+                modifier = Modifier.fillMaxSize()
+            ) {
+LazyVerticalGrid(
                 columns = GridCells.Fixed(3),
                 modifier = Modifier
                     .fillMaxSize()
@@ -656,8 +675,17 @@ fun EncoreLibraryScreen(
                     }
                 }
             }
+            }
         } else {
-            LazyColumn(
+            PullToRefreshBox(
+                isRefreshing = refreshing,
+                onRefresh = {
+                    refreshing = true
+                    com.quackify.backend.library.Krespot.library.invalidate()
+                },
+                modifier = Modifier.fillMaxSize()
+            ) {
+LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(bottom = bottomPadding)
             ) {
@@ -783,6 +811,7 @@ fun EncoreLibraryScreen(
                         }
                     }
                 }
+            }
             }
         }
     }
