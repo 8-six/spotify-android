@@ -4641,7 +4641,12 @@ class PlaybackBridge(private val context: Context) {
         if (duration <= 0L) return
         val snapshot = cluster
         if (snapshot != null && !snapshot.isPlaying) return
-        val next = snapshot?.positionNow() ?: (progress.positionMs + REMOTE_TICK_MS)
+        val now = System.currentTimeMillis()
+        if (snapshot != null && !snapshot.hasFreshPosition(now)) {
+            state = state.copy(isPlaying = false)
+            return
+        }
+        val next = snapshot?.positionNow(now) ?: (progress.positionMs + REMOTE_TICK_MS)
         val clamped = next.coerceIn(0L, duration)
         if (clamped == progress.positionMs) return
         progress.set(clamped, duration)
@@ -4923,17 +4928,19 @@ class PlaybackBridge(private val context: Context) {
         if (!following && player.hasSource) return
         val local = player.hasSource && !following
         val intent = remoteIntent()
-        val fresh = cluster.stateAtMs > 0L &&
-                System.currentTimeMillis() - cluster.stateAtMs <= LIVE_STATE_MS
-        val followPlaying = if (nothingActive || !player.hasSource) {
-            cluster.isPlaying && fresh
-        } else {
-            cluster.isPlaying
+        val now = System.currentTimeMillis()
+        val fresh = cluster.stateAtMs > 0L && now - cluster.stateAtMs in 0L..LIVE_STATE_MS
+        // A remote device can play an entire track without publishing a new snapshot.
+        // Use the same freshness limit as its extrapolated position.
+        val followPlaying = cluster.isPlaying && when {
+            remoteActive -> cluster.hasFreshPosition(now)
+            player.hasSource -> true
+            else -> fresh
         }
         val position = when {
             local -> progress.positionMs
             intent != null && intent != cluster.isPlaying -> progress.positionMs
-            followPlaying -> cluster.positionNow()
+            followPlaying -> cluster.positionNow(now)
             else -> cluster.positionMs
         }
         val duration = cluster.durationMs.takeIf { it > 0L } ?: cluster.track.durationMs

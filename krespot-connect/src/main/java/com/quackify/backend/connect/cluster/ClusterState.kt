@@ -169,6 +169,9 @@ data class ClusterState(
 
     fun next(): ClusterTrack? = nextTracks.firstOrNull()
 
+    fun hasFreshPosition(nowMs: Long = System.currentTimeMillis()): Boolean =
+        stateAtMs > 0L && nowMs - stateAtMs in 0L..STALE_STATE_MS
+
     /**
      * Where the playing device really is right now. The cluster snapshot
      * carries the position as of its own timestamp, so a device that is
@@ -176,10 +179,8 @@ data class ClusterState(
      * the official clients do with position_as_of_timestamp.
      */
     fun positionNow(nowMs: Long = System.currentTimeMillis()): Long {
-        if (!isPlaying || stateAtMs <= 0L) return positionMs
-        val elapsed = nowMs - stateAtMs
-        if (elapsed < 0L || elapsed > STALE_STATE_MS) return positionMs
-        val at = positionMs + elapsed
+        if (!isPlaying || !hasFreshPosition(nowMs)) return positionMs
+        val at = positionMs + (nowMs - stateAtMs)
         val total = if (durationMs > 0L) durationMs else track.durationMs
         if (total <= 0L) return at
         if (at >= total) return 0L
