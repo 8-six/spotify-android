@@ -960,4 +960,10 @@
     <string name="system_bars_desc_none">Ocultas (pantalla completa)</string>
     <string name="open_profile_menu">Abrir el menú de perfil</string>
     <string name="sidebar_unread">Sin leer</string>
+    <string name="stream_quality_wifi">Calidad de streaming con Wi-Fi</string>
+    <string name="stream_quality_mobile">Calidad de streaming con datos móviles</string>
+    <string name="stream_quality_subtitle">Se aplica desde la siguiente canción. Las cuentas gratuitas siempre usan calidad estándar.</string>
+    <string name="stream_quality_automatic">Automática</string>
+    <string name="stream_quality_normal">Normal</string>
+    <string name="stream_quality_high">Alta</string>
 </resources>

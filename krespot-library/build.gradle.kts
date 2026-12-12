@@ -14,6 +14,8 @@ android {
         minSdk = 24
     }
 
+    testOptions { unitTests.isReturnDefaultValues = true }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
@@ -21,6 +23,8 @@ android {
 }
 
 dependencies {
+    testImplementation(libs.junit)
+    testImplementation(libs.json.test)
     api(project(":krespot-api"))
     api(project(":krespot-model"))
     implementation(libs.kotlinx.coroutines.android)

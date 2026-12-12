@@ -968,4 +968,10 @@
     <string name="system_bars_desc_none">Скрыты (во весь экран)</string>
     <string name="open_profile_menu">Открыть меню профиля</string>
     <string name="sidebar_unread">Не прочитано</string>
+    <string name="stream_quality_wifi">Качество потоковой передачи по Wi-Fi</string>
+    <string name="stream_quality_mobile">Качество потоковой передачи по мобильной сети</string>
+    <string name="stream_quality_subtitle">Применяется со следующего трека. Бесплатные аккаунты всегда используют стандартное качество.</string>
+    <string name="stream_quality_automatic">Авто</string>
+    <string name="stream_quality_normal">Обычное</string>
+    <string name="stream_quality_high">Высокое</string>
 </resources>

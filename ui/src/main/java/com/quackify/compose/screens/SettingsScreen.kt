@@ -284,6 +284,13 @@ fun SettingsScreen(
     var lyricsOffsetFineTuneOpen by remember { mutableStateOf(false) }
     var homeShortcutsFineTuneOpen by remember { mutableStateOf(false) }
     var crossfadeFineTuneOpen by remember { mutableStateOf(false) }
+    var streamQualityWifi by remember { mutableStateOf(clientPrefs.getInt("streamQualityWifi", 0).coerceIn(0, 2)) }
+    var streamQualityMobile by remember { mutableStateOf(clientPrefs.getInt("streamQualityMobile", 0).coerceIn(0, 2)) }
+    val streamQualityLabels = listOf(
+        stringResource(R.string.stream_quality_automatic),
+        stringResource(R.string.stream_quality_normal),
+        stringResource(R.string.stream_quality_high),
+    )
     // The label once answered the index's own cacheSpace, which reads zero
     // until the index's background load lands — a fresh process opening the
     // settings read "0 B" over a directory full of spans, while the sheet a
@@ -1295,6 +1302,28 @@ fun SettingsScreen(
                                 clientPrefs.edit().putInt("crossfadeMs", seconds * 1000).apply()
                             },
                             onLongClick = { crossfadeFineTuneOpen = true }
+                        )
+                        SettingsSliderRow(
+                            title = stringResource(R.string.stream_quality_wifi),
+                            subtitle = stringResource(R.string.stream_quality_subtitle),
+                            value = streamQualityWifi,
+                            maxValue = 2,
+                            valueLabel = streamQualityLabels[streamQualityWifi],
+                            onValueChange = { level ->
+                                streamQualityWifi = level
+                                clientPrefs.edit().putInt("streamQualityWifi", level).apply()
+                            }
+                        )
+                        SettingsSliderRow(
+                            title = stringResource(R.string.stream_quality_mobile),
+                            subtitle = stringResource(R.string.stream_quality_subtitle),
+                            value = streamQualityMobile,
+                            maxValue = 2,
+                            valueLabel = streamQualityLabels[streamQualityMobile],
+                            onValueChange = { level ->
+                                streamQualityMobile = level
+                                clientPrefs.edit().putInt("streamQualityMobile", level).apply()
+                            }
                         )
                         SettingsToggleRow(
                             title = stringResource(R.string.gapless_playback),

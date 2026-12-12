@@ -956,4 +956,10 @@
     <string name="system_bars_desc_none">非表示（全画面）</string>
     <string name="open_profile_menu">プロフィールメニューを開く</string>
     <string name="sidebar_unread">未読</string>
+    <string name="stream_quality_wifi">Wi-Fi でのストリーミング品質</string>
+    <string name="stream_quality_mobile">モバイルデータでのストリーミング品質</string>
+    <string name="stream_quality_subtitle">次の曲から適用されます。無料アカウントは常に標準品質です。</string>
+    <string name="stream_quality_automatic">自動</string>
+    <string name="stream_quality_normal">標準</string>
+    <string name="stream_quality_high">高</string>
 </resources>

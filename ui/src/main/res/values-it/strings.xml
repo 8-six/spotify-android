@@ -958,4 +958,10 @@
     <string name="system_bars_desc_none">Nascoste (schermo intero)</string>
     <string name="open_profile_menu">Apri il menu del profilo</string>
     <string name="sidebar_unread">Non letto</string>
+    <string name="stream_quality_wifi">Qualità dello streaming su Wi-Fi</string>
+    <string name="stream_quality_mobile">Qualità dello streaming con dati mobili</string>
+    <string name="stream_quality_subtitle">Si applica dal brano successivo. Gli account gratuiti usano sempre la qualità standard.</string>
+    <string name="stream_quality_automatic">Automatica</string>
+    <string name="stream_quality_normal">Normale</string>
+    <string name="stream_quality_high">Alta</string>
 </resources>

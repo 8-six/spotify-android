@@ -222,8 +222,9 @@ internal object SourceResolver {
 
     private fun preferBitrate(context: Context, files: List<AudioFile>): List<AudioFile> {
         val premium = EncoreAuth.account(context)?.product.orEmpty().trim().uppercase() == "PREMIUM"
-        return if (premium) files.sortedByDescending { it.bitrate }
-        else files.sortedBy { kotlin.math.abs(it.bitrate - FREE_BITRATE) }
+        val metered = (context.getSystemService(Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager)
+            ?.isActiveNetworkMetered == true
+        return rankByQuality(files, { it.bitrate }, premium, StreamQuality.forNetwork(context), metered, FREE_BITRATE)
     }
 
     private suspend fun seektable(fileId: String): Seektable? {

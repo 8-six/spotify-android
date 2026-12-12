@@ -21,6 +21,7 @@ android {
 }
 
 dependencies {
+    testImplementation(libs.junit)
     api(project(":krespot-connect"))
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.media3.exoplayer)

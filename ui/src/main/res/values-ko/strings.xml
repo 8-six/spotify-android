@@ -956,4 +956,10 @@
     <string name="system_bars_desc_none">숨김 (전체 화면)</string>
     <string name="open_profile_menu">프로필 메뉴 열기</string>
     <string name="sidebar_unread">읽지 않음</string>
+    <string name="stream_quality_wifi">Wi-Fi 스트리밍 음질</string>
+    <string name="stream_quality_mobile">모바일 데이터 스트리밍 음질</string>
+    <string name="stream_quality_subtitle">다음 곡부터 적용됩니다. 무료 계정은 항상 표준 음질로 재생됩니다.</string>
+    <string name="stream_quality_automatic">자동</string>
+    <string name="stream_quality_normal">보통</string>
+    <string name="stream_quality_high">높음</string>
 </resources>

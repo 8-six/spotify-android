@@ -956,4 +956,10 @@
     <string name="system_bars_desc_none">隐藏（全屏）</string>
     <string name="open_profile_menu">打开个人资料菜单</string>
     <string name="sidebar_unread">未读</string>
+    <string name="stream_quality_wifi">Wi-Fi 流媒体音质</string>
+    <string name="stream_quality_mobile">移动数据流媒体音质</string>
+    <string name="stream_quality_subtitle">从下一首开始生效。免费帐号始终使用标准音质。</string>
+    <string name="stream_quality_automatic">自动</string>
+    <string name="stream_quality_normal">标准</string>
+    <string name="stream_quality_high">高</string>
 </resources>

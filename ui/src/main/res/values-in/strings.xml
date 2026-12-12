@@ -960,4 +960,10 @@
     <string name="system_bars_desc_none">Tersembunyi (layar penuh)</string>
     <string name="open_profile_menu">Buka menu profil</string>
     <string name="sidebar_unread">Belum dibaca</string>
+    <string name="stream_quality_wifi">Kualitas streaming di Wi-Fi</string>
+    <string name="stream_quality_mobile">Kualitas streaming di data seluler</string>
+    <string name="stream_quality_subtitle">Berlaku mulai lagu berikutnya. Akun gratis selalu memakai kualitas standar.</string>
+    <string name="stream_quality_automatic">Otomatis</string>
+    <string name="stream_quality_normal">Normal</string>
+    <string name="stream_quality_high">Tinggi</string>
 </resources>

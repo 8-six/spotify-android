@@ -75,6 +75,10 @@ private const val VERSION_LIVE_SHARED = 18
 
 private const val VERSION_MISS = -10
 
+/** A live, remix or instrumental take is a different recording: both sides must name the same ones. */
+internal fun takesAgree(wanted: Set<String>, have: Set<String>): Boolean =
+    wanted.intersect(DISTINCT_TAKES) == have.intersect(DISTINCT_TAKES)
+
 private val DISTINCT_TAKES = setOf(
     "live", "concert", "unplugged", "acoustic", "instrumental", "karaoke",
     "acapella", "acappella", "backing", "stems", "stem", "cover",
@@ -477,9 +481,7 @@ object YtMusicStreams {
             val have = TitleParts.of(candidate.title)
             if (have.core.isBlank() || wanted.core.isBlank()) return@mapNotNull null
             if (!titlesMatch(wanted, have)) return@mapNotNull null
-            if (wanted.versions.intersect(DISTINCT_TAKES) != have.versions.intersect(DISTINCT_TAKES)) {
-                return@mapNotNull null
-            }
+            if (!takesAgree(wanted.versions, have.versions)) return@mapNotNull null
             val drift = driftSeconds(track, candidate)
             val credited = creditScore(wantedArtists, candidate.artists)
             // A credit that shares nobody with the row is a cover — unless
@@ -557,7 +559,7 @@ object YtMusicStreams {
         return kotlin.math.abs(wantedSec - candidate.durationSeconds)
     }
 
-    private class TitleParts private constructor(
+    internal class TitleParts private constructor(
         val words: List<String>,
         val core: String,
         val versions: Set<String>,

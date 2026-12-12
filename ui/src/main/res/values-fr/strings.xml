@@ -959,4 +959,10 @@
     <string name="system_bars_desc_none">Masquées (plein écran)</string>
     <string name="open_profile_menu">Ouvrir le menu du profil</string>
     <string name="sidebar_unread">Non lu</string>
+    <string name="stream_quality_wifi">Qualité du streaming en Wi-Fi</string>
+    <string name="stream_quality_mobile">Qualité du streaming en données mobiles</string>
+    <string name="stream_quality_subtitle">S’applique dès le titre suivant. Les comptes gratuits restent en qualité standard.</string>
+    <string name="stream_quality_automatic">Automatique</string>
+    <string name="stream_quality_normal">Normale</string>
+    <string name="stream_quality_high">Élevée</string>
 </resources>

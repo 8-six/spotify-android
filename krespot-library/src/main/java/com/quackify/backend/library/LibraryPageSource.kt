@@ -146,7 +146,7 @@ object LibraryPageSource {
         return page
     }
 
-    private fun pageFrom(lib: JSONObject, offset: Int): LibraryPage {
+    internal fun pageFrom(lib: JSONObject, offset: Int): LibraryPage {
         val items = lib.optJSONArray("items")
         val shelves = ArrayList<ShelfItem>(items?.length() ?: 0)
         for (i in 0 until (items?.length() ?: 0)) {

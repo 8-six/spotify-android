@@ -958,4 +958,10 @@
     <string name="system_bars_desc_none">Ausgeblendet (Vollbild)</string>
     <string name="open_profile_menu">Profilmenü öffnen</string>
     <string name="sidebar_unread">Ungelesen</string>
+    <string name="stream_quality_wifi">Streamingqualität im WLAN</string>
+    <string name="stream_quality_mobile">Streamingqualität bei mobilen Daten</string>
+    <string name="stream_quality_subtitle">Gilt ab dem nächsten Titel. Kostenlose Konten streamen immer in Standardqualität.</string>
+    <string name="stream_quality_automatic">Automatisch</string>
+    <string name="stream_quality_normal">Normal</string>
+    <string name="stream_quality_high">Hoch</string>
 </resources>

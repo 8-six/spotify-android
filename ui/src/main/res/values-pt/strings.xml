@@ -958,4 +958,10 @@
     <string name="system_bars_desc_none">Ocultas (tela cheia)</string>
     <string name="open_profile_menu">Abrir menu do perfil</string>
     <string name="sidebar_unread">Não lido</string>
+    <string name="stream_quality_wifi">Qualidade do streaming no Wi-Fi</string>
+    <string name="stream_quality_mobile">Qualidade do streaming em dados móveis</string>
+    <string name="stream_quality_subtitle">Vale a partir da próxima faixa. Contas gratuitas sempre usam qualidade padrão.</string>
+    <string name="stream_quality_automatic">Automática</string>
+    <string name="stream_quality_normal">Normal</string>
+    <string name="stream_quality_high">Alta</string>
 </resources>
