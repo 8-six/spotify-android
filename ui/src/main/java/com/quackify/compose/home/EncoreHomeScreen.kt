@@ -304,7 +304,7 @@ fun EncoreHomeScreen(
                         onClick = onProfileClick.takeUnless { arrangeMode },
                         colorHex = userColorHex,
                         avatarDescription = stringResource(R.string.open_profile_menu),
-                        modifier = Modifier.padding(start = 10.dp).minimumInteractiveComponentSize()
+                        modifier = Modifier.padding(start = 16.dp).minimumInteractiveComponentSize()
                     )
 
                     Box(

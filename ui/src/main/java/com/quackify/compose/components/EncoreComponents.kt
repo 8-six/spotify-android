@@ -350,7 +350,7 @@ fun EncoreIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     tint: Color = EncoreColors.TextSecondary,
-    size: Dp = 40.dp,
+    size: Dp = 48.dp,
     iconSize: Dp = 24.dp,
     isActive: Boolean = false,
     activeTint: Color = EncoreColors.Green,
@@ -375,7 +375,7 @@ fun EncoreIconButton(
 
     Box(
         modifier = modifier
-            .size(size)
+            .size(maxOf(size, 48.dp))
             .scale(scale)
             .clip(CircleShape)
             .clickable(
