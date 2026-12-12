@@ -560,10 +560,6 @@ fun EncoreAppShell(
         }
     }
 
-    val handleOpenLogcat: () -> Unit = {
-        flags.isLogcatOpen = true
-    }
-
     var localIsPlaying by local::isPlaying
 
     var localTrackTitle by local::trackTitle
@@ -770,7 +766,6 @@ fun EncoreAppShell(
             handleTrackOptions = handleTrackOptions,
             handleTrackAddToQueue = handleTrackAddToQueue,
             handleOpenSettings = handleOpenSettings,
-            handleOpenLogcat = handleOpenLogcat,
             handlePodcastOpen = handlePodcastOpen,
             openArtist = openArtist,
             openAlbum = openAlbum,
@@ -1118,7 +1113,7 @@ fun EncoreAppShell(
         val paneShape = RoundedCornerShape(SPLIT_PLAYER_CORNER_DP.dp)
         val landscapeDualPlayer = !splitPlayer &&
             LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE &&
-            isPlayerExpanded && !flags.isLogcatOpen &&
+            isPlayerExpanded &&
             com.quackify.compose.player.PlayerViewOptions.landscapeDualView
         val screenHost: @Composable () -> Unit = {
             ShellScreenSlot(
@@ -1454,19 +1449,6 @@ fun EncoreAppShell(
         ShellSheetsHost(env = hosts.sheets())
         ShellOverlaysHost(env = hosts.overlays())
 
-        AnimatedVisibility(
-            visible = flags.isLogcatOpen,
-            enter = fadeIn(tween(EncoreAnimation.ScreenEnterDuration, easing = EncoreAnimation.BoxInterpolator)) +
-                slideInVertically(tween(EncoreAnimation.ScreenEnterDuration, easing = EncoreAnimation.BoxInterpolator)) { it / 6 },
-            exit = fadeOut(tween(EncoreAnimation.ScreenExitDuration, easing = EncoreAnimation.BoxInterpolator)) +
-                slideOutVertically(tween(EncoreAnimation.ScreenExitDuration, easing = EncoreAnimation.BoxInterpolator)) { it / 8 }
-        ) {
-            com.quackify.compose.screens.LogcatScreen(
-                onBackClick = { flags.isLogcatOpen = false },
-                modifier = Modifier.fillMaxSize()
-            )
-        }
-
         QuackifyToastHost(
             state = toast,
             modifier = Modifier
@@ -1478,7 +1460,7 @@ fun EncoreAppShell(
 
     ProfileSidebarLayout(
         state = sidebarState,
-        allowEdgeSwipe = !isPlayerExpanded && !flags.isLogcatOpen &&
+        allowEdgeSwipe = !isPlayerExpanded &&
             !flags.isHomeArrangeMode && playlistEditDraft == null,
         onOpen = openProfileSidebar,
         sidebar = { ShellProfileSidebar(env = hosts.sheets(), onDismiss = closeProfileSidebar) },

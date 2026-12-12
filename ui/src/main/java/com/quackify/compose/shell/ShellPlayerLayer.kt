@@ -139,7 +139,7 @@ internal fun BoxScope.ShellPlayerLayer(
     val activeDeviceKind = activeDevice?.kind
 
     if (!env.flags.isPlaylistEditMode && env.currentScreen != ShellScreen.ADD_TRACKS &&
-        !env.flags.isLogcatOpen && !landscapeDual
+        !landscapeDual
     ) {
         ShellBottomBar(
             title = env.playerIdentity.title,
@@ -246,14 +246,14 @@ internal fun BoxScope.ShellPlayerLayer(
         // hosts compose after this one, so they stay newer and still win.
         // landscapeDual keeps the player as a persistent side pane rather
         // than an overlay, so back there must keep navigating the content.
-        if (!landscapeDual && env.isPlayerExpanded && !env.flags.isLogcatOpen) {
+        if (!landscapeDual && env.isPlayerExpanded) {
             BackHandler {
                 env.setIsPlayerExpanded(false)
             }
         }
         NowPlayingScreenLayer(
             env = env,
-            visible = env.isPlayerExpanded && !env.flags.isLogcatOpen,
+            visible = env.isPlayerExpanded,
             docked = false,
             landscapeDual = landscapeDual,
             modifier = Modifier
@@ -266,7 +266,7 @@ internal fun ShellDockedPlayer(env: ShellPlayerEnv, modifier: Modifier = Modifie
     if (!env.playerIdentity.trackLoaded) return
     NowPlayingScreenLayer(
         env = env,
-        visible = !env.flags.isLogcatOpen,
+        visible = true,
         docked = true,
         modifier = modifier.fillMaxSize()
     )

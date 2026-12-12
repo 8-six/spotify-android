@@ -119,7 +119,6 @@ import com.quackify.compose.screens.HistoryReplay
 import com.quackify.compose.screens.HomeSplashHost
 import com.quackify.compose.screens.resetHomeSplash
 import com.quackify.compose.screens.LoginScreen
-import com.quackify.compose.screens.LogcatScreen
 import com.quackify.compose.screens.PathfinderCaptureScreen
 import com.quackify.compose.screens.PopularTrack
 import com.quackify.compose.screens.ProfileContextCard
@@ -179,7 +178,6 @@ class MainActivity : ComponentActivity() {
      *  install can still reach the debug door's sp_dc sign-in. */
     private var loginSettingsOpen by mutableStateOf(false)
 
-    private var loginLogcatOpen by mutableStateOf(false)
 
     private fun markSessionLapsed() {
         if (sessionLapsed) return
@@ -1417,7 +1415,6 @@ class MainActivity : ComponentActivity() {
                         onLoggedIn = {
                             log.i("login completed")
                             loginSettingsOpen = false
-                            loginLogcatOpen = false
                             finishLogin()
                             loggedIn = true
                         },
@@ -1460,15 +1457,7 @@ class MainActivity : ComponentActivity() {
                         LoginSettingsHost(
                             updates = updates,
                             onBack = { loginSettingsOpen = false },
-                            onOpenLogcat = { loginLogcatOpen = true },
                             toastState = sessionToast,
-                        )
-                    }
-                    if (loginLogcatOpen) {
-                        BackHandler { loginLogcatOpen = false }
-                        LogcatScreen(
-                            onBackClick = { loginLogcatOpen = false },
-                            modifier = Modifier.fillMaxSize(),
                         )
                     }
                 }
@@ -1999,7 +1988,6 @@ class MainActivity : ComponentActivity() {
     private fun LoginSettingsHost(
         updates: UpdateController,
         onBack: () -> Unit,
-        onOpenLogcat: () -> Unit,
         toastState: QuackifyToastState? = null,
     ) {
         val context = LocalContext.current
@@ -2022,7 +2010,6 @@ class MainActivity : ComponentActivity() {
             updateError = updates.error,
             updateVersion = updates.appUpdate?.version,
             onCheckUpdates = updates::requestManualCheck,
-            onOpenLogcat = onOpenLogcat,
             toastState = toastState,
             systemBarsMode = systemBarsMode,
             onSystemBarsModeChange = { onSystemBarsModeChangeHandler(it) },

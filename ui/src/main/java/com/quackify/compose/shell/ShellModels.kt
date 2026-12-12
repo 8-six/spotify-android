@@ -389,7 +389,6 @@ internal class ShellUiFlags {
     var isRenamePlaylistDialogOpen by mutableStateOf(false)
     var isCreatePlaylistOpen by mutableStateOf(false)
     var isContributorsOpen by mutableStateOf(false)
-    var isLogcatOpen by mutableStateOf(false)
     var isArtistListOpen by mutableStateOf(false)
 
     /** The home screen's arrange mode, entered from Settings and left with

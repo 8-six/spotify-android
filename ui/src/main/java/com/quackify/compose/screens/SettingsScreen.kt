@@ -208,7 +208,6 @@ fun SettingsScreen(
     updateError: String? = null,
     updateVersion: String? = null,
     onCheckUpdates: () -> Unit = {},
-    onOpenLogcat: () -> Unit = {},
     onSpDcSignedIn: () -> Unit = {},
     toastState: QuackifyToastState? = null,
     onNoticePreviewChange: ((Boolean) -> Unit)? = null,
@@ -326,20 +325,8 @@ fun SettingsScreen(
             SystemBarsMode.fromRaw(clientPrefs.getInt("systemBarsMode", systemBarsMode.raw))
         )
     }
-    if (clientPrefs.contains("debugLogging")) {
-        Logs.floor = if (clientPrefs.getBoolean("debugLogging", false)) Logs.Level.DEBUG else Logs.Level.INFO
-    }
-    var debugUnlocked by remember {
-        mutableStateOf(clientPrefs.getBoolean("debugUnlocked", false))
-    }
-    var debugLogging by remember {
-        mutableStateOf(clientPrefs.getBoolean("debugLogging", false))
-    }
     var fullscreenLayout by remember { mutableStateOf(PlayerViewOptions.fullscreenLayout) }
-    var versionTaps by remember { mutableIntStateOf(0) }
     val versionCopiedLabel = stringResource(R.string.version_copied)
-    val debugUnlockedLabel = stringResource(R.string.debug_unlocked)
-    val debugDisabledLabel = stringResource(R.string.debug_disabled)
     val spDcExportedLabel = stringResource(R.string.sp_dc_copied)
     val spDcExportUnavailableLabel = stringResource(R.string.sp_dc_export_unavailable)
     val spDcExportFailedLabel = stringResource(R.string.sp_dc_export_failed)
@@ -382,17 +369,6 @@ fun SettingsScreen(
         EncoreAuth.isLoggedIn(context) && !EncoreAuth.customSpDc(context)
     }
     val scope = rememberCoroutineScope()
-    val disableDebug: () -> Unit = {
-        debugUnlocked = false
-        debugLogging = false
-        versionTaps = 0
-        clientPrefs.edit().putBoolean("debugUnlocked", false).apply()
-        clientPrefs.edit().putBoolean("debugLogging", false).apply()
-        Logs.floor = Logs.Level.INFO
-        clientPrefs.edit().putLong("logcatEpochMs", System.currentTimeMillis()).apply()
-        if (category == 3) category = null
-        toastState?.show(debugDisabledLabel)
-    }
     var lyricsProviderSheetOpen by remember { mutableStateOf(false) }
     var translationLanguageSheetOpen by remember { mutableStateOf(false) }
     var appLanguageSheetOpen by remember { mutableStateOf(false) }
@@ -536,14 +512,6 @@ fun SettingsScreen(
                             description = stringResource(R.string.home_layout_player_controls_and_app_icon),
                             onClick = { category = 1 }
                         )
-                        if (debugUnlocked) {
-                            SettingsCategoryRow(
-                                title = stringResource(R.string.debug),
-                                description = stringResource(R.string.developer_tools_and_diagnostics),
-                                onClick = { category = 3 },
-                                onLongClick = disableDebug
-                            )
-                        }
                     }
                 }
 
@@ -908,6 +876,46 @@ fun SettingsScreen(
                                 onSystemBarsModeChange(next)
                             }
                         )
+                                                Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .clickable {
+                                    val next = PlayerViewOptions.FullscreenLayout.entries
+                                        .let { it[(it.indexOf(fullscreenLayout) + 1) % it.size] }
+                                    fullscreenLayout = next
+                                    PlayerViewOptions.setFullscreenLayout(context, next)
+                                }
+                                .padding(vertical = 12.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(end = 16.dp)
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.fullscreen_player_layout),
+                                    style = EncoreTheme.typography.bodyMedium.copy(
+                                        fontWeight = FontWeight.Medium,
+                                        color = EncoreColors.TextPrimary
+                                    )
+                                )
+                                Text(
+                                    text = stringResource(R.string.fullscreen_player_layout_subtitle),
+                                    style = EncoreTheme.typography.bodySmall.copy(color = EncoreColors.TextSecondary)
+                                )
+                            }
+                            Text(
+                                text = when (fullscreenLayout) {
+                                    PlayerViewOptions.FullscreenLayout.AUTO -> stringResource(R.string.layout_automatically)
+                                    PlayerViewOptions.FullscreenLayout.TABLET -> stringResource(R.string.layout_tablet)
+                                    PlayerViewOptions.FullscreenLayout.PHONE -> stringResource(R.string.layout_phone)
+                                },
+                                style = EncoreTheme.typography.bodyMediumBold.copy(color = EncoreColors.Green)
+                            )
+                        }
                     }
 
                     // The home and player rows shape a shell that does not
@@ -1143,23 +1151,13 @@ fun SettingsScreen(
                             title = stringResource(R.string.version),
                             value = version,
                             modifier = Modifier.combinedClickable(
-                                onClick = {
-                                    if (!debugUnlocked) {
-                                        versionTaps++
-                                        if (versionTaps >= 5) {
-                                            debugUnlocked = true
-                                            clientPrefs.edit().putBoolean("debugUnlocked", true).apply()
-                                            toastState?.show(debugUnlockedLabel)
-                                        }
-                                    }
-                                },
+                                onClick = {},
                                 onLongClick = {
                                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                                     if (clipboard != null) {
                                         clipboard.setPrimaryClip(ClipData.newPlainText("Version", version))
                                         toastState?.show(versionCopiedLabel)
                                     }
-                                    if (debugUnlocked || debugLogging) disableDebug()
                                 }
                             ),
                         )
@@ -1521,149 +1519,6 @@ fun SettingsScreen(
                     }
                 }
 
-                if (target == 3) {
-                    item {
-                        SettingsSectionHeader(title = stringResource(R.string.logging))
-                        SettingsToggleRow(
-                            title = stringResource(R.string.log_debug_infos),
-                            subtitle = stringResource(R.string.log_debug_infos_subtitle),
-                            isChecked = debugLogging,
-                            enabled = true,
-                            onCheckedChange = { on ->
-                                debugLogging = on
-                                clientPrefs.edit().putBoolean("debugLogging", on).apply()
-                                Logs.floor = if (on) Logs.Level.DEBUG else Logs.Level.INFO
-                                if (on) {
-                                    val logger = Logs.of(Logs.Module.MAIN)
-                                    DeviceInfo.collect(context).lines().forEach { logger.i(it) }
-                                }
-                            }
-                        )
-                    }
-                    item {
-                        SettingsSectionHeader(title = stringResource(R.string.tools))
-                        SettingsCategoryRow(
-                            title = stringResource(R.string.open_logcat),
-                            description = stringResource(R.string.open_logcat_subtitle),
-                            onClick = { onOpenLogcat() }
-                        )
-                        // The layout picker wears the category look too, but
-                        // answers with the current value where its neighbours
-                        // carry a chevron.
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(10.dp))
-                                .clickable {
-                                    val next = PlayerViewOptions.FullscreenLayout.entries
-                                        .let { it[(it.indexOf(fullscreenLayout) + 1) % it.size] }
-                                    fullscreenLayout = next
-                                    PlayerViewOptions.setFullscreenLayout(context, next)
-                                }
-                                .padding(vertical = 12.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .padding(end = 16.dp)
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.fullscreen_player_layout),
-                                    style = EncoreTheme.typography.bodyMedium.copy(
-                                        fontWeight = FontWeight.Medium,
-                                        color = EncoreColors.TextPrimary
-                                    )
-                                )
-                                Text(
-                                    text = stringResource(R.string.fullscreen_player_layout_subtitle),
-                                    style = EncoreTheme.typography.bodySmall.copy(color = EncoreColors.TextSecondary)
-                                )
-                            }
-                            Text(
-                                text = when (fullscreenLayout) {
-                                    PlayerViewOptions.FullscreenLayout.AUTO -> stringResource(R.string.layout_automatically)
-                                    PlayerViewOptions.FullscreenLayout.TABLET -> stringResource(R.string.layout_tablet)
-                                    PlayerViewOptions.FullscreenLayout.PHONE -> stringResource(R.string.layout_phone)
-                                },
-                                style = EncoreTheme.typography.bodyMediumBold.copy(color = EncoreColors.Green)
-                            )
-                        }
-                        // The notice preview rehearses a popup whose rows are
-                        // the account's own feed: with no session there is no
-                        // feed to sample, so the row stays visible but grey
-                        // and inert until a login exists — same deal as the
-                        // signed-out Log out row in General.
-                        SettingsCategoryRow(
-                            title = stringResource(R.string.debug_notice_preview),
-                            description = stringResource(R.string.debug_notice_preview_subtitle),
-                            onClick = { setNoticePreview(true) },
-                            enabled = signedIn
-                        )
-                        // The update announcement is a whole activity now,
-                        // so the only way to see every state of its design
-                        // is to open it with sample data: the page answers
-                        // this action with a fake release and a simulated
-                        // download and install.
-                        SettingsCategoryRow(
-                            title = stringResource(R.string.debug_update_preview),
-                            description = stringResource(R.string.debug_update_preview_subtitle),
-                            onClick = {
-                                runSuspendCatching {
-                                    context.startActivity(
-                                        Intent(TestUpdateAction)
-                                            .setPackage(context.packageName)
-                                    )
-                                }
-                            }
-                        )
-                        SettingsCategoryRow(
-                            title = stringResource(R.string.debug_spdc_preview),
-                            description = stringResource(R.string.debug_spdc_preview_subtitle),
-                            onClick = {
-                                runSuspendCatching {
-                                    context.startActivity(
-                                        Intent(TestSpDcInvalidAction)
-                                            .setPackage(context.packageName)
-                                    )
-                                }
-                            }
-                        )
-                        // When a custom sp_dc is installed the subtitle says
-                        // so — with the cookie's length in bytes, never its
-                        // value — so the debug door keeps reminding the
-                        // tinkerer what session they are actually running on.
-                        val customSpDcLength = remember(spDcRevision) {
-                            EncoreAuth.customSpDcLength(context)
-                        }
-                        SettingsCategoryRow(
-                            title = stringResource(R.string.sign_in_with_sp_dc),
-                            description = if (customSpDcLength > 0) {
-                                stringResource(R.string.sp_dc_installed_subtitle, customSpDcLength)
-                            } else {
-                                stringResource(R.string.sign_in_with_sp_dc_subtitle)
-                            },
-                            descriptionColor = if (customSpDcLength > 0) {
-                                EncoreColors.Green
-                            } else {
-                                null
-                            },
-                            onClick = { spDcDialogOpen = true }
-                        )
-                        // The door reads as destructive only while it can
-                        // actually hand something over: the title stays red
-                        // on an exportable session and the whole row greys
-                        // out and goes inert otherwise.
-                        SettingsCategoryRow(
-                            title = stringResource(R.string.export_my_sp_dc),
-                            description = stringResource(R.string.export_my_sp_dc_subtitle),
-                            onClick = { spDcExportWarnOpen = true },
-                            enabled = spDcExportable,
-                            titleColor = if (spDcExportable) EncoreColors.Error else null
-                        )
-                    }
-                }
 
                 if (target == 5) {
                     item {
