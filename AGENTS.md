@@ -40,6 +40,14 @@ Local setup: `mise install && mise trust && mise run sdk`.
 
 Run the build and tests for every module you touched before committing.
 
+## Emulator
+
+Use `scripts/emulator.sh` only (AVD `quackify`, headless, cgroup-capped; refuses to start under 6 GB free).
+Run `./gradlew --stop` first, then `scripts/emulator.sh start | install | launch | shot /tmp/x.png | stop`.
+Debug package: `com.quackify.app.debug`. Always `stop` when done; do not build and run it together under ~8 GB free.
+The app needs a Spotify login: never use the developer's credentials; only the login screen is testable without one.
+Don't `pkill -f` a pattern that appears in your own command line.
+
 ## Rules
 
 - UI text goes in `strings.xml`; no logic in composables; touch targets at least 48dp.
