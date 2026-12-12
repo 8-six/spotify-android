@@ -190,6 +190,11 @@ class MainActivity : ComponentActivity() {
 
     internal var homeGreeting by mutableStateOf("")
     internal var homeFacet by mutableStateOf("")
+    internal var homeRefreshing by mutableStateOf(false)
+    internal fun refreshHome() {
+        homeRefreshing = true
+        resumeSignal++
+    }
     internal var loading by mutableStateOf(true)
     internal var playHistory by mutableStateOf<List<PlayedTrack>>(emptyList())
     internal var playStats by mutableStateOf(PlayStatsSnapshot())
@@ -564,6 +569,7 @@ class MainActivity : ComponentActivity() {
                             }
                             if (payload.chips.isNotEmpty()) homeChips = payload.chips
                             loading = false
+                            homeRefreshing = false
                             log.i("home feed loaded facet='$homeFacet' sections=${feed.size} " +
                                     "chips=${homeChips.size} signal=$resumeSignal"
                             )

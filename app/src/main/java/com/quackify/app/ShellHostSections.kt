@@ -581,6 +581,8 @@ internal fun MainActivity.ShellAppHostSection(
             homeFacet = homeFacet,
             homeGreeting = homeGreeting,
             homeLoading = loading,
+            homeRefreshing = homeRefreshing,
+            onHomeRefresh = ::refreshHome,
             libraryItems = libraryItems,
             notifications = whatsNew,
             onHomeFacetSelected = { facet -> homeFacet = facet },

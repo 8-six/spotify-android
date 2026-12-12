@@ -3,6 +3,8 @@ package com.quackify.compose.home
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import com.quackify.compose.library.LibraryItem
 import com.quackify.compose.library.LibraryItemType
 import androidx.compose.foundation.combinedClickable
@@ -181,7 +183,7 @@ data class ArtistCardItem(
  * - watchfeedentrypointvideo_card_layout.xml (9:16 portrait video clips preview carousel)
 
  */
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun EncoreHomeScreen(
     onPlaylistClick: (String, String) -> Unit,
@@ -197,6 +199,8 @@ fun EncoreHomeScreen(
     whatsNewCount: Int = 0,
     shelves: List<HomeShelf>? = null,
     loading: Boolean = false,
+    refreshing: Boolean = false,
+    onRefresh: () -> Unit = {},
     quickAccessItems: List<QuickAccessItem>? = null,
     recommendations: List<RecommendationCard>? = null,
     chips: List<HomeChip> = emptyList(),
@@ -301,6 +305,11 @@ fun EncoreHomeScreen(
             .fillMaxSize()
             .background(heroBackdropBrush)
     ) {
+        PullToRefreshBox(
+            isRefreshing = refreshing,
+            onRefresh = onRefresh,
+            modifier = Modifier.fillMaxSize()
+        ) {
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
@@ -476,6 +485,7 @@ fun EncoreHomeScreen(
                     }
                 }
             }
+        }
         }
         }
 
