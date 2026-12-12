@@ -1001,4 +1001,7 @@
     <string name="settings_category_media_quality_subtitle">Qualidade do streaming no Wi-Fi e nos dados móveis</string>
     <string name="settings_category_info_and_support">Informações e suporte</string>
     <string name="settings_category_info_and_support_subtitle">Sobre o Quackify e serviços conectados</string>
+    <string name="settings_search_description">Buscar configurações</string>
+    <string name="home_badge_song">MÚSICA</string>
+    <string name="home_badge_episode">EPISÓDIO</string>
 </resources>

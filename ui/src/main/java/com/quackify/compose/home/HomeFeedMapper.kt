@@ -166,6 +166,8 @@ fun List<TrackItem>.toQuickAccessFallback(
 /** The listening history, newest distinct tracks first, as the home Recently played shelf. */
 fun List<TrackItem>.toRecentlyPlayedShelf(
     title: String,
+    songTag: String = "SONG",
+    episodeTag: String = "EPISODE",
     episodeProgress: (String) -> Float? = { null },
 ): HomeShelf? {
     if (isEmpty()) return null
@@ -179,7 +181,7 @@ fun List<TrackItem>.toRecentlyPlayedShelf(
                 coverColor = FallbackCardColor,
                 uri = track.uri,
                 imageUrl = track.imageUrl,
-                tag = if (track.uri.startsWith("spotify:episode:")) "EPISODE" else "SONG",
+                tag = if (track.uri.startsWith("spotify:episode:")) episodeTag else songTag,
                 progress = if (track.uri.startsWith("spotify:episode:")) {
                     episodeProgress(track.uri)
                 } else null,

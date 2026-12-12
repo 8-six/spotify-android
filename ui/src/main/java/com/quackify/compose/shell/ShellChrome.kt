@@ -30,7 +30,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.res.painterResource
@@ -45,14 +44,6 @@ import com.quackify.compose.theme.EncoreColors
 import com.quackify.compose.theme.EncoreTheme
 import com.quackify.compose.util.rememberIsOffline
 import androidx.compose.ui.res.stringResource
-
-private const val NAV_BAR_TOP_ALPHA = 0.70f
-
-private val NAV_BAR_FADE = Brush.verticalGradient(
-    0.0f to EncoreColors.PureBlack.copy(alpha = NAV_BAR_TOP_ALPHA),
-    0.55f to EncoreColors.PureBlack.copy(alpha = 0.88f),
-    1.0f to EncoreColors.PureBlack
-)
 
 @Composable
 internal fun ShellBottomBar(
@@ -160,7 +151,7 @@ internal fun ShellBottomBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(NAV_BAR_FADE)
+                .background(EncoreColors.Background)
                 .navigationBarsPadding()
                 .height(56.dp),
             verticalAlignment = Alignment.CenterVertically

@@ -42,12 +42,13 @@ import com.quackify.compose.components.EncoreExplicitTag
 import com.quackify.compose.playlist.TrackItem
 import com.quackify.compose.theme.EncoreColors
 import com.quackify.compose.theme.EncoreAppTheme
-import com.quackify.compose.format.formatExactCount
 import com.quackify.compose.theme.EncoreTheme
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import java.text.NumberFormat
+import java.util.Locale
 
 /**
- * - 112dp artwork thumbnail with 8dp rounded corners
  * - Centered title & artist metadata
  * - Quick action row: Add to queue, Play next
  * - Vertical action list (official Spotify order): Save to your library,
@@ -163,15 +164,22 @@ fun TrackOptionsSheet(
                             EncoreExplicitTag(modifier = Modifier.padding(end = 4.dp))
                         }
                         Text(
-                            text = listOfNotNull(
-                                track.artist,
-                                streamCount?.takeIf { it > 0L }
-                                    ?.let { stringResource(R.string.plays_count, formatExactCount(it)) }
-                            ).joinToString(" • "),
+                            text = track.artist,
                             style = EncoreTheme.typography.bodySmall.copy(color = EncoreColors.TextSecondary),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f, fill = false)
+                        )
+                    }
+                    streamCount?.takeIf { it > 0L }?.let { plays ->
+                        Text(
+                            text = stringResource(
+                                R.string.plays_count,
+                                NumberFormat.getNumberInstance(Locale.getDefault()).format(plays)
+                            ),
+                            style = EncoreTheme.typography.bodySmall.copy(color = EncoreColors.TextSecondary),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -187,7 +195,9 @@ fun TrackOptionsSheet(
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier
-                        .clickable(enabled = canAddToQueue) {
+                        .heightIn(min = 48.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .clickable(enabled = canAddToQueue, role = Role.Button) {
                             onDismiss()
                             onAddToQueue()
                         }
@@ -195,15 +205,14 @@ fun TrackOptionsSheet(
                 ) {
                     Icon(
                         painter = painterResource(id = R.drawable.encore_icon_add_to_queue_24),
-                        contentDescription = stringResource(R.string.add_to_queue),
+                        contentDescription = null,
                         tint = if (canAddToQueue) EncoreColors.TextPrimary else EncoreColors.TextPrimary.copy(alpha = 0.4f),
-                        modifier = Modifier.size(28.dp)
+                        modifier = Modifier.size(24.dp)
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = stringResource(R.string.add_to_queue),
                         style = EncoreTheme.typography.bodySmall.copy(
-                            fontSize = 12.sp,
                             color = if (canAddToQueue) EncoreColors.TextSecondary else EncoreColors.TextSecondary.copy(alpha = 0.4f)
                         )
                     )
@@ -213,7 +222,9 @@ fun TrackOptionsSheet(
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier
-                            .clickable(enabled = canAddToQueue) {
+                            .heightIn(min = 48.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .clickable(enabled = canAddToQueue, role = Role.Button) {
                                 onDismiss()
                                 onPlayNext()
                             }
@@ -221,15 +232,14 @@ fun TrackOptionsSheet(
                     ) {
                         Icon(
                             painter = painterResource(id = R.drawable.encore_icon_play_next_24),
-                            contentDescription = stringResource(R.string.play_next),
+                            contentDescription = null,
                             tint = if (canAddToQueue) EncoreColors.TextPrimary else EncoreColors.TextPrimary.copy(alpha = 0.4f),
-                            modifier = Modifier.size(28.dp)
+                            modifier = Modifier.size(24.dp)
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             text = stringResource(R.string.play_next),
                             style = EncoreTheme.typography.bodySmall.copy(
-                                fontSize = 12.sp,
                                 color = if (canAddToQueue) EncoreColors.TextSecondary else EncoreColors.TextSecondary.copy(alpha = 0.4f)
                             )
                         )

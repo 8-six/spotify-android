@@ -154,6 +154,7 @@ fun EncoreMiniPlayer(
             .padding(horizontal = EncoreControlSizes.FloatingPlayerMargin)
             .shadow(elevation = 8.dp, shape = RoundedCornerShape(EncoreCornerRadii.Larger2))
             .clip(RoundedCornerShape(EncoreCornerRadii.Larger2))
+            .background(EncoreColors.Background)
             .background(dynamicTint)
             .miniMeshShimmer(
                 palette = meshPalette,

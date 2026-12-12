@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
@@ -45,6 +46,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -381,7 +383,8 @@ fun EncoreAlbumScreen(
 
                         Row(
                             modifier = Modifier
-                                .clickable { onArtistClick(artistName) }
+                                .heightIn(min = 48.dp)
+                                .clickable(role = Role.Button) { onArtistClick(artistName) }
                                 .padding(horizontal = 16.dp, vertical = 2.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -395,7 +398,7 @@ fun EncoreAlbumScreen(
                                 if (!artistImageUrl.isNullOrBlank()) {
                                     EncoreArtworkImage(
                                         imageUrl = artistImageUrl,
-                                        contentDescription = artistName,
+                                        contentDescription = null,
                                         modifier = Modifier
                                             .fillMaxSize()
                                             .clip(CircleShape),
@@ -540,13 +543,6 @@ fun EncoreAlbumScreen(
                                 .padding(horizontal = 16.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.encore_icon_album_24),
-                                contentDescription = null,
-                                tint = EncoreColors.TextSecondary,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = stringResource(R.string.disc_number, disc.discNumber),
                                 style = EncoreTheme.typography.titleSmall.copy(
@@ -792,15 +788,15 @@ fun EncoreAlbumScreen(
             }
 
             Box(
-                modifier = Modifier.size(38.dp),
+                modifier = Modifier.size(48.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Box(
                     modifier = Modifier
-                        .size(38.dp)
+                        .size(40.dp)
                         .clip(CircleShape)
                         .background(Color.Black.copy(alpha = circleBtnAlpha * topBarThreeDotsAlpha))
-                        .clickable(onClick = onAlbumOptionsClick)
+                        .clickable(role = Role.Button, onClick = onAlbumOptionsClick)
                         .graphicsLayer { alpha = topBarThreeDotsAlpha },
                     contentAlignment = Alignment.Center
                 ) {
@@ -883,7 +879,7 @@ private fun AlbumTrackRow(
                         fontWeight = FontWeight.Normal,
                         color = when {
                             isPlaying -> EncoreColors.Green
-                            isBanned -> EncoreColors.TextSecondary.copy(alpha = 0.55f)
+                            isBanned -> EncoreColors.TextSecondary
                             else -> EncoreColors.TextPrimary
                         }
                     ),
@@ -903,8 +899,7 @@ private fun AlbumTrackRow(
                         text = track.artist,
                         style = EncoreTheme.typography.bodySmall.copy(
                             fontSize = 14.sp,
-                            color = EncoreColors.TextSecondary.takeIf { !isBanned }
-                                ?: EncoreColors.TextSecondary.copy(alpha = 0.55f)
+                            color = EncoreColors.TextSecondary
                         ),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis

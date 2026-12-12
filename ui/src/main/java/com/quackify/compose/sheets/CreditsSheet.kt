@@ -16,7 +16,9 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ButtonDefaults
@@ -165,7 +167,7 @@ fun CreditsSheet(
                                     .heightIn(min = 48.dp)
                                     .then(
                                         if (opens) {
-                                            Modifier.clickable { onArtistClick(person.uri, person.name) }
+                                            Modifier.clickable(role = Role.Button) { onArtistClick(person.uri, person.name) }
                                         } else {
                                             Modifier
                                         }
@@ -195,7 +197,7 @@ fun CreditsSheet(
 
                     if (credits.sources.isNotEmpty()) {
                         Spacer(modifier = Modifier.height(EncoreSpacers.Looser))
-                        HorizontalDivider(color = EncoreColors.PureBlack.copy(alpha = 0.5f), thickness = 1.dp)
+                        HorizontalDivider(color = EncoreColors.Divider, thickness = 1.dp)
                         Spacer(modifier = Modifier.height(EncoreSpacers.Base))
                         Text(
                             text = stringResource(R.string.sources),
@@ -225,7 +227,7 @@ fun CreditsSheet(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(50),
+                    shape = CircleShape,
                     border = BorderStroke(1.dp, EncoreColors.Divider),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = EncoreColors.TextPrimary)
                 ) {

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -66,7 +65,7 @@ import com.quackify.compose.theme.EncoreTheme
 import androidx.compose.ui.res.stringResource
 
 /**
- * - stringResource(R.string.now_playing) item with animated Encore equalizer indicator
+ * - stringResource(R.string.now_playing) item
  * - one flat upcoming list (queued rows then context rows) where every row drags
  * - "Next from: [Context]" header for the whole upcoming list
  */
@@ -163,7 +162,7 @@ fun EncoreQueueSheet(
                     style = EncoreTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
                 )
 
-                Spacer(modifier = Modifier.size(40.dp))
+                Spacer(modifier = Modifier.size(48.dp))
             }
 
             LazyColumn(
@@ -258,7 +257,7 @@ fun EncoreQueueSheet(
                                     .zIndex(10f)
                                     .graphicsLayer {
                                         translationY = reorderState.draggedDistance.value
-                                        shadowElevation = 16f
+                                        shadowElevation = 12.dp.toPx()
                                     }
                             } else {
                                 Modifier.animateItem()
@@ -392,7 +391,7 @@ private fun QueueTrackRow(
         EncoreArtworkImage(
             imageUrl = track.imageUrl,
             contentDescription = track.title,
-            modifier = Modifier.size(44.dp),
+            modifier = Modifier.size(48.dp),
             cornerRadius = EncoreCornerRadii.Base
         )
 
@@ -402,7 +401,7 @@ private fun QueueTrackRow(
             Text(
                 text = track.title,
                 style = EncoreTheme.typography.bodyMediumBold.copy(
-                    color = if (isBanned) EncoreColors.TextSecondary.copy(alpha = 0.55f)
+                    color = if (isBanned) EncoreColors.TextSecondary
                     else EncoreColors.TextPrimary
                 ),
                 maxLines = 1,
@@ -426,8 +425,7 @@ private fun QueueTrackRow(
                 Text(
                     text = track.artist,
                     style = EncoreTheme.typography.bodySmall.copy(
-                        color = EncoreColors.TextSecondary.takeIf { !isBanned }
-                            ?: EncoreColors.TextSecondary.copy(alpha = 0.55f)
+                        color = EncoreColors.TextSecondary
                     ),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis

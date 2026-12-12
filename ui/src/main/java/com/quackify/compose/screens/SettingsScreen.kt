@@ -13,6 +13,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
@@ -25,6 +26,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -76,6 +78,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -549,11 +554,14 @@ fun SettingsScreen(
                 tint = EncoreColors.TextPrimary
             )
             if (settingsSearchOpen) {
+                val settingsSearchDescription = stringResource(R.string.settings_search_description)
                 BasicTextField(
                     value = settingsSearchQuery,
                     onValueChange = { settingsSearchQuery = it },
                     modifier = Modifier
                         .weight(1f)
+                        .heightIn(min = 48.dp)
+                        .semantics { contentDescription = settingsSearchDescription }
                         .focusRequester(settingsSearchFocusRequester),
                     textStyle = EncoreTheme.typography.bodyMedium.copy(color = EncoreColors.TextPrimary),
                     cursorBrush = SolidColor(EncoreColors.Green),
@@ -594,6 +602,14 @@ fun SettingsScreen(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
+                )
+            }
+            if (settingsSearchOpen && settingsSearchQuery.isNotEmpty()) {
+                EncoreIconButton(
+                    iconRes = R.drawable.encore_icon_x_24,
+                    contentDescription = stringResource(R.string.clear_search),
+                    onClick = { settingsSearchQuery = "" },
+                    tint = EncoreColors.TextPrimary
                 )
             }
             EncoreIconButton(
@@ -2024,7 +2040,8 @@ private fun SpDcUncheckedConfirmDialog(
                         modifier = Modifier
                             .clip(RoundedCornerShape(24.dp))
                             .clickable(onClick = onDismiss)
-                            .padding(horizontal = 28.dp, vertical = 12.dp),
+                            .heightIn(min = 48.dp)
+                            .padding(horizontal = 24.dp, vertical = 12.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
@@ -2042,7 +2059,8 @@ private fun SpDcUncheckedConfirmDialog(
                             .clip(RoundedCornerShape(24.dp))
                             .background(EncoreColors.Green)
                             .clickable(onClick = onConfirm)
-                            .padding(horizontal = 32.dp, vertical = 12.dp),
+                            .heightIn(min = 48.dp)
+                            .padding(horizontal = 24.dp, vertical = 12.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
@@ -2338,7 +2356,8 @@ private fun SpDcDialogPill(
             .clip(RoundedCornerShape(24.dp))
             .background(background)
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 28.dp, vertical = 12.dp),
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 24.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
@@ -2641,6 +2660,8 @@ private fun SettingsToggleRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .semantics(mergeDescendants = true) {}
+            .toggleable(value = isChecked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
             .padding(vertical = 10.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
@@ -2670,7 +2691,7 @@ private fun SettingsToggleRow(
         Switch(
             checked = isChecked,
             enabled = enabled,
-            onCheckedChange = onCheckedChange,
+            onCheckedChange = null,
             colors = SwitchDefaults.colors(
                 checkedThumbColor = Color.White,
                 checkedTrackColor = EncoreColors.Green,

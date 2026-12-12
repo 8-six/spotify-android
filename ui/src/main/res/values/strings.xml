@@ -1026,4 +1026,7 @@
     <string name="settings_category_media_quality_subtitle">Wi-Fi and mobile streaming quality</string>
     <string name="settings_category_info_and_support">Info &amp; support</string>
     <string name="settings_category_info_and_support_subtitle">About Quackify and connected services</string>
+    <string name="settings_search_description">Search settings</string>
+    <string name="home_badge_song">SONG</string>
+    <string name="home_badge_episode">EPISODE</string>
 </resources>
