@@ -3317,7 +3317,15 @@ private fun NowPlayingSeekBarSection(
     minimal: Boolean = false,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier = modifier.fillMaxWidth()) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.40f))
+                )
+            )
+    ) {
         EncoreSeekBar(
             progress = progress,
             durationMs = durationMs,
@@ -3339,17 +3347,15 @@ private fun NowPlayingSeekBarSection(
         ) {
             Text(
                 text = formatTime(currentPositionMs),
-                style = EncoreTheme.typography.marginal.copy(
-                    fontSize = 12.sp,
-                    color = Color.White.copy(alpha = if (minimal) 0.45f else 0.70f),
+                style = EncoreTheme.typography.bodySmall.copy(
+                    color = EncoreColors.TextPrimary,
                     fontFeatureSettings = "tnum"
                 )
             )
             Text(
                 text = formatTime(durationMs),
-                style = EncoreTheme.typography.marginal.copy(
-                    fontSize = 12.sp,
-                    color = Color.White.copy(alpha = if (minimal) 0.45f else 0.70f),
+                style = EncoreTheme.typography.bodySmall.copy(
+                    color = EncoreColors.TextPrimary,
                     fontFeatureSettings = "tnum"
                 )
             )
@@ -3383,6 +3389,11 @@ private fun EpisodeControlsRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.40f))
+                )
+            )
             .padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
@@ -3513,6 +3524,11 @@ private fun NowPlayingControlsRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.40f))
+                )
+            )
             .padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
@@ -4512,7 +4528,15 @@ private fun TabletSeekSection(
     minimal: Boolean = false,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier = modifier.fillMaxWidth()) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.40f))
+                )
+            )
+    ) {
         EncoreSeekBar(
             progress = progress,
             durationMs = durationMs,
@@ -4530,17 +4554,15 @@ private fun TabletSeekSection(
         ) {
             Text(
                 text = formatTime(currentPositionMs),
-                style = EncoreTheme.typography.marginal.copy(
-                    fontSize = 12.sp,
-                    color = Color.White.copy(alpha = if (minimal) 0.45f else 0.70f),
+                style = EncoreTheme.typography.bodySmall.copy(
+                    color = EncoreColors.TextPrimary,
                     fontFeatureSettings = "tnum"
                 )
             )
             Text(
                 text = formatTime(durationMs),
-                style = EncoreTheme.typography.marginal.copy(
-                    fontSize = 12.sp,
-                    color = Color.White.copy(alpha = if (minimal) 0.45f else 0.70f),
+                style = EncoreTheme.typography.bodySmall.copy(
+                    color = EncoreColors.TextPrimary,
                     fontFeatureSettings = "tnum"
                 )
             )
@@ -4563,7 +4585,14 @@ private fun TabletTransportControls(
     onSkipNextClick: () -> Unit,
     onRepeatClick: () -> Unit
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        modifier = Modifier.background(
+            Brush.verticalGradient(
+                colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.40f))
+            )
+        ),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
         EncoreSmartShuffleButton(
             mode = shuffleMode,
             onClick = onShuffleClick,
@@ -4949,6 +4978,8 @@ private fun NowPlayingAboutArtistCard(
     Box(
         modifier = modifier
             .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(bottom = 16.dp)
             .padding(horizontal = 16.dp)
             .clip(RoundedCornerShape(EncoreCornerRadii.Larger3))
             .background(EncoreColors.Card)

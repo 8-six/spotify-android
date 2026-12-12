@@ -438,6 +438,7 @@ private fun MiniSeekLine(
         modifier = modifier
             .fillMaxWidth()
             .height(18.dp)
+            .clip(RoundedCornerShape(EncoreCornerRadii.Larger2))
             .pointerInput(onSeekFraction != null) {
                 if (onSeekFraction == null) return@pointerInput
                 awaitEachGesture {

@@ -134,10 +134,9 @@ fun EncoreConnectDeviceSheet(
         onDismissRequest = onDismissRequest,
         properties = BackNotDismissSheet,
         sheetState = sheetState,
-        containerColor = EncoreColors.Background,
+        containerColor = EncoreColors.Sheet,
         contentColor = EncoreColors.TextPrimary,
-        shape = RoundedCornerShape(topStart = EncoreCornerRadii.Larger3, topEnd = EncoreCornerRadii.Larger3),
-        dragHandle = null,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         modifier = modifier
     ) {
         BackHandler {

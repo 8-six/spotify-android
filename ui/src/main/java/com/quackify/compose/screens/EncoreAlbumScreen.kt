@@ -47,6 +47,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -78,12 +79,12 @@ import com.quackify.compose.components.rememberSmoothColor
 import com.quackify.compose.components.ShimmerBlock
 import com.quackify.compose.components.ShimmerHost
 import com.quackify.compose.theme.EncoreAnimation
-import com.quackify.compose.theme.rememberAnimationsEnabled
 import com.quackify.compose.format.formatCollectionDuration
 import com.quackify.backend.model.collectionDuration
 import com.quackify.compose.downloads.TrackDownloads
 import com.quackify.compose.playlist.TrackItem
 import com.quackify.compose.theme.EncoreColors
+import com.quackify.compose.theme.EncoreCornerRadii
 import com.quackify.compose.theme.EncoreAppTheme
 import com.quackify.compose.theme.EncoreTheme
 import com.quackify.compose.theme.rememberBottomPadding
@@ -185,7 +186,7 @@ fun EncoreAlbumScreen(
     val toolbarHeight = 54.dp
     val toolbarBottom = statusBarTop + toolbarHeight
     val toolbarBottomPx = with(density) { toolbarBottom.toPx() }
-    val playButtonSize = 52.dp
+    val playButtonSize = 56.dp
     val playButtonHalf = 26.dp
     val pinnedTop = toolbarBottom - playButtonHalf
     val pinnedTopPx = with(density) { pinnedTop.toPx() }
@@ -265,22 +266,6 @@ fun EncoreAlbumScreen(
         }
     }
 
-    val shrinkFraction by remember {
-        derivedStateOf {
-            (scrollPx / with(density) { 200.dp.toPx() }).coerceIn(0f, 1f)
-        }
-    }
-    val animationsEnabled = rememberAnimationsEnabled()
-    val effectiveShrinkFraction by remember(animationsEnabled) {
-        derivedStateOf { if (animationsEnabled) shrinkFraction else 0f }
-    }
-    val artworkSize by remember(animationsEnabled) {
-        derivedStateOf { 240.dp - (50.dp * effectiveShrinkFraction) }
-    }
-    val artworkAlpha by remember(animationsEnabled) {
-        derivedStateOf { (1f - (effectiveShrinkFraction * 0.35f)).coerceIn(0f, 1f) }
-    }
-
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -343,13 +328,9 @@ fun EncoreAlbumScreen(
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(artworkSize)
-                                    .graphicsLayer {
-                                        alpha = artworkAlpha
-                                    }
-                                    .shadow(elevation = (14 * (1f - effectiveShrinkFraction)).dp, shape = RoundedCornerShape(4.dp))
-                                    .clip(RoundedCornerShape(4.dp))
-                                    .background(smoothCoverColor.copy(alpha = 0.9f)),
+                                    .size(240.dp)
+                                    .clip(RoundedCornerShape(EncoreCornerRadii.Larger2))
+                                    .background(Color.Transparent),
                                 contentAlignment = Alignment.Center
                             ) {
                                 if (!coverUrl.isNullOrBlank()) {
@@ -357,7 +338,8 @@ fun EncoreAlbumScreen(
                                         imageUrl = coverUrl,
                                         contentDescription = albumTitle,
                                         modifier = Modifier.fillMaxSize(),
-                                        cornerRadius = 4.dp
+                                        cornerRadius = EncoreCornerRadii.Larger2,
+                                        contentScale = ContentScale.Crop
                                     )
                                 } else {
                                     Icon(
@@ -444,7 +426,7 @@ fun EncoreAlbumScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 16.dp),
+                                .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
@@ -470,7 +452,7 @@ fun EncoreAlbumScreen(
                                             TrackDownloads.enqueue(downloadContext, leading)
                                         }
                                     },
-                                    tint = if (isDownloaded) EncoreColors.Green else EncoreColors.TextSecondary,
+                                    tint = if (isDownloaded) EncoreColors.Green else EncoreColors.TextPrimary,
                                     iconSize = 24.dp
                                 )
 
@@ -479,7 +461,7 @@ fun EncoreAlbumScreen(
                                         iconRes = R.drawable.encore_icon_share_android_24,
                                         contentDescription = stringResource(R.string.share),
                                         onClick = onShareClick,
-                                        tint = EncoreColors.TextSecondary,
+                                        tint = EncoreColors.TextPrimary,
                                         iconSize = 24.dp
                                     )
                                 } else {
@@ -487,7 +469,7 @@ fun EncoreAlbumScreen(
                                         iconRes = R.drawable.encore_icon_more_android_24,
                                         contentDescription = stringResource(R.string.album_options),
                                         onClick = onAlbumOptionsClick,
-                                        tint = EncoreColors.TextSecondary,
+                                        tint = EncoreColors.TextPrimary,
                                         iconSize = 24.dp
                                     )
                                 }
@@ -505,7 +487,7 @@ fun EncoreAlbumScreen(
                                     },
                                     contentDescription = stringResource(R.string.shuffle),
                                     onClick = onShuffleClick,
-                                    tint = if (shuffleActive) EncoreColors.Green else EncoreColors.TextSecondary,
+                                    tint = if (shuffleActive) EncoreColors.Green else EncoreColors.TextPrimary,
                                     iconSize = 24.dp
                                 )
 
@@ -533,8 +515,6 @@ fun EncoreAlbumScreen(
                                 }
                             }
                         }
-
-                        Spacer(modifier = Modifier.height(14.dp))
                     }
                 }
             }
@@ -866,7 +846,7 @@ private fun AlbumTrackRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(56.dp)
+                .heightIn(min = 56.dp)
                 .combinedClickable(
                     enabled = !isBanned,
                     onClick = onClick,
@@ -908,7 +888,6 @@ private fun AlbumTrackRow(
                     Text(
                         text = track.artist,
                         style = EncoreTheme.typography.bodySmall.copy(
-                            fontSize = 14.sp,
                             color = EncoreColors.TextSecondary
                         ),
                         maxLines = 1,
@@ -923,7 +902,7 @@ private fun AlbumTrackRow(
                     contentDescription = stringResource(R.string.remove_from_your_library),
                     onClick = onLikeToggle,
                     tint = Color.Unspecified,
-                    iconSize = 20.dp
+                    iconSize = 24.dp
                 )
             }
 
@@ -933,7 +912,7 @@ private fun AlbumTrackRow(
                 onClick = onMoreClick,
                 tint = EncoreColors.TextSecondary,
                 size = 36.dp,
-                iconSize = 20.dp
+                iconSize = 24.dp
             )
         }
     }

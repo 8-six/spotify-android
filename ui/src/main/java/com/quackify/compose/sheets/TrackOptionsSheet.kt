@@ -28,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
@@ -118,26 +119,22 @@ fun TrackOptionsSheet(
         onDismissRequest = onDismiss,
         properties = BackNotDismissSheet,
         sheetState = sheetState,
-        containerColor = Color(0xFF242424),
-        dragHandle = {
-            Box(
-                modifier = Modifier
-                    .padding(vertical = 10.dp)
-                    .size(width = 36.dp, height = 4.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(Color.White.copy(alpha = 0.3f))
-            )
-        },
+        containerColor = EncoreColors.Sheet,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         modifier = modifier
     ) {
         BackHandler { onDismiss() }
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(max = LocalConfiguration.current.screenHeightDp.dp * 0.85f)
+                .navigationBarsPadding()
+        ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
-                .navigationBarsPadding(),
+                .padding(horizontal = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             // Official layout: a compact row, small cover then title over artist.
@@ -401,7 +398,7 @@ fun TrackOptionsSheet(
             if (!isEpisode) {
                 ContextMenuRowItem(
                     title = stringResource(R.string.view_song_credits),
-                    iconRes = R.drawable.encore_icon_user_24,
+                    iconRes = R.drawable.encore_icon_list_view_24,
                     onClick = {
                         onDismiss()
                         onShowCredits()
@@ -513,6 +510,29 @@ fun TrackOptionsSheet(
             }
 
             Spacer(modifier = Modifier.height(16.dp))
+        }
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .height(24.dp)
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(EncoreColors.Sheet, Color.Transparent)
+                    )
+                )
+        )
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .height(24.dp)
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(Color.Transparent, EncoreColors.Sheet)
+                    )
+                )
+        )
         }
     }
 }

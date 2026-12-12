@@ -10,7 +10,7 @@ readonly AVD="${EMULATOR_AVD:-quackify}"
 readonly PKG="com.quackify.app.debug"
 readonly MIN_AVAILABLE_MB=6000 # refuse to start below this
 readonly STOP_AVAILABLE_MB=3000 # kill the emulator during boot below this
-readonly CGROUP_LIMIT="5G"     # 3.5G is too small for a 2 GB guest with software rendering
+readonly CGROUP_LIMIT="8G"     # swiftshader crashed (qemu core dump) on image-heavy screens; angle_indirect is stable
 readonly LOG="/tmp/emulator-${AVD}.log"
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -44,7 +44,7 @@ cmd_start() {
   if [[ -n "${EMULATOR_WINDOW:-}" ]]; then window_flag=""; fi
   setsid nohup systemd-run --user --scope -p "MemoryMax=${CGROUP_LIMIT}" -p MemorySwapMax=0 \
     nice -n 10 "$ANDROID_HOME/emulator/emulator" -avd "$AVD" $window_flag -no-audio -no-boot-anim \
-    -gpu swiftshader_indirect -no-snapshot -memory 2048 -cores 2 > "$LOG" 2>&1 &
+    -gpu angle_indirect -no-snapshot -memory 2048 -cores 2 > "$LOG" 2>&1 &
   local i
   for i in $(seq 1 60); do
     if (( $(available_mb) < STOP_AVAILABLE_MB )); then

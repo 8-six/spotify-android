@@ -37,6 +37,7 @@ object EncoreColors {
 
     val Card = Color(0xFF282828)            // gray_15: Floating mini-player, elevated cards
     val CardElevated = Color(0xFF333333)    // gray_20: Dialogs, sheets, bottom navigation
+    val Sheet = Color(0xFF242424)           // Bottom-sheet surface (Track/Credits/Connect)
     val Divider = Color(0xFF535353)         // gray_30: Subtle separators, outlines
     val Outline = Color(0x33FFFFFF)         // 20% white outline
 

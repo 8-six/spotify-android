@@ -20,6 +20,8 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
+import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -76,6 +78,7 @@ import com.quackify.compose.R
 import com.quackify.compose.format.parseHexColor
 import com.quackify.compose.theme.EncoreAnimation
 import com.quackify.compose.theme.EncoreColors
+import com.quackify.compose.theme.rememberAnimationsEnabled
 import com.quackify.compose.downloads.ThinDownloadBar
 import com.quackify.compose.theme.EncoreTheme
 import androidx.compose.ui.res.stringResource
@@ -121,8 +124,10 @@ fun EncorePlayButton(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
+    val animationsEnabled = rememberAnimationsEnabled()
+    val isFocused by interactionSource.collectIsFocusedAsState()
     val scale by animateFloatAsState(
-        targetValue = if (isPressed) EncoreAnimation.PressedScale else EncoreAnimation.DefaultScale,
+        targetValue = if (isPressed && animationsEnabled) EncoreAnimation.PressedScale else EncoreAnimation.DefaultScale,
         animationSpec = tween(
             durationMillis = EncoreAnimation.ButtonDuration,
             easing = EncoreAnimation.ButtonInterpolator
@@ -200,6 +205,7 @@ fun EncorePlayButton(
                 .shadow(elevation = 8.dp, shape = CircleShape)
                 .clip(CircleShape)
                 .background(effectiveBackground)
+                .then(if (isFocused) Modifier.border(3.dp, EncoreColors.Green, CircleShape) else Modifier)
                 .then(
                     when {
                         holdable -> Modifier
@@ -314,7 +320,7 @@ fun EncorePlayButton(
         // leans in.
         if (onLongClick != null && !isLoading) {
             val badgeScale by animateFloatAsState(
-                targetValue = if (isPressed) 1.15f else 1f,
+                targetValue = if (isPressed && animationsEnabled) 1.15f else 1f,
                 animationSpec = tween(
                     durationMillis = EncoreAnimation.ButtonDuration,
                     easing = EncoreAnimation.ButtonInterpolator
@@ -361,8 +367,10 @@ fun EncoreIconButton(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
+    val animationsEnabled = rememberAnimationsEnabled()
+    val isFocused by interactionSource.collectIsFocusedAsState()
     val scale by animateFloatAsState(
-        targetValue = if (isPressed) EncoreAnimation.PressedScale else EncoreAnimation.DefaultScale,
+        targetValue = if (isPressed && animationsEnabled) EncoreAnimation.PressedScale else EncoreAnimation.DefaultScale,
         animationSpec = tween(
             durationMillis = EncoreAnimation.ButtonDuration,
             easing = EncoreAnimation.ButtonInterpolator
@@ -385,7 +393,8 @@ fun EncoreIconButton(
                 interactionSource = interactionSource,
                 indication = ripple(color = effectiveTint),
                 onClick = onClick
-            ),
+            )
+            .then(if (isFocused) Modifier.border(3.dp, EncoreColors.Green, CircleShape) else Modifier),
         contentAlignment = Alignment.Center
     ) {
         if (isLoading) {
@@ -765,7 +774,7 @@ fun EncoreSmartShuffleButton(
     val tint = when {
         !enabled -> EncoreColors.TextDisabled
         isActive -> EncoreColors.Green
-        else -> EncoreColors.TextSecondary
+        else -> Color.White
     }
 
     Box(
@@ -838,7 +847,7 @@ fun EncoreRepeatButton(
     val tint = when {
         !enabled -> EncoreColors.TextDisabled
         isActive -> EncoreColors.Green
-        else -> EncoreColors.TextSecondary
+        else -> Color.White
     }
 
     Box(
