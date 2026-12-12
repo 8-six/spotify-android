@@ -392,6 +392,8 @@ fun EncoreNowPlayingScreen(
     modifier: Modifier = Modifier,
     onBanClick: (() -> Unit)? = null,
     contextHeaderTitle: String? = null,
+    // Playback context URI (spotify:…); blank falls back to contextHeaderTitle. Wiring: ShellNowPlaying/ShellPlayerLayer pass playbackState.contextUri.
+    contextUri: String = "",
     isExplicit: Boolean = false,
     isEnhancedTrack: Boolean = false,
     shuffleMode: ShuffleMode = if (isShuffle) ShuffleMode.SHUFFLE else ShuffleMode.OFF,
@@ -991,14 +993,13 @@ fun EncoreNowPlayingScreen(
                     if (isTabletFullscreen) {
                         Brush.horizontalGradient(
                             0.0f to animatedDominantColor,
-                            0.55f to lerp(animatedDominantColor, Color(0xFF121212), 0.45f),
+                            0.85f to animatedDominantColor,
                             1.0f to Color(0xFF121212)
                         )
                     } else {
                         Brush.verticalGradient(
                             0.0f to animatedDominantColor,
-                            0.45f to lerp(animatedDominantColor, Color(0xFF121212), 0.35f),
-                            0.80f to lerp(animatedDominantColor, Color(0xFF121212), 0.75f),
+                            0.85f to animatedDominantColor,
                             1.0f to Color(0xFF121212)
                         )
                     }
@@ -1056,8 +1057,18 @@ fun EncoreNowPlayingScreen(
         CompositionLocalProvider(
             LocalOverscrollFactory provides null
         ) {
-            val resolvedContextTitle = contextHeaderTitle ?: when {
-                albumOrPlaylistContext.isBlank() || albumOrPlaylistContext.equals("Recommended for you", ignoreCase = true) -> stringResource(R.string.recommended_for_you)
+            val resolvedContextTitle = when {
+                contextUri.startsWith("spotify:album:") -> stringResource(R.string.playing_from_album)
+                contextUri.startsWith("spotify:artist:") -> stringResource(R.string.playing_from_artist)
+                contextUri.startsWith("spotify:search:") -> stringResource(R.string.playing_from_search)
+                contextUri.startsWith("spotify:show:") -> stringResource(R.string.playing_from_show)
+                contextUri.startsWith("spotify:playlist:") -> stringResource(R.string.playing_from_playlist)
+                contextUri.startsWith("spotify:collection:") ||
+                    (contextUri.startsWith("spotify:user:") && contextUri.endsWith(":collection")) ->
+                    stringResource(R.string.playing_from_liked_songs)
+                !contextHeaderTitle.isNullOrBlank() -> contextHeaderTitle
+                albumOrPlaylistContext.isBlank() || albumOrPlaylistContext.equals("Recommended for you", ignoreCase = true) ->
+                    stringResource(R.string.recommended_for_you)
                 else -> stringResource(R.string.playing_from_playlist)
             }
             val hasSubtitle = albumOrPlaylistContext.isNotBlank() && !albumOrPlaylistContext.equals("Recommended for you", ignoreCase = true)
@@ -3571,29 +3582,14 @@ private fun NowPlayingFooterRow(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            modifier = Modifier
-                .clip(CircleShape)
-                .clickable(onClick = onDeviceClick)
-                .padding(vertical = EncoreSpacers.Tighter4, horizontal = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            EncoreIconButton(
-                iconRes = R.drawable.encore_icon_devices_24,
-                contentDescription = stringResource(R.string.connected_devices),
-                onClick = onDeviceClick,
-                tint = if (connectedDeviceName.isNotBlank()) EncoreColors.Green else EncoreColors.TextPrimary,
-                size = 32.dp,
-                iconSize = 20.dp
-            )
-            if (connectedDeviceName.isNotBlank()) {
-                Text(
-                    text = connectedDeviceName,
-                    style = EncoreTheme.typography.bodySmallBold.copy(color = EncoreColors.Green),
-                    modifier = Modifier.padding(start = 2.dp)
-                )
-            }
-        }
+        EncoreIconButton(
+            iconRes = R.drawable.encore_icon_devices_24,
+            contentDescription = stringResource(R.string.connected_devices),
+            onClick = onDeviceClick,
+            tint = if (connectedDeviceName.isNotBlank()) EncoreColors.Green else EncoreColors.TextPrimary,
+            size = 48.dp,
+            iconSize = 20.dp
+        )
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             EncoreIconButton(

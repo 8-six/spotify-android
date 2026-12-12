@@ -314,6 +314,7 @@ private fun NowPlayingScreenLayer(
         title = env.playerIdentity.title,
         artist = env.playerIdentity.artist,
         contextHeader = contextHeader,
+        contextUri = playbackState?.contextUri.orEmpty(),
         contextSub = contextSub,
         isPlaying = env.isPlaying,
         isBuffering = env.isBuffering,

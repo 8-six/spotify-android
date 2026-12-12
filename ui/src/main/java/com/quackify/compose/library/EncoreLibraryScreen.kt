@@ -86,6 +86,46 @@ data class LibraryItem(
     val coverGradient: List<Color> = listOf(Color(0xFF2E77D0), Color(0xFF1E3264))
 )
 
+/** Sub-filters under the Playlists chip (Spotify reference 2-06/2-07). */
+enum class PlaylistSubFilter { ALL, CREATED_BY_YOU, RECOMMENDED_BY_SPOTIFY }
+
+enum class PlaylistOrigin { CREATED_BY_YOU, RECOMMENDED_BY_SPOTIFY }
+
+/**
+ * Where a playlist came from, from data the row already carries: the library
+ * page writes the owner into the subtitle as "Playlist • <owner>"
+ * (LibraryPageSource), so the segment after the bullet is the owner name.
+ * Own playlists name the signed-in user; Spotify mixes name Spotify.
+ * Liked Songs is a pseudo-playlist whose subtitle carries a song count
+ * instead of an owner; it is the user's own collection. Anything else
+ * (another creator, folders, the local-files shelf) is neither.
+ */
+fun playlistOrigin(item: LibraryItem, userDisplayName: String): PlaylistOrigin? {
+    if (item.type != LibraryItemType.PLAYLIST) return null
+    val owner = item.subtitle.substringAfter('•', item.subtitle).trim()
+    return when {
+        owner.equals("Spotify", ignoreCase = true) -> PlaylistOrigin.RECOMMENDED_BY_SPOTIFY
+        owner.endsWith("songs", ignoreCase = true) -> PlaylistOrigin.CREATED_BY_YOU
+        userDisplayName.isNotBlank() && owner.equals(userDisplayName.trim(), ignoreCase = true) ->
+            PlaylistOrigin.CREATED_BY_YOU
+        else -> null
+    }
+}
+
+fun matchesPlaylistSubFilter(
+    item: LibraryItem,
+    subFilter: PlaylistSubFilter,
+    userDisplayName: String
+): Boolean {
+    if (subFilter == PlaylistSubFilter.ALL) return true
+    val origin = playlistOrigin(item, userDisplayName)
+    return when (subFilter) {
+        PlaylistSubFilter.CREATED_BY_YOU -> origin == PlaylistOrigin.CREATED_BY_YOU
+        PlaylistSubFilter.RECOMMENDED_BY_SPOTIFY -> origin == PlaylistOrigin.RECOMMENDED_BY_SPOTIFY
+        PlaylistSubFilter.ALL -> true
+    }
+}
+
 /**
  * - Profile avatar shortcut
  * - In-library search filter
@@ -125,6 +165,7 @@ fun EncoreLibraryScreen(
     modifier: Modifier = Modifier
 ) {
     var selectedFilter by remember { mutableStateOf<String?>(null) }
+    var playlistSubFilter by remember { mutableStateOf(PlaylistSubFilter.ALL) }
     // One shared, persisted flag: the tab and every folder pane read the same
     // object, so the view survives switching tabs, leaving the screen and
     // restarting the app.
@@ -164,7 +205,7 @@ fun EncoreLibraryScreen(
     val allLibraryItems = remember(items, isFolder, localFilesItem) {
         if (isFolder) items.orEmpty() else listOf(localFilesItem) + items.orEmpty()
     }
-    val filteredItems = remember(allLibraryItems, selectedFilter, searchFilterText, currentSort, sortDirection) {
+    val filteredItems = remember(allLibraryItems, selectedFilter, playlistSubFilter, userDisplayName, searchFilterText, currentSort, sortDirection) {
         var result = allLibraryItems.filter { item ->
             val matchesFilter = when (selectedFilter) {
                 "Playlists" -> item.type == LibraryItemType.PLAYLIST || item.type == LibraryItemType.FOLDER
@@ -177,7 +218,8 @@ fun EncoreLibraryScreen(
             val matchesSearch = searchFilterText.isBlank() ||
                     item.title.contains(searchFilterText, ignoreCase = true) ||
                     item.subtitle.contains(searchFilterText, ignoreCase = true)
-            matchesFilter && matchesSearch
+            matchesFilter && matchesSearch &&
+                    matchesPlaylistSubFilter(item, playlistSubFilter, userDisplayName)
         }
 
         result = when (currentSort) {
@@ -410,9 +452,61 @@ fun EncoreLibraryScreen(
                             text = filterLabel,
                             isSelected = isSelected,
                             onClick = {
-                                selectedFilter = if (isSelected) null else filterKey
+                                val newFilter = if (isSelected) null else filterKey
+                                selectedFilter = newFilter
+                                if (newFilter != "Playlists") {
+                                    playlistSubFilter = PlaylistSubFilter.ALL
+                                }
                             }
                         )
+                    }
+                }
+
+                if (selectedFilter == "Playlists") {
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    LazyRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (playlistSubFilter != PlaylistSubFilter.ALL) {
+                            item(key = "clear_playlist_subfilter") {
+                                EncoreIconButton(
+                                    iconRes = R.drawable.encore_icon_x_24,
+                                    contentDescription = stringResource(R.string.clear_playlist_filter),
+                                    onClick = { playlistSubFilter = PlaylistSubFilter.ALL },
+                                    size = 48.dp,
+                                    iconSize = 20.dp,
+                                    tint = EncoreColors.TextPrimary
+                                )
+                            }
+                        }
+                        item(key = "created_by_you") {
+                            EncoreChip(
+                                text = stringResource(R.string.library_playlists_created_by_you),
+                                isSelected = playlistSubFilter == PlaylistSubFilter.CREATED_BY_YOU,
+                                onClick = {
+                                    playlistSubFilter = if (playlistSubFilter == PlaylistSubFilter.CREATED_BY_YOU) {
+                                        PlaylistSubFilter.ALL
+                                    } else {
+                                        PlaylistSubFilter.CREATED_BY_YOU
+                                    }
+                                }
+                            )
+                        }
+                        item(key = "recommended_by_spotify") {
+                            EncoreChip(
+                                text = stringResource(R.string.library_playlists_recommended_by_spotify),
+                                isSelected = playlistSubFilter == PlaylistSubFilter.RECOMMENDED_BY_SPOTIFY,
+                                onClick = {
+                                    playlistSubFilter = if (playlistSubFilter == PlaylistSubFilter.RECOMMENDED_BY_SPOTIFY) {
+                                        PlaylistSubFilter.ALL
+                                    } else {
+                                        PlaylistSubFilter.RECOMMENDED_BY_SPOTIFY
+                                    }
+                                }
+                            )
+                        }
                     }
                 }
             }

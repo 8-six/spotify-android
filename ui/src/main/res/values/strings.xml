@@ -992,4 +992,8 @@
         <item quantity="one">%1$s follower • %2$s following</item>
         <item quantity="other">%1$s followers • %2$s following</item>
     </plurals>
+    <string name="library_playlists_created_by_you">Created by you</string>
+    <string name="library_playlists_recommended_by_spotify">Recommended by Spotify</string>
+    <string name="clear_playlist_filter">Clear playlist sub-filter</string>
+    <string name="playing_from_liked_songs">Playing from Liked Songs</string>
 </resources>

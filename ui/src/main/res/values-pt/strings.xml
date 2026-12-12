@@ -967,4 +967,8 @@
         <item quantity="one">%1$s seguidor • %2$s seguindo</item>
         <item quantity="other">%1$s seguidores • %2$s seguindo</item>
     </plurals>
+    <string name="library_playlists_created_by_you">Criadas por você</string>
+    <string name="library_playlists_recommended_by_spotify">Indicadas pelo Spotify</string>
+    <string name="clear_playlist_filter">Limpar subfiltro da playlist</string>
+    <string name="playing_from_liked_songs">Tocando das Músicas curtidas</string>
 </resources>
