@@ -36,6 +36,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ripple
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -128,10 +129,7 @@ fun EncorePlayButton(
     val isFocused by interactionSource.collectIsFocusedAsState()
     val scale by animateFloatAsState(
         targetValue = if (isPressed && animationsEnabled) EncoreAnimation.PressedScale else EncoreAnimation.DefaultScale,
-        animationSpec = tween(
-            durationMillis = EncoreAnimation.ButtonDuration,
-            easing = EncoreAnimation.ButtonInterpolator
-        ),
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
         label = "playBtnScale"
     )
     val effectiveBackground = if (isLoading) backgroundColor.copy(alpha = 0.32f) else backgroundColor
@@ -321,10 +319,7 @@ fun EncorePlayButton(
         if (onLongClick != null && !isLoading) {
             val badgeScale by animateFloatAsState(
                 targetValue = if (isPressed && animationsEnabled) 1.15f else 1f,
-                animationSpec = tween(
-                    durationMillis = EncoreAnimation.ButtonDuration,
-                    easing = EncoreAnimation.ButtonInterpolator
-                ),
+                animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
                 label = "playBtnLongPressBadgeScale"
             )
             Box(
@@ -371,10 +366,7 @@ fun EncoreIconButton(
     val isFocused by interactionSource.collectIsFocusedAsState()
     val scale by animateFloatAsState(
         targetValue = if (isPressed && animationsEnabled) EncoreAnimation.PressedScale else EncoreAnimation.DefaultScale,
-        animationSpec = tween(
-            durationMillis = EncoreAnimation.ButtonDuration,
-            easing = EncoreAnimation.ButtonInterpolator
-        ),
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
         label = "iconBtnScale"
     )
     val effectiveTint = when {

@@ -994,9 +994,9 @@
     <string name="settings_category_playback_subtitle">Automix, reprodução automática e transições</string>
     <string name="settings_category_notifications_subtitle">Avisos na inicialização</string>
     <string name="settings_category_apps_and_devices">Apps e dispositivos</string>
-    <string name="settings_category_apps_and_devices_subtitle">Android Auto e controles</string>
+    <string name="settings_category_apps_and_devices_subtitle">Android Auto</string>
     <string name="settings_category_data_and_offline">Economia de dados e modo offline</string>
-    <string name="settings_category_data_and_offline_subtitle">Cache de músicas</string>
+    <string name="settings_category_data_and_offline_subtitle">Downloads e cache offline</string>
     <string name="settings_category_media_quality">Qualidade de mídia</string>
     <string name="settings_category_media_quality_subtitle">Qualidade do streaming no Wi-Fi e nos dados móveis</string>
     <string name="settings_category_info_and_support">Informações e suporte</string>

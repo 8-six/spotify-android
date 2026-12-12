@@ -74,6 +74,9 @@ object EncoreAnimation {
     val ButtonInterpolator = CubicBezierEasing(0.3f, 0.0f, 0.0f, 1.0f)
     val BoxInterpolator = CubicBezierEasing(0.3f, 0.0f, 0.4f, 1.0f)
     val DecelerateInterpolator = FastOutSlowInEasing
+    // M3 emphasized cubic-bezier curves (MotionTokens are internal in M3 1.5).
+    val EmphasizedDecelerateInterpolator = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1.0f)
+    val EmphasizedAccelerateInterpolator = CubicBezierEasing(0.3f, 0.0f, 0.8f, 0.15f)
 }
 
 /**

@@ -1009,17 +1009,24 @@ private fun ArtistShelfSection(
                         }
                     }
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = artist.name,
-                        style = EncoreTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = stringResource(R.string.artist),
-                        style = EncoreTheme.typography.bodySmall.copy(color = EncoreColors.TextSecondary)
-                    )
+                    Column(
+                        modifier = Modifier.heightIn(min = 44.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = artist.name,
+                            style = EncoreTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = stringResource(R.string.artist),
+                            style = EncoreTheme.typography.bodySmall.copy(color = EncoreColors.TextSecondary),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
             }
         }

@@ -16,7 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.platform.LocalDensity
@@ -54,9 +54,9 @@ internal fun ProfileSidebarLayout(
                 } else {
                     systemGestures.getLeft(this, direction)
                 }
-                val start = maxOf(systemInset.toFloat(), 8.dp.toPx())
+                val start = systemInset.toFloat()
                 val fromStart = if (rtl) size.width - down.position.x else down.position.x
-                if (fromStart !in start..(start + 24.dp.toPx())) return@awaitEachGesture
+                if (fromStart !in start..(start + 32.dp.toPx())) return@awaitEachGesture
 
                 // Read after children so a seek bar, carousel or track swipe can take the drag first.
                 while (true) {
@@ -90,7 +90,7 @@ internal fun ProfileSidebarLayout(
                 ModalDrawerSheet(
                     drawerState = state,
                     modifier = Modifier.width(sidebarWidth),
-                    drawerShape = RectangleShape,
+                    drawerShape = RoundedCornerShape(topEnd = 16.dp, bottomEnd = 16.dp),
                     drawerContainerColor = EncoreColors.Card,
                     drawerContentColor = EncoreColors.TextPrimary,
                     drawerTonalElevation = 0.dp,

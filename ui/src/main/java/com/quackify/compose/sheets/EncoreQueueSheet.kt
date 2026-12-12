@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -346,7 +347,7 @@ private fun RowScope.QueueControlButton(
             .weight(1f)
             .heightIn(min = 64.dp)
             .clip(RoundedCornerShape(EncoreCornerRadii.Larger2))
-            .background(EncoreColors.Card)
+            .background(if (enabled && isActive) EncoreColors.CardElevated else EncoreColors.Card)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = EncoreSpacers.Tighter4, vertical = EncoreSpacers.Tighter2),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -366,6 +367,17 @@ private fun RowScope.QueueControlButton(
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center
         )
+        Spacer(modifier = Modifier.height(4.dp))
+        if (isActive) {
+            Box(
+                modifier = Modifier
+                    .size(width = 24.dp, height = 4.dp)
+                    .clip(CircleShape)
+                    .background(EncoreColors.Green)
+            )
+        } else {
+            Spacer(modifier = Modifier.height(4.dp))
+        }
     }
 }
 

@@ -35,6 +35,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -52,6 +53,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -198,7 +201,7 @@ fun EncoreConnectDeviceSheet(
                         contentDescription = stringResource(R.string.close),
                         onClick = onDismissRequest,
                         tint = EncoreColors.TextPrimary,
-                        size = 36.dp,
+                        size = 48.dp,
                         iconSize = 20.dp
                     )
                 }
@@ -211,6 +214,7 @@ fun EncoreConnectDeviceSheet(
                         .padding(horizontal = EncoreSpacers.Base)
                         .clip(RoundedCornerShape(EncoreCornerRadii.Larger2))
                         .background(EncoreColors.Card)
+                        .semantics { selected = true }
                         .padding(EncoreSpacers.Base),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -219,7 +223,7 @@ fun EncoreConnectDeviceSheet(
                             text = currentDeviceName.ifBlank { stringResource(R.string.this_phone) },
                             style = EncoreTheme.typography.bodyMediumBold.copy(color = EncoreColors.TextPrimary)
                         )
-                        if (currentDeviceLocal || currentTrackTitle.isNotBlank()) {
+                        if (currentTrackTitle.isNotBlank()) {
                             Spacer(modifier = Modifier.height(2.dp))
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 EncorePlayIndicator(
@@ -229,19 +233,15 @@ fun EncoreConnectDeviceSheet(
                                 )
                                 Spacer(modifier = Modifier.width(EncoreSpacers.Tighter4))
                                 Text(
-                                    text = if (currentTrackTitle.isBlank()) {
-                                        stringResource(R.string.this_phone)
-                                    } else {
-                                        stringResource(
-                                            R.string.track_on_device,
-                                            currentTrackTitle,
-                                            if (currentDeviceLocal || currentDeviceName.isBlank()) {
-                                                stringResource(R.string.this_phone)
-                                            } else {
-                                                currentDeviceName
-                                            },
-                                        )
-                                    },
+                                    text = stringResource(
+                                        R.string.track_on_device,
+                                        currentTrackTitle,
+                                        if (currentDeviceLocal || currentDeviceName.isBlank()) {
+                                            stringResource(R.string.this_phone)
+                                        } else {
+                                            currentDeviceName
+                                        },
+                                    ),
                                     style = EncoreTheme.typography.marginal.copy(color = EncoreColors.TextSecondary),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
@@ -258,6 +258,15 @@ fun EncoreConnectDeviceSheet(
                         contentDescription = stringResource(R.string.active_device),
                         tint = EncoreColors.TextPrimary,
                         modifier = Modifier.size(36.dp)
+                    )
+
+                    Spacer(modifier = Modifier.width(EncoreSpacers.Base))
+
+                    Icon(
+                        painter = painterResource(id = R.drawable.encore_icon_check_24),
+                        contentDescription = null,
+                        tint = EncoreColors.Green,
+                        modifier = Modifier.size(24.dp)
                     )
                 }
 
@@ -432,7 +441,7 @@ private fun BluetoothAudioStatusPage(
                 contentDescription = stringResource(R.string.back),
                 onClick = onBack,
                 tint = EncoreColors.TextPrimary,
-                size = 36.dp,
+                size = 48.dp,
                 iconSize = 20.dp
             )
             Spacer(modifier = Modifier.width(EncoreSpacers.Base))
@@ -493,36 +502,33 @@ private fun BluetoothAudioStatusPage(
                 .padding(horizontal = EncoreSpacers.Base)
                 .clip(RoundedCornerShape(EncoreCornerRadii.Larger2))
                 .background(EncoreColors.Card)
-                .padding(EncoreSpacers.Base),
-            verticalArrangement = Arrangement.spacedBy(EncoreSpacers.Base)
+                .padding(EncoreSpacers.Base)
         ) {
-            BluetoothDetailRow(
-                label = stringResource(R.string.bluetooth_detail_connection),
-                value = status.transport
+            val detailRows = listOfNotNull(
+                stringResource(R.string.bluetooth_detail_connection) to status.transport,
+                status.address.takeIf { it.isNotBlank() }
+                    ?.let { stringResource(R.string.bluetooth_detail_address) to it },
+                status.sampleRates.takeIf { it.isNotEmpty() }
+                    ?.let {
+                        stringResource(R.string.bluetooth_detail_sample_rate) to
+                            it.joinToString(", ") { sampleRateLabel(it) }
+                    },
+                status.channelCounts.takeIf { it.isNotEmpty() }
+                    ?.let {
+                        stringResource(R.string.bluetooth_detail_channels) to
+                            it.joinToString(", ") { channelCountLabel(it) }
+                    },
+                status.formats.takeIf { it.isNotEmpty() }
+                    ?.let { stringResource(R.string.bluetooth_detail_format) to it.joinToString(", ") },
             )
-            if (status.address.isNotBlank()) {
-                BluetoothDetailRow(
-                    label = stringResource(R.string.bluetooth_detail_address),
-                    value = status.address
-                )
-            }
-            if (status.sampleRates.isNotEmpty()) {
-                BluetoothDetailRow(
-                    label = stringResource(R.string.bluetooth_detail_sample_rate),
-                    value = status.sampleRates.joinToString(", ") { sampleRateLabel(it) }
-                )
-            }
-            if (status.channelCounts.isNotEmpty()) {
-                BluetoothDetailRow(
-                    label = stringResource(R.string.bluetooth_detail_channels),
-                    value = status.channelCounts.joinToString(", ") { channelCountLabel(it) }
-                )
-            }
-            if (status.formats.isNotEmpty()) {
-                BluetoothDetailRow(
-                    label = stringResource(R.string.bluetooth_detail_format),
-                    value = status.formats.joinToString(", ")
-                )
+            detailRows.forEachIndexed { index, (label, value) ->
+                if (index > 0) {
+                    HorizontalDivider(
+                        color = EncoreColors.Divider,
+                        modifier = Modifier.padding(vertical = 8.dp)
+                    )
+                }
+                BluetoothDetailRow(label = label, value = value)
             }
         }
     }

@@ -423,6 +423,10 @@ internal fun ShellAlbumRoute(
         openArtist = env.openArtist,
         openAlbum = env.openAlbum,
         onAlbumOptions = { env.flags.isAlbumOptionsOpen = true },
+        onShareClick = {
+            val uri = env.active.albumUri.ifBlank { albumDetail?.uri.orEmpty() }
+            if (uri.isNotEmpty()) env.shareEntity(uri)
+        },
         albumSaved = albumSaved == true,
         onAlbumLikeToggle = {
             val uri = env.active.albumUri.ifBlank { albumDetail?.uri.orEmpty() }

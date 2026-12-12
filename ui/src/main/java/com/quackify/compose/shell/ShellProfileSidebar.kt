@@ -33,10 +33,8 @@ import com.quackify.backend.core.auth.EncoreAuth
 import com.quackify.compose.R
 import com.quackify.compose.components.EncoreProfileAvatar
 import com.quackify.compose.theme.EncoreColors
+import com.quackify.compose.theme.EncoreCornerRadii
 import com.quackify.compose.theme.EncoreTheme
-
-/** Spotify Premium's lilac pill; no Encore token carries it yet. */
-private val PremiumLilac = Color(0xFFC9B8F2)
 
 @Composable
 internal fun ShellProfileSidebar(env: ShellSheetsEnv, onDismiss: () -> Unit) {
@@ -49,8 +47,8 @@ internal fun ShellProfileSidebar(env: ShellSheetsEnv, onDismiss: () -> Unit) {
     val textPrimary = EncoreColors.TextPrimary
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
         Column(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp)
-                .clip(RoundedCornerShape(12.dp))
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)
+                .clip(RoundedCornerShape(EncoreCornerRadii.Larger3))
                 .background(EncoreColors.CardElevated)
         ) {
             Row(
@@ -198,12 +196,12 @@ private fun SidebarItem(
         Text(stringResource(title), Modifier.weight(1f), color = tint, style = EncoreTheme.typography.bodyMedium)
         if (!badgeText.isNullOrBlank()) {
             Box(
-                Modifier.clip(RoundedCornerShape(50)).background(PremiumLilac)
+                Modifier.clip(CircleShape).background(EncoreColors.PremiumLilac)
                     .padding(horizontal = 8.dp, vertical = 2.dp)
             ) {
                 Text(
                     text = badgeText,
-                    style = EncoreTheme.typography.bodySmallBold.copy(fontSize = 11.sp),
+                    style = EncoreTheme.typography.marginalBold.copy(color = Color.Black),
                     color = Color.Black,
                 )
             }

@@ -1,7 +1,9 @@
 package com.quackify.compose.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -23,6 +25,7 @@ object EncoreTheme {
         get() = LocalEncoreTypography.current
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun EncoreAppTheme(
     content: @Composable () -> Unit
@@ -45,6 +48,7 @@ fun EncoreAppTheme(
     ) {
         MaterialTheme(
             colorScheme = materialColorScheme,
+            motionScheme = MotionScheme.expressive(),
             content = content
         )
     }

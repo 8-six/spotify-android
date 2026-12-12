@@ -121,6 +121,7 @@ import com.quackify.compose.components.StartupNoticeItem
 import com.quackify.compose.player.AmbientOptions
 import com.quackify.compose.player.PlayerViewOptions
 import com.quackify.compose.theme.EncoreAnimation
+import com.quackify.compose.theme.EncoreCornerRadii
 import com.quackify.compose.theme.rememberAnimationsEnabled
 import com.quackify.compose.theme.EncoreColors
 import com.quackify.compose.theme.EncoreAppTheme
@@ -600,7 +601,7 @@ fun SettingsScreen(
                         20 -> "Last.fm"
                         else -> stringResource(R.string.settings)
                     },
-                    style = EncoreTheme.typography.titleLarge.copy(fontSize = 20.sp),
+                    style = EncoreTheme.typography.titleSmall,
                     textAlign = TextAlign.Center,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -641,22 +642,13 @@ fun SettingsScreen(
                 if (!animationsEnabled) {
                     fadeIn(tween(150)) togetherWith fadeOut(tween(150))
                 } else {
-                val forward = (initialState ?: -1) < (targetState ?: -1)
-                // Entering a category builds its whole first screen inside
-                // the tap's own frame, and for as long as the outgoing page
-                // animates, both lists stay composed and redraw — together
-                // they were the "little freeze" on the way into General or
-                // More (the DequeueBuffer timeouts in the logs). The
-                // incoming page keeps the usual slide, but the outgoing one
-                // now dissolves in a quick fade with no slide, so the heavy
-                // list — the one leaving, on the way back — is let go in a
-                // fraction of the time.
-                (
-                    fadeIn(tween(EncoreAnimation.ScreenEnterDuration, easing = EncoreAnimation.BoxInterpolator)) +
-                        slideInHorizontally(
-                            tween(EncoreAnimation.ScreenEnterDuration, easing = EncoreAnimation.BoxInterpolator)
-                        ) { full -> if (forward) full / 6 else -full / 6 }
-                    ) togetherWith fadeOut(tween(SUBPAGE_EXIT_FADE_MS))
+                    val forward = (initialState ?: -1) < (targetState ?: -1)
+                    slideInHorizontally(
+                        tween(400, easing = EncoreAnimation.EmphasizedDecelerateInterpolator)
+                    ) { full -> if (forward) full else -full } togetherWith
+                        slideOutHorizontally(
+                            tween(200, easing = EncoreAnimation.EmphasizedAccelerateInterpolator)
+                        ) { full -> if (forward) -full else full }
                 }
             },
             label = "SettingsCategoryTransition"
@@ -769,7 +761,7 @@ fun SettingsScreen(
                                                 Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(RoundedCornerShape(EncoreCornerRadii.Larger2))
                                 .clickable {
                                     val next = PlayerViewOptions.FullscreenLayout.entries
                                         .let { it[(it.indexOf(fullscreenLayout) + 1) % it.size] }
@@ -1635,7 +1627,7 @@ fun SettingsScreen(
                                 text = stringResource(R.string.check),
                                 style = EncoreTheme.typography.bodyMediumBold.copy(color = EncoreColors.Green),
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(10.dp))
+                                    .clip(RoundedCornerShape(EncoreCornerRadii.Larger2))
                                     .background(EncoreColors.Card)
                                     .clickable { onCheckUpdates() }
                                     .padding(horizontal = 14.dp, vertical = 8.dp)
@@ -2049,7 +2041,7 @@ private fun SpDcUncheckedConfirmDialog(
                 ) {
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(24.dp))
+                            .clip(RoundedCornerShape(EncoreCornerRadii.Larger3))
                             .clickable(onClick = onDismiss)
                             .heightIn(min = 48.dp)
                             .padding(horizontal = 24.dp, vertical = 12.dp),
@@ -2067,7 +2059,7 @@ private fun SpDcUncheckedConfirmDialog(
 
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(24.dp))
+                            .clip(RoundedCornerShape(EncoreCornerRadii.Larger3))
                             .background(EncoreColors.Green)
                             .clickable(onClick = onConfirm)
                             .heightIn(min = 48.dp)
@@ -2364,7 +2356,7 @@ private fun SpDcDialogPill(
 ) {
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(24.dp))
+            .clip(RoundedCornerShape(EncoreCornerRadii.Larger3))
             .background(background)
             .clickable(enabled = enabled, onClick = onClick)
             .heightIn(min = 48.dp)
@@ -2390,7 +2382,7 @@ private fun AboutLinkButton(label: String, iconRes: Int, url: String) {
     val context = LocalContext.current
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(EncoreCornerRadii.Larger2))
             .background(EncoreColors.Card)
             .clickable {
                 runSuspendCatching {
@@ -2454,7 +2446,7 @@ private fun ProfileSummary(account: EncoreAuth.Account?) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = account?.name?.takeIf { it.isNotBlank() } ?: stringResource(R.string.not_signed_in),
-                style = EncoreTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                style = EncoreTheme.typography.titleSmall
             )
             val detail = account?.email?.takeIf { it.isNotBlank() }
                 ?: account?.product?.replaceFirstChar { it.uppercase() }.orEmpty()
@@ -2473,11 +2465,8 @@ private fun ProfileSummary(account: EncoreAuth.Account?) {
 private fun SettingsSectionHeader(title: String) {
     Text(
         text = title,
-        style = EncoreTheme.typography.titleMedium.copy(
-            fontWeight = FontWeight.Bold,
-            color = Color.White
-        ),
-        modifier = Modifier.padding(top = 20.dp, bottom = 8.dp)
+        style = EncoreTheme.typography.bodyMediumBold,
+        modifier = Modifier.padding(top = 24.dp, bottom = 8.dp)
     )
 }
 
@@ -2744,7 +2733,6 @@ private fun SettingsCategoryRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
             .combinedClickable(enabled = enabled, onClick = onClick, onLongClick = onLongClick)
             .padding(vertical = 12.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -2780,7 +2768,7 @@ private fun SettingsCategoryRow(
                     color = descriptionColor ?: if (enabled) EncoreColors.TextSecondary
                     else EncoreColors.TextSecondary.copy(alpha = 0.5f)
                 ),
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
         }
@@ -3027,7 +3015,7 @@ private fun LyricsAlignPick(
 ) {
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(EncoreCornerRadii.Larger2))
             .background(
                 when {
                     !enabled -> EncoreColors.Card

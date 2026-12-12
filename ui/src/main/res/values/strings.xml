@@ -1019,9 +1019,9 @@
     <string name="settings_category_playback_subtitle">Automix, autoplay and transitions</string>
     <string name="settings_category_notifications_subtitle">Startup announcements</string>
     <string name="settings_category_apps_and_devices">Apps &amp; devices</string>
-    <string name="settings_category_apps_and_devices_subtitle">Android Auto and controls</string>
+    <string name="settings_category_apps_and_devices_subtitle">Android Auto</string>
     <string name="settings_category_data_and_offline">Data saver &amp; offline</string>
-    <string name="settings_category_data_and_offline_subtitle">Song caching</string>
+    <string name="settings_category_data_and_offline_subtitle">Downloads &amp; offline cache</string>
     <string name="settings_category_media_quality">Media quality</string>
     <string name="settings_category_media_quality_subtitle">Wi-Fi and mobile streaming quality</string>
     <string name="settings_category_info_and_support">Info &amp; support</string>
