@@ -175,6 +175,29 @@ data class SettingsLocks(
     val otherVideos: Boolean = false,
 )
 
+/** One row of the settings top level: a category page id, resolved title and
+ *  subtitle, and the leading icon. */
+private data class SettingsTopLevelEntry(
+    val category: Int,
+    val title: String,
+    val subtitle: String,
+    val iconRes: Int,
+)
+
+/** Maps the pre-restructure category ids callers still pass through
+ *  openCategoryDirect (General 0, Personalization 1, More 2, Debug 3,
+ *  Discord presence 4, Last.fm 5) onto the current pages. More held the
+ *  stream-source rows, so it lands on Playback, where those rows live now. */
+private fun settingsCategoryForLegacy(category: Int): Int = when (category) {
+    0 -> 10
+    1 -> 11
+    2 -> 13
+    3 -> 18
+    4 -> 19
+    5 -> 20
+    else -> category
+}
+
 @OptIn(ExperimentalFoundationApi::class)
 internal fun formatCacheSize(bytes: Long): String = when {
     bytes >= 1024L * 1024L * 1024L -> "%.1f GB".format(bytes / (1024f * 1024f * 1024f))
@@ -332,7 +355,12 @@ fun SettingsScreen(
     var playerButtonsSheetOpen by remember { mutableStateOf(false) }
     var homeGreeting by remember { mutableStateOf(HomeLayoutStore.greetingVisible(context)) }
     var homeShortcuts by remember { mutableStateOf(HomeLayoutStore.shortcutCount(context)) }
-    var category by remember { mutableStateOf<Int?>(openCategoryDirect) }
+    var category by remember {
+        mutableStateOf<Int?>(openCategoryDirect?.let { settingsCategoryForLegacy(it) })
+    }
+    var settingsSearchOpen by remember { mutableStateOf(false) }
+    var settingsSearchQuery by remember { mutableStateOf("") }
+    val settingsSearchFocusRequester = remember { FocusRequester() }
     var presenceLoginOpen by remember { mutableStateOf(false) }
     var spDcDialogOpen by remember { mutableStateOf(false) }
     var spDcExportWarnOpen by remember { mutableStateOf(false) }
@@ -377,7 +405,12 @@ fun SettingsScreen(
     // stand open; the one-shots only seed the remember above on a fresh
     // open, so they also steer the live screen whenever they arrive.
     LaunchedEffect(openCategoryDirect) {
-        if (openCategoryDirect != null) category = openCategoryDirect
+        if (openCategoryDirect != null) {
+            category = settingsCategoryForLegacy(openCategoryDirect)
+        }
+    }
+    LaunchedEffect(settingsSearchOpen) {
+        if (settingsSearchOpen) settingsSearchFocusRequester.requestFocus()
     }
     LaunchedEffect(openStreamSourcesDirect) {
         if (openStreamSourcesDirect) streamSourcesSheetOpen = true
@@ -407,11 +440,86 @@ fun SettingsScreen(
     val appLanguage = remember { AppLocale.current(context) }
 
     val popCategory: () -> Unit = {
-        category = if (category == 4) 2 else null
+        // Discord presence (19) and Last.fm (20) open from Info & support (18).
+        category = if (category == 19 || category == 20) 18 else null
     }
 
-    BackHandler(enabled = category != null, onBack = popCategory)
+    BackHandler(
+        enabled = category != null || settingsSearchOpen,
+        onBack = {
+            if (settingsSearchOpen) {
+                settingsSearchQuery = ""
+                settingsSearchOpen = false
+            } else {
+                popCategory()
+            }
+        }
+    )
 
+
+    val topLevelCategories = listOf(
+        SettingsTopLevelEntry(
+            category = 10,
+            title = stringResource(R.string.account),
+            subtitle = stringResource(R.string.settings_category_account_subtitle),
+            iconRes = R.drawable.encore_icon_user_24
+        ),
+        SettingsTopLevelEntry(
+            category = 11,
+            title = stringResource(R.string.settings_category_content_and_display),
+            subtitle = stringResource(R.string.settings_category_content_and_display_subtitle),
+            iconRes = R.drawable.encore_icon_grid_view_24
+        ),
+        SettingsTopLevelEntry(
+            category = 12,
+            title = stringResource(R.string.settings_category_privacy_and_social),
+            subtitle = stringResource(R.string.settings_category_privacy_and_social_subtitle),
+            iconRes = R.drawable.encore_icon_people_24
+        ),
+        SettingsTopLevelEntry(
+            category = 13,
+            title = stringResource(R.string.playback),
+            subtitle = stringResource(R.string.settings_category_playback_subtitle),
+            iconRes = R.drawable.encore_icon_play_24
+        ),
+        SettingsTopLevelEntry(
+            category = 14,
+            title = stringResource(R.string.notifications),
+            subtitle = stringResource(R.string.settings_category_notifications_subtitle),
+            iconRes = R.drawable.encore_icon_notifications_active_24
+        ),
+        SettingsTopLevelEntry(
+            category = 15,
+            title = stringResource(R.string.settings_category_apps_and_devices),
+            subtitle = stringResource(R.string.settings_category_apps_and_devices_subtitle),
+            iconRes = R.drawable.encore_icon_devices_24
+        ),
+        SettingsTopLevelEntry(
+            category = 16,
+            title = stringResource(R.string.settings_category_data_and_offline),
+            subtitle = stringResource(R.string.settings_category_data_and_offline_subtitle),
+            iconRes = R.drawable.encore_icon_cloud_off_24
+        ),
+        SettingsTopLevelEntry(
+            category = 17,
+            title = stringResource(R.string.settings_category_media_quality),
+            subtitle = stringResource(R.string.settings_category_media_quality_subtitle),
+            iconRes = R.drawable.encore_icon_audio_24
+        ),
+        SettingsTopLevelEntry(
+            category = 18,
+            title = stringResource(R.string.settings_category_info_and_support),
+            subtitle = stringResource(R.string.settings_category_info_and_support_subtitle),
+            iconRes = R.drawable.encore_icon_settings_24
+        )
+    )
+    val settingsSearchBlank = settingsSearchQuery.isBlank()
+    val visibleCategories = topLevelCategories.filter { entry ->
+        val query = settingsSearchQuery.trim()
+        query.isEmpty() ||
+            entry.title.contains(query, ignoreCase = true) ||
+            entry.subtitle.contains(query, ignoreCase = true)
+    }
 
     Column(
         modifier = modifier
@@ -429,22 +537,78 @@ fun SettingsScreen(
                 iconRes = R.drawable.encore_icon_arrow_left_24,
                 contentDescription = stringResource(R.string.back),
                 onClick = {
-                    if (category == null) onBackClick() else popCategory()
+                    when {
+                        settingsSearchOpen -> {
+                            settingsSearchQuery = ""
+                            settingsSearchOpen = false
+                        }
+                        category == null -> onBackClick()
+                        else -> popCategory()
+                    }
                 },
                 tint = EncoreColors.TextPrimary
             )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = when (category) {
-                    0 -> stringResource(R.string.general)
-                    1 -> stringResource(R.string.personalization)
-                    2 -> stringResource(R.string.more)
-                    3 -> stringResource(R.string.debug)
-                    4 -> stringResource(R.string.listening_activity)
-                    5 -> "Last.fm"
-                    else -> stringResource(R.string.settings)
+            if (settingsSearchOpen) {
+                BasicTextField(
+                    value = settingsSearchQuery,
+                    onValueChange = { settingsSearchQuery = it },
+                    modifier = Modifier
+                        .weight(1f)
+                        .focusRequester(settingsSearchFocusRequester),
+                    textStyle = EncoreTheme.typography.bodyMedium.copy(color = EncoreColors.TextPrimary),
+                    cursorBrush = SolidColor(EncoreColors.Green),
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    decorationBox = { inner ->
+                        Box {
+                            if (settingsSearchQuery.isEmpty()) {
+                                Text(
+                                    text = stringResource(R.string.settings_search_hint),
+                                    style = EncoreTheme.typography.bodyMedium.copy(color = EncoreColors.TextSecondary),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            inner()
+                        }
+                    }
+                )
+            } else {
+                Text(
+                    text = when (category) {
+                        10 -> stringResource(R.string.account)
+                        11 -> stringResource(R.string.settings_category_content_and_display)
+                        12 -> stringResource(R.string.settings_category_privacy_and_social)
+                        13 -> stringResource(R.string.playback)
+                        14 -> stringResource(R.string.notifications)
+                        15 -> stringResource(R.string.settings_category_apps_and_devices)
+                        16 -> stringResource(R.string.settings_category_data_and_offline)
+                        17 -> stringResource(R.string.settings_category_media_quality)
+                        18 -> stringResource(R.string.settings_category_info_and_support)
+                        19 -> stringResource(R.string.discord_presence)
+                        20 -> "Last.fm"
+                        else -> stringResource(R.string.settings)
+                    },
+                    style = EncoreTheme.typography.titleLarge.copy(fontSize = 20.sp),
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+            EncoreIconButton(
+                iconRes = if (settingsSearchOpen) R.drawable.encore_icon_x_24 else R.drawable.encore_icon_search_24,
+                contentDescription = stringResource(if (settingsSearchOpen) R.string.close else R.string.search),
+                onClick = {
+                    if (settingsSearchOpen) {
+                        settingsSearchQuery = ""
+                        settingsSearchOpen = false
+                    } else {
+                        category = null
+                        settingsSearchOpen = true
+                    }
                 },
-                style = EncoreTheme.typography.titleLarge.copy(fontSize = 20.sp)
+                tint = EncoreColors.TextPrimary
             )
         }
 
@@ -475,45 +639,27 @@ fun SettingsScreen(
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = bottomPadding)
             ) {
                 if (target == null) {
-                    item {
-                        ProfileSummary(account)
-                        HorizontalDivider(
-                            color = EncoreColors.Card,
-                            thickness = 1.dp,
-                            modifier = Modifier.padding(vertical = 8.dp)
-                        )
-                    }
-                    item {
-                        // The categories read alphabetically — General,
-                        // Last.fm, More, Personalization — so the list can be
-                        // scanned by name; Debug keeps its anchor at the
-                        // bottom regardless of where it would sort.
-                        SettingsCategoryRow(
-                            title = stringResource(R.string.general),
-                            description = stringResource(R.string.videos_profile_visibility_and_account),
-                            onClick = { category = 0 }
-                        )
-                        if (lastFmSection != null) {
-                            SettingsCategoryRow(
-                                title = "Last.fm",
-                                description = stringResource(R.string.lastfm_category_description),
-                                onClick = { category = 5 }
+                    if (settingsSearchBlank) {
+                        item {
+                            ProfileSummary(account)
+                            HorizontalDivider(
+                                color = EncoreColors.Card,
+                                thickness = 1.dp,
+                                modifier = Modifier.padding(vertical = 8.dp)
                             )
                         }
+                    }
+                    items(visibleCategories, key = { it.category }) { entry ->
                         SettingsCategoryRow(
-                            title = stringResource(R.string.more),
-                            description = stringResource(R.string.playback_and_app_information),
-                            onClick = { category = 2 }
-                        )
-                        SettingsCategoryRow(
-                            title = stringResource(R.string.personalization),
-                            description = stringResource(R.string.home_layout_player_controls_and_app_icon),
-                            onClick = { category = 1 }
+                            title = entry.title,
+                            description = entry.subtitle,
+                            iconRes = entry.iconRes,
+                            onClick = { category = entry.category }
                         )
                     }
                 }
 
-                if (target == 0) {
+                if (target == 10) {
                     item {
                         SettingsSectionHeader(title = stringResource(R.string.account))
                         val detail = listOfNotNull(
@@ -543,6 +689,8 @@ fun SettingsScreen(
                         )
                     }
 
+                }
+                if (target == 11) {
                     item {
                         SettingsSectionHeader(title = stringResource(R.string.language))
                         Row(
@@ -578,6 +726,185 @@ fun SettingsScreen(
                                 onDismiss = { appLanguageSheetOpen = false }
                             )
                         }
+                    }
+
+                    item {
+                        SettingsSectionHeader(title = stringResource(R.string.display))
+                        SettingsSystemBarsRow(
+                            mode = currentSystemBarsMode,
+                            onCycleMode = {
+                                val next = currentSystemBarsMode.next()
+                                currentSystemBarsMode = next
+                                clientPrefs.edit().putInt("systemBarsMode", next.raw).apply()
+                                onSystemBarsModeChange(next)
+                            }
+                        )
+                                                Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .clickable {
+                                    val next = PlayerViewOptions.FullscreenLayout.entries
+                                        .let { it[(it.indexOf(fullscreenLayout) + 1) % it.size] }
+                                    fullscreenLayout = next
+                                    PlayerViewOptions.setFullscreenLayout(context, next)
+                                }
+                                .padding(vertical = 12.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(end = 16.dp)
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.fullscreen_player_layout),
+                                    style = EncoreTheme.typography.bodyMedium.copy(
+                                        fontWeight = FontWeight.Medium,
+                                        color = EncoreColors.TextPrimary
+                                    )
+                                )
+                                Text(
+                                    text = stringResource(R.string.fullscreen_player_layout_subtitle),
+                                    style = EncoreTheme.typography.bodySmall.copy(color = EncoreColors.TextSecondary)
+                                )
+                            }
+                            Text(
+                                text = when (fullscreenLayout) {
+                                    PlayerViewOptions.FullscreenLayout.AUTO -> stringResource(R.string.layout_automatically)
+                                    PlayerViewOptions.FullscreenLayout.TABLET -> stringResource(R.string.layout_tablet)
+                                    PlayerViewOptions.FullscreenLayout.PHONE -> stringResource(R.string.layout_phone)
+                                },
+                                style = EncoreTheme.typography.bodyMediumBold.copy(color = EncoreColors.Green)
+                            )
+                        }
+                    }
+
+                    // The home and player rows shape a shell that does not
+                    // exist yet on a signed-out install: the login webview
+                    // has no home to arrange and no player to button, so
+                    // both sections wait for a session. The App icon and
+                    // Display sections above still answer — they dress the
+                    // launcher and the bars, not the shell.
+                    if (signedIn) {
+                    item {
+                        SettingsSectionHeader(title = stringResource(R.string.personalization))
+                        SettingsAmbientFpsRow(
+                            cap = AmbientOptions.fpsCap,
+                            onCycle = {
+                                val current = AmbientOptions.FPS_CHOICES.indexOf(AmbientOptions.fpsCap)
+                                val next = AmbientOptions.FPS_CHOICES[(current + 1).mod(AmbientOptions.FPS_CHOICES.size)]
+                                AmbientOptions.setFpsCap(context, next)
+                            }
+                        )
+                        // The home arrangement's entry: only the shell's own
+                        // settings can offer it — the login-flow settings sit
+                        // above a home screen that does not exist yet.
+                        if (onArrangeHomeLayout != null) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .clickable { onArrangeHomeLayout() }
+                                    .padding(vertical = 10.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
+                                    Text(
+                                        text = stringResource(R.string.arrange_home_layout),
+                                        style = EncoreTheme.typography.bodyMedium.copy(
+                                            fontWeight = FontWeight.Medium,
+                                            color = EncoreColors.TextPrimary
+                                        )
+                                    )
+                                    Spacer(modifier = Modifier.height(2.dp))
+                                    Text(
+                                        text = stringResource(R.string.arrange_home_layout_subtitle),
+                                        style = EncoreTheme.typography.bodySmall.copy(color = EncoreColors.TextSecondary)
+                                    )
+                                }
+                                Icon(
+                                    painter = painterResource(R.drawable.encore_icon_chevron_right_24),
+                                    contentDescription = null,
+                                    tint = EncoreColors.TextSecondary,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                        }
+                        SettingsToggleRow(
+                            title = stringResource(R.string.fullscreen_mesh_shimmer),
+                            subtitle = stringResource(R.string.fullscreen_mesh_shimmer_subtitle),
+                            isChecked = AmbientOptions.npvMeshShimmer,
+                            enabled = true,
+                            onCheckedChange = { on ->
+                                AmbientOptions.setNpvMeshShimmer(context, on)
+                            }
+                        )
+                        SettingsToggleRow(
+                            title = stringResource(R.string.miniplayer_mesh_shimmer),
+                            subtitle = stringResource(R.string.miniplayer_mesh_shimmer_subtitle),
+                            isChecked = AmbientOptions.miniMeshShimmer,
+                            enabled = true,
+                            onCheckedChange = { on ->
+                                AmbientOptions.setMiniMeshShimmer(context, on)
+                            }
+                        )
+                        SettingsToggleRow(
+                            title = stringResource(R.string.pure_black_mode),
+                            subtitle = stringResource(R.string.pure_black_mode_subtitle),
+                            isChecked = ThemeOptions.pureBlack,
+                            enabled = true,
+                            onCheckedChange = { on ->
+                                ThemeOptions.setPureBlack(context, on)
+                            }
+                        )
+                        SettingsSliderRow(
+                            title = stringResource(R.string.home_shortcuts),
+                            subtitle = stringResource(R.string.home_shortcuts_subtitle),
+                            value = homeShortcuts,
+                            maxValue = HomeLayoutStore.MAX_SHORTCUTS,
+                            valueLabel = if (homeShortcuts == 0) {
+                                stringResource(R.string.home_shortcuts_off)
+                            } else {
+                                homeShortcuts.toString()
+                            },
+                            onValueChange = { count ->
+                                homeShortcuts = count
+                                HomeLayoutStore.setShortcutCount(context, count)
+                            },
+                            onLongClick = { homeShortcutsFineTuneOpen = true }
+                        )
+                        SettingsToggleRow(
+                            title = stringResource(R.string.home_greeting),
+                            subtitle = stringResource(R.string.home_greeting_subtitle),
+                            isChecked = homeGreeting,
+                            enabled = true,
+                            onCheckedChange = { on ->
+                                homeGreeting = on
+                                HomeLayoutStore.setGreetingVisible(context, on)
+                            }
+                        )
+                        SettingsToggleRow(
+                            title = stringResource(R.string.tablet_fullscreen_ambience),
+                            subtitle = stringResource(R.string.tablet_fullscreen_ambience_subtitle),
+                            isChecked = AmbientOptions.tabletNpvAmbience,
+                            enabled = true,
+                            onCheckedChange = { on ->
+                                AmbientOptions.setTabletNpvAmbience(context, on)
+                            }
+                        )
+                        SettingsToggleRow(
+                            title = stringResource(R.string.idle_mode),
+                            subtitle = stringResource(R.string.idle_mode_subtitle),
+                            isChecked = PlayerViewOptions.idleMode,
+                            enabled = true,
+                            onCheckedChange = { on ->
+                                PlayerViewOptions.setIdleMode(context, on)
+                            }
+                        )
+                    }
                     }
 
                     // The Lyrics section shapes the playback the shell puts
@@ -793,19 +1120,6 @@ fun SettingsScreen(
 
                     if (signedIn) {
                         item {
-                            SettingsSectionHeader(title = stringResource(R.string.notifications))
-                            SettingsToggleRow(
-                                title = stringResource(R.string.startup_notice_enabled),
-                                subtitle = stringResource(R.string.startup_notice_enabled_subtitle),
-                                isChecked = switches.startupNotice,
-                                enabled = !loading,
-                                onCheckedChange = onToggleStartupNotice
-                            )
-                        }
-                    }
-
-                    if (signedIn) {
-                        item {
                             SettingsSectionHeader(title = stringResource(R.string.videos_and_canvas))
                             Text(
                                 text = stringResource(R.string.it_may_take_some_time_for_your_experience_to_upd),
@@ -836,6 +1150,8 @@ fun SettingsScreen(
                         }
                     }
 
+                }
+                if (target == 12) {
                     // Profile visibility rides on the account's remote
                     // settings, exactly like Videos and canvas above: with no
                     // session there is nothing to read or flip, so the whole
@@ -859,365 +1175,9 @@ fun SettingsScreen(
                             )
                         }
                     }
-                }
-                if (target == 1) {
-
-
-                    item {
-                        SettingsSectionHeader(title = stringResource(R.string.display))
-                        SettingsSystemBarsRow(
-                            mode = currentSystemBarsMode,
-                            onCycleMode = {
-                                val next = currentSystemBarsMode.next()
-                                currentSystemBarsMode = next
-                                clientPrefs.edit().putInt("systemBarsMode", next.raw).apply()
-                                onSystemBarsModeChange(next)
-                            }
-                        )
-                                                Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(10.dp))
-                                .clickable {
-                                    val next = PlayerViewOptions.FullscreenLayout.entries
-                                        .let { it[(it.indexOf(fullscreenLayout) + 1) % it.size] }
-                                    fullscreenLayout = next
-                                    PlayerViewOptions.setFullscreenLayout(context, next)
-                                }
-                                .padding(vertical = 12.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .padding(end = 16.dp)
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.fullscreen_player_layout),
-                                    style = EncoreTheme.typography.bodyMedium.copy(
-                                        fontWeight = FontWeight.Medium,
-                                        color = EncoreColors.TextPrimary
-                                    )
-                                )
-                                Text(
-                                    text = stringResource(R.string.fullscreen_player_layout_subtitle),
-                                    style = EncoreTheme.typography.bodySmall.copy(color = EncoreColors.TextSecondary)
-                                )
-                            }
-                            Text(
-                                text = when (fullscreenLayout) {
-                                    PlayerViewOptions.FullscreenLayout.AUTO -> stringResource(R.string.layout_automatically)
-                                    PlayerViewOptions.FullscreenLayout.TABLET -> stringResource(R.string.layout_tablet)
-                                    PlayerViewOptions.FullscreenLayout.PHONE -> stringResource(R.string.layout_phone)
-                                },
-                                style = EncoreTheme.typography.bodyMediumBold.copy(color = EncoreColors.Green)
-                            )
-                        }
-                    }
-
-                    // The home and player rows shape a shell that does not
-                    // exist yet on a signed-out install: the login webview
-                    // has no home to arrange and no player to button, so
-                    // both sections wait for a session. The App icon and
-                    // Display sections above still answer — they dress the
-                    // launcher and the bars, not the shell.
-                    if (signedIn) {
-                    item {
-                        SettingsSectionHeader(title = stringResource(R.string.personalization))
-                        SettingsAmbientFpsRow(
-                            cap = AmbientOptions.fpsCap,
-                            onCycle = {
-                                val current = AmbientOptions.FPS_CHOICES.indexOf(AmbientOptions.fpsCap)
-                                val next = AmbientOptions.FPS_CHOICES[(current + 1).mod(AmbientOptions.FPS_CHOICES.size)]
-                                AmbientOptions.setFpsCap(context, next)
-                            }
-                        )
-                        // The home arrangement's entry: only the shell's own
-                        // settings can offer it — the login-flow settings sit
-                        // above a home screen that does not exist yet.
-                        if (onArrangeHomeLayout != null) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .clickable { onArrangeHomeLayout() }
-                                    .padding(vertical = 10.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
-                                    Text(
-                                        text = stringResource(R.string.arrange_home_layout),
-                                        style = EncoreTheme.typography.bodyMedium.copy(
-                                            fontWeight = FontWeight.Medium,
-                                            color = EncoreColors.TextPrimary
-                                        )
-                                    )
-                                    Spacer(modifier = Modifier.height(2.dp))
-                                    Text(
-                                        text = stringResource(R.string.arrange_home_layout_subtitle),
-                                        style = EncoreTheme.typography.bodySmall.copy(color = EncoreColors.TextSecondary)
-                                    )
-                                }
-                                Icon(
-                                    painter = painterResource(R.drawable.encore_icon_chevron_right_24),
-                                    contentDescription = null,
-                                    tint = EncoreColors.TextSecondary,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        }
-                        SettingsToggleRow(
-                            title = stringResource(R.string.fullscreen_mesh_shimmer),
-                            subtitle = stringResource(R.string.fullscreen_mesh_shimmer_subtitle),
-                            isChecked = AmbientOptions.npvMeshShimmer,
-                            enabled = true,
-                            onCheckedChange = { on ->
-                                AmbientOptions.setNpvMeshShimmer(context, on)
-                            }
-                        )
-                        SettingsToggleRow(
-                            title = stringResource(R.string.miniplayer_mesh_shimmer),
-                            subtitle = stringResource(R.string.miniplayer_mesh_shimmer_subtitle),
-                            isChecked = AmbientOptions.miniMeshShimmer,
-                            enabled = true,
-                            onCheckedChange = { on ->
-                                AmbientOptions.setMiniMeshShimmer(context, on)
-                            }
-                        )
-                        SettingsToggleRow(
-                            title = stringResource(R.string.pure_black_mode),
-                            subtitle = stringResource(R.string.pure_black_mode_subtitle),
-                            isChecked = ThemeOptions.pureBlack,
-                            enabled = true,
-                            onCheckedChange = { on ->
-                                ThemeOptions.setPureBlack(context, on)
-                            }
-                        )
-                        SettingsSliderRow(
-                            title = stringResource(R.string.home_shortcuts),
-                            subtitle = stringResource(R.string.home_shortcuts_subtitle),
-                            value = homeShortcuts,
-                            maxValue = HomeLayoutStore.MAX_SHORTCUTS,
-                            valueLabel = if (homeShortcuts == 0) {
-                                stringResource(R.string.home_shortcuts_off)
-                            } else {
-                                homeShortcuts.toString()
-                            },
-                            onValueChange = { count ->
-                                homeShortcuts = count
-                                HomeLayoutStore.setShortcutCount(context, count)
-                            },
-                            onLongClick = { homeShortcutsFineTuneOpen = true }
-                        )
-                        SettingsToggleRow(
-                            title = stringResource(R.string.home_greeting),
-                            subtitle = stringResource(R.string.home_greeting_subtitle),
-                            isChecked = homeGreeting,
-                            enabled = true,
-                            onCheckedChange = { on ->
-                                homeGreeting = on
-                                HomeLayoutStore.setGreetingVisible(context, on)
-                            }
-                        )
-                        SettingsToggleRow(
-                            title = stringResource(R.string.tablet_fullscreen_ambience),
-                            subtitle = stringResource(R.string.tablet_fullscreen_ambience_subtitle),
-                            isChecked = AmbientOptions.tabletNpvAmbience,
-                            enabled = true,
-                            onCheckedChange = { on ->
-                                AmbientOptions.setTabletNpvAmbience(context, on)
-                            }
-                        )
-                        SettingsToggleRow(
-                            title = stringResource(R.string.idle_mode),
-                            subtitle = stringResource(R.string.idle_mode_subtitle),
-                            isChecked = PlayerViewOptions.idleMode,
-                            enabled = true,
-                            onCheckedChange = { on ->
-                                PlayerViewOptions.setIdleMode(context, on)
-                            }
-                        )
-                    }
-                    }
-                    if (signedIn) {
-                    item {
-                        SettingsSectionHeader(title = stringResource(R.string.player_controls))
-                        SettingsToggleRow(
-                            title = stringResource(R.string.enable_android_auto),
-                            subtitle = stringResource(R.string.enable_android_auto_desc),
-                            isChecked = playerButtonsConfig.andAutoEnabled,
-                            enabled = true,
-                            onCheckedChange = { enabled ->
-                                val updated = playerButtonsConfig.copy(andAutoEnabled = enabled)
-                                playerButtonsConfig = updated
-                                PlayerButtonsStore.save(context, updated)
-                                val intent = Intent().setClassName(context.packageName, "com.quackify.app.PlaybackService")
-                                    .setAction("com.quackify.app.REFRESH")
-                                runSuspendCatching { context.startService(intent) }
-                            }
-                        )
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(8.dp))
-                                .clickable { playerButtonsSheetOpen = true }
-                                .padding(vertical = 10.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
-                                Text(
-                                    text = stringResource(R.string.notification_and_car_controls),
-                                    style = EncoreTheme.typography.bodyMedium.copy(
-                                        fontWeight = FontWeight.Medium,
-                                        color = EncoreColors.TextPrimary
-                                    )
-                                )
-                                Spacer(modifier = Modifier.height(2.dp))
-                                Text(
-                                    text = stringResource(R.string.notification_and_car_controls_desc),
-                                    style = EncoreTheme.typography.bodySmall.copy(color = EncoreColors.TextSecondary)
-                                )
-                            }
-                            Icon(
-                                painter = painterResource(R.drawable.encore_icon_chevron_right_24),
-                                contentDescription = null,
-                                tint = EncoreColors.TextSecondary,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-
-                        if (playerButtonsSheetOpen) {
-                            PlayerButtonsConfigSheet(
-                                initialConfig = playerButtonsConfig,
-                                onSave = { updated ->
-                                    playerButtonsConfig = updated
-                                    PlayerButtonsStore.save(context, updated)
-                                    val intent = Intent().setClassName(context.packageName, "com.quackify.app.PlaybackService")
-                                        .setAction("com.quackify.app.REFRESH")
-                                    runSuspendCatching { context.startService(intent) }
-                                },
-                                onDismiss = { playerButtonsSheetOpen = false }
-                            )
-                        }
-                    }
-                    }
 
                 }
-                if (target == 2) {
-                    item {
-                        SettingsSectionHeader(title = stringResource(R.string.about))
-                        Text(
-                            text = stringResource(R.string.quackify_is_a_native_android_music_client_built),
-                            style = EncoreTheme.typography.bodySmall.copy(color = EncoreColors.TextSecondary),
-                            modifier = Modifier.padding(bottom = 8.dp)
-                        )
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column {
-                                Text(
-                                    text = stringResource(R.string.latest_version),
-                                    style = EncoreTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)
-                                )
-                                Text(
-                                    text = when {
-                                        updateChecking -> stringResource(R.string.checking)
-                                        updateError != null -> stringResource(R.string.update_check_failed)
-                                        updateVersion != null -> stringResource(R.string.update_available)
-                                        updateChecked -> stringResource(R.string.up_to_date)
-                                        else -> "\u2014"
-                                    },
-                                    style = EncoreTheme.typography.bodySmall.copy(color = EncoreColors.TextSecondary)
-                                )
-                            }
-                            Text(
-                                text = stringResource(R.string.check),
-                                style = EncoreTheme.typography.bodyMediumBold.copy(color = EncoreColors.Green),
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(EncoreColors.Card)
-                                    .clickable { onCheckUpdates() }
-                                    .padding(horizontal = 14.dp, vertical = 8.dp)
-                            )
-                        }
-                        SettingsInfoRow(
-                            title = stringResource(R.string.version),
-                            value = version,
-                            modifier = Modifier.combinedClickable(
-                                onClick = {},
-                                onLongClick = {
-                                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                                    if (clipboard != null) {
-                                        clipboard.setPrimaryClip(ClipData.newPlainText("Version", version))
-                                        toastState?.show(versionCopiedLabel)
-                                    }
-                                }
-                            ),
-                        )
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            AboutLinkButton(label = stringResource(R.string.github), iconRes = R.drawable.ic_github_24, url = GITHUB_URL)
-                            AboutLinkButton(label = stringResource(R.string.discord), iconRes = R.drawable.ic_discord_24, url = DISCORD_URL)
-                        }
-                        Text(
-                            text = stringResource(R.string.copyright),
-                            style = EncoreTheme.typography.bodySmall.copy(color = EncoreColors.TextSecondary),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 12.dp),
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                        )
-                    }
-
-                    item {
-                        SettingsSectionHeader(title = stringResource(R.string.app_links))
-                        // The door to the system's app-link verdicts wears the
-                        // category look now — a card row here read as another
-                        // kind of control than the Profile activity door it
-                        // answers to on the neighbouring page.
-                        SettingsCategoryRow(
-                            title = stringResource(R.string.open_app_links),
-                            description = stringResource(R.string.open_app_links_subtitle),
-                            onClick = {
-                                val appLinks = Intent(
-                                    Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS,
-                                    Uri.parse("package:${context.packageName}")
-                                )
-                                val opened = runSuspendCatching { context.startActivity(appLinks) }.isSuccess
-                                if (!opened) {
-                                    runSuspendCatching {
-                                        context.startActivity(
-                                            Intent(
-                                                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                                                Uri.parse("package:${context.packageName}")
-                                            )
-                                        )
-                                    }
-                                }
-                            }
-                        )
-                    }
-
-                    // Profile activity posts the now-playing to a linked
-                    // chat account; with no session there is nothing to
-                    // post and nowhere to link, so the whole section waits
-                    // for a login instead of showing one inert row.
-                    if (signedIn) {
-                    item {
-                        SettingsSectionHeader(title = stringResource(R.string.listening_activity))
-                        SettingsCategoryRow(
-                            title = stringResource(R.string.discord_presence),
-                            description = stringResource(R.string.share_what_you_re_listening_to_on_your),
-                            onClick = { category = 4 },
-                            enabled = signedIn
-                        )
-                    }
-                    }
-
+                if (target == 13) {
                     // Playback's rows only bite once the player exists: a
                     // signed-out install sits in the login webview, where
                     // nothing can play, cache, crossfade or resume, so the
@@ -1280,28 +1240,6 @@ fun SettingsScreen(
                                 clientPrefs.edit().putInt("crossfadeMs", seconds * 1000).apply()
                             },
                             onLongClick = { crossfadeFineTuneOpen = true }
-                        )
-                        SettingsSliderRow(
-                            title = stringResource(R.string.stream_quality_wifi),
-                            subtitle = stringResource(R.string.stream_quality_subtitle),
-                            value = streamQualityWifi,
-                            maxValue = 2,
-                            valueLabel = streamQualityLabels[streamQualityWifi],
-                            onValueChange = { level ->
-                                streamQualityWifi = level
-                                clientPrefs.edit().putInt("streamQualityWifi", level).apply()
-                            }
-                        )
-                        SettingsSliderRow(
-                            title = stringResource(R.string.stream_quality_mobile),
-                            subtitle = stringResource(R.string.stream_quality_subtitle),
-                            value = streamQualityMobile,
-                            maxValue = 2,
-                            valueLabel = streamQualityLabels[streamQualityMobile],
-                            onValueChange = { level ->
-                                streamQualityMobile = level
-                                clientPrefs.edit().putInt("streamQualityMobile", level).apply()
-                            }
                         )
                         SettingsToggleRow(
                             title = stringResource(R.string.gapless_playback),
@@ -1413,6 +1351,118 @@ fun SettingsScreen(
                     }
                     }
 
+                }
+                if (target == 14) {
+                    if (signedIn) {
+                        item {
+                            SettingsSectionHeader(title = stringResource(R.string.notifications))
+                            SettingsToggleRow(
+                                title = stringResource(R.string.startup_notice_enabled),
+                                subtitle = stringResource(R.string.startup_notice_enabled_subtitle),
+                                isChecked = switches.startupNotice,
+                                enabled = !loading,
+                                onCheckedChange = onToggleStartupNotice
+                            )
+                        }
+                    }
+
+                }
+                if (target == 15) {
+                    if (signedIn) {
+                    item {
+                        SettingsSectionHeader(title = stringResource(R.string.player_controls))
+                        SettingsToggleRow(
+                            title = stringResource(R.string.enable_android_auto),
+                            subtitle = stringResource(R.string.enable_android_auto_desc),
+                            isChecked = playerButtonsConfig.andAutoEnabled,
+                            enabled = true,
+                            onCheckedChange = { enabled ->
+                                val updated = playerButtonsConfig.copy(andAutoEnabled = enabled)
+                                playerButtonsConfig = updated
+                                PlayerButtonsStore.save(context, updated)
+                                val intent = Intent().setClassName(context.packageName, "com.quackify.app.PlaybackService")
+                                    .setAction("com.quackify.app.REFRESH")
+                                runSuspendCatching { context.startService(intent) }
+                            }
+                        )
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable { playerButtonsSheetOpen = true }
+                                .padding(vertical = 10.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
+                                Text(
+                                    text = stringResource(R.string.notification_and_car_controls),
+                                    style = EncoreTheme.typography.bodyMedium.copy(
+                                        fontWeight = FontWeight.Medium,
+                                        color = EncoreColors.TextPrimary
+                                    )
+                                )
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Text(
+                                    text = stringResource(R.string.notification_and_car_controls_desc),
+                                    style = EncoreTheme.typography.bodySmall.copy(color = EncoreColors.TextSecondary)
+                                )
+                            }
+                            Icon(
+                                painter = painterResource(R.drawable.encore_icon_chevron_right_24),
+                                contentDescription = null,
+                                tint = EncoreColors.TextSecondary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+
+                        if (playerButtonsSheetOpen) {
+                            PlayerButtonsConfigSheet(
+                                initialConfig = playerButtonsConfig,
+                                onSave = { updated ->
+                                    playerButtonsConfig = updated
+                                    PlayerButtonsStore.save(context, updated)
+                                    val intent = Intent().setClassName(context.packageName, "com.quackify.app.PlaybackService")
+                                        .setAction("com.quackify.app.REFRESH")
+                                    runSuspendCatching { context.startService(intent) }
+                                },
+                                onDismiss = { playerButtonsSheetOpen = false }
+                            )
+                        }
+                    }
+                    }
+
+                    item {
+                        SettingsSectionHeader(title = stringResource(R.string.app_links))
+                        // The door to the system's app-link verdicts wears the
+                        // category look now — a card row here read as another
+                        // kind of control than the Profile activity door it
+                        // answers to on the neighbouring page.
+                        SettingsCategoryRow(
+                            title = stringResource(R.string.open_app_links),
+                            description = stringResource(R.string.open_app_links_subtitle),
+                            onClick = {
+                                val appLinks = Intent(
+                                    Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS,
+                                    Uri.parse("package:${context.packageName}")
+                                )
+                                val opened = runSuspendCatching { context.startActivity(appLinks) }.isSuccess
+                                if (!opened) {
+                                    runSuspendCatching {
+                                        context.startActivity(
+                                            Intent(
+                                                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                                Uri.parse("package:${context.packageName}")
+                                            )
+                                        )
+                                    }
+                                }
+                            }
+                        )
+                    }
+
+                }
+                if (target == 16) {
                     // The cache only ever fills from streams a session opens,
                     // and a signed-out install sits in the login webview
                     // with nothing to cache: the whole section waits for a
@@ -1495,9 +1545,128 @@ fun SettingsScreen(
                             )
                         }
                     }
-                }
 
-                if (target == 4) {
+                }
+                if (target == 17) {
+                    item {
+                        SettingsSectionHeader(title = stringResource(R.string.settings_category_media_quality))
+                        SettingsSliderRow(
+                            title = stringResource(R.string.stream_quality_wifi),
+                            subtitle = stringResource(R.string.stream_quality_subtitle),
+                            value = streamQualityWifi,
+                            maxValue = 2,
+                            valueLabel = streamQualityLabels[streamQualityWifi],
+                            onValueChange = { level ->
+                                streamQualityWifi = level
+                                clientPrefs.edit().putInt("streamQualityWifi", level).apply()
+                            }
+                        )
+                        SettingsSliderRow(
+                            title = stringResource(R.string.stream_quality_mobile),
+                            subtitle = stringResource(R.string.stream_quality_subtitle),
+                            value = streamQualityMobile,
+                            maxValue = 2,
+                            valueLabel = streamQualityLabels[streamQualityMobile],
+                            onValueChange = { level ->
+                                streamQualityMobile = level
+                                clientPrefs.edit().putInt("streamQualityMobile", level).apply()
+                            }
+                        )
+                    }
+
+                }
+                if (target == 18) {
+                    item {
+                        SettingsSectionHeader(title = stringResource(R.string.about))
+                        Text(
+                            text = stringResource(R.string.quackify_is_a_native_android_music_client_built),
+                            style = EncoreTheme.typography.bodySmall.copy(color = EncoreColors.TextSecondary),
+                            modifier = Modifier.padding(bottom = 8.dp)
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column {
+                                Text(
+                                    text = stringResource(R.string.latest_version),
+                                    style = EncoreTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)
+                                )
+                                Text(
+                                    text = when {
+                                        updateChecking -> stringResource(R.string.checking)
+                                        updateError != null -> stringResource(R.string.update_check_failed)
+                                        updateVersion != null -> stringResource(R.string.update_available)
+                                        updateChecked -> stringResource(R.string.up_to_date)
+                                        else -> "\u2014"
+                                    },
+                                    style = EncoreTheme.typography.bodySmall.copy(color = EncoreColors.TextSecondary)
+                                )
+                            }
+                            Text(
+                                text = stringResource(R.string.check),
+                                style = EncoreTheme.typography.bodyMediumBold.copy(color = EncoreColors.Green),
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(EncoreColors.Card)
+                                    .clickable { onCheckUpdates() }
+                                    .padding(horizontal = 14.dp, vertical = 8.dp)
+                            )
+                        }
+                        SettingsInfoRow(
+                            title = stringResource(R.string.version),
+                            value = version,
+                            modifier = Modifier.combinedClickable(
+                                onClick = {},
+                                onLongClick = {
+                                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                                    if (clipboard != null) {
+                                        clipboard.setPrimaryClip(ClipData.newPlainText("Version", version))
+                                        toastState?.show(versionCopiedLabel)
+                                    }
+                                }
+                            ),
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            AboutLinkButton(label = stringResource(R.string.github), iconRes = R.drawable.ic_github_24, url = GITHUB_URL)
+                            AboutLinkButton(label = stringResource(R.string.discord), iconRes = R.drawable.ic_discord_24, url = DISCORD_URL)
+                        }
+                        Text(
+                            text = stringResource(R.string.copyright),
+                            style = EncoreTheme.typography.bodySmall.copy(color = EncoreColors.TextSecondary),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 12.dp),
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        )
+                    }
+
+                    // Profile activity posts the now-playing to a linked
+                    // chat account; with no session there is nothing to
+                    // post and nowhere to link, so the whole section waits
+                    // for a login instead of showing one inert row.
+                    if (signedIn) {
+                    item {
+                        SettingsSectionHeader(title = stringResource(R.string.listening_activity))
+                        SettingsCategoryRow(
+                            title = stringResource(R.string.discord_presence),
+                            description = stringResource(R.string.share_what_you_re_listening_to_on_your),
+                            onClick = { category = 19 },
+                            enabled = signedIn
+                        )
+                        if (lastFmSection != null) {
+                            SettingsCategoryRow(
+                                title = "Last.fm",
+                                description = stringResource(R.string.lastfm_category_description),
+                                onClick = { category = 20 }
+                            )
+                        }
+                    }
+                    }
+
+                }
+                if (target == 19) {
                     item {
                         PresenceSettingsPane(
                             onLinkAccount = { presenceLoginOpen = true },
@@ -1506,13 +1675,13 @@ fun SettingsScreen(
                             toastState = toastState,
                         )
                     }
+
                 }
-
-
-                if (target == 5) {
+                if (target == 20) {
                     item {
                         lastFmSection?.invoke()
                     }
+
                 }
             }
         }
@@ -2584,6 +2753,7 @@ private fun SettingsCategoryRow(
     title: String,
     description: String,
     onClick: () -> Unit,
+    iconRes: Int? = null,
     onLongClick: (() -> Unit)? = null,
     enabled: Boolean = true,
     /** Overrides the title colour the enabled state would pick, for the
@@ -2601,7 +2771,17 @@ private fun SettingsCategoryRow(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column {
+        if (iconRes != null) {
+            Icon(
+                painter = painterResource(iconRes),
+                contentDescription = null,
+                tint = if (enabled) EncoreColors.TextPrimary
+                else EncoreColors.TextPrimary.copy(alpha = 0.5f),
+                modifier = Modifier.size(24.dp)
+            )
+            Spacer(modifier = Modifier.width(16.dp))
+        }
+        Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
                 style = EncoreTheme.typography.bodyMedium.copy(
@@ -2620,7 +2800,9 @@ private fun SettingsCategoryRow(
                 style = EncoreTheme.typography.bodySmall.copy(
                     color = descriptionColor ?: if (enabled) EncoreColors.TextSecondary
                     else EncoreColors.TextSecondary.copy(alpha = 0.5f)
-                )
+                ),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
         Icon(

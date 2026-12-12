@@ -173,6 +173,7 @@ internal fun ShellSheets(
     onAlbumRadio: (() -> Unit)? = null,
     onAddToPlaylistFromAlbum: (() -> Unit)? = null,
     onAddToPlaylistFromTrack: (() -> Unit)? = null,
+    onTrackLikeToggle: ((TrackItem) -> Unit)? = null,
     onAddPlaylistToAnother: (() -> Unit)? = null,
     onPlaylistMoveToFolder: (() -> Unit)? = null,
     canPlaylistMoveToFolder: Boolean = false,
@@ -261,6 +262,7 @@ internal fun ShellSheets(
         onAlbumRadio = onAlbumRadio,
         onAddToPlaylistFromAlbum = onAddToPlaylistFromAlbum,
         onAddToPlaylistFromTrack = onAddToPlaylistFromTrack,
+        onTrackLikeToggle = onTrackLikeToggle,
         onAddPlaylistToAnother = onAddPlaylistToAnother,
         onPlaylistMoveToFolder = onPlaylistMoveToFolder,
         canPlaylistMoveToFolder = canPlaylistMoveToFolder,
@@ -399,6 +401,7 @@ private fun ShellEntityOptionsSheets(
     onAlbumRadio: (() -> Unit)?,
     onAddToPlaylistFromAlbum: (() -> Unit)?,
     onAddToPlaylistFromTrack: (() -> Unit)? = null,
+    onTrackLikeToggle: ((TrackItem) -> Unit)? = null,
     onAddPlaylistToAnother: (() -> Unit)? = null,
     onPlaylistMoveToFolder: (() -> Unit)? = null,
     canPlaylistMoveToFolder: Boolean = false,
@@ -431,6 +434,7 @@ private fun ShellEntityOptionsSheets(
         isTasteExcluded = trackTasteExcluded,
         onToggleTasteExclusion = onToggleTasteExclusion,
         onRemoveFromPlaylist = onRemoveTrackFromPlaylist,
+        onSaveToggle = onTrackLikeToggle?.let { handler -> { selectedTrack?.let(handler) } },
         onAddToPlaylist = onAddToPlaylistFromTrack,
         onDownload = {
             // The download always rides the YTM catalogue alone, whatever

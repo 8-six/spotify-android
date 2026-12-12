@@ -1009,4 +1009,21 @@
     <string name="report_credit_error">Report an error</string>
     <string name="add_account_subtitle">Add a child or someone else</string>
     <string name="your_premium">Your Premium</string>
+    <string name="find_bluetooth_devices">Find Bluetooth devices</string>
+    <string name="settings_search_hint">Search settings</string>
+    <string name="settings_category_account_subtitle">Plan and log out</string>
+    <string name="settings_category_content_and_display">Content &amp; display</string>
+    <string name="settings_category_content_and_display_subtitle">Language, display, lyrics and videos</string>
+    <string name="settings_category_privacy_and_social">Privacy &amp; social</string>
+    <string name="settings_category_privacy_and_social_subtitle">Profile visibility</string>
+    <string name="settings_category_playback_subtitle">Automix, autoplay and transitions</string>
+    <string name="settings_category_notifications_subtitle">Startup announcements</string>
+    <string name="settings_category_apps_and_devices">Apps &amp; devices</string>
+    <string name="settings_category_apps_and_devices_subtitle">Android Auto and controls</string>
+    <string name="settings_category_data_and_offline">Data saver &amp; offline</string>
+    <string name="settings_category_data_and_offline_subtitle">Song caching</string>
+    <string name="settings_category_media_quality">Media quality</string>
+    <string name="settings_category_media_quality_subtitle">Wi-Fi and mobile streaming quality</string>
+    <string name="settings_category_info_and_support">Info &amp; support</string>
+    <string name="settings_category_info_and_support_subtitle">About Quackify and connected services</string>
 </resources>

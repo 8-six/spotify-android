@@ -614,6 +614,17 @@ internal fun ShellSheetsHost(env: ShellSheetsEnv) {
                 }
             }
         },
+        onTrackLikeToggle = { track ->
+            // The track-row heart callback (ShellActions.openAddToPlaylist):
+            // same Save-in sheet, preselecting Liked Songs.
+            if (track.uri.startsWith("spotify:track:")) {
+                flags.isTrackOptionsOpen = false
+                env.onAddToPlaylist?.invoke(track)
+                local.addTrackTarget = track
+                local.addToPlaylistFromHeart = true
+                flags.isAddToPlaylistOpen = true
+            }
+        },
         onAlbumRadio = {
             flags.isAlbumOptionsOpen = false
             env.setIsPlayerExpanded(false)

@@ -9,6 +9,8 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import android.content.Context
+import android.content.Intent
+import android.provider.Settings
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
@@ -50,6 +52,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -303,6 +306,45 @@ fun EncoreConnectDeviceSheet(
                             )
                         }
                     }
+                }
+
+                Spacer(modifier = Modifier.height(EncoreSpacers.Base))
+
+                // No Jam backend exists in this codebase, so the official
+                // two-button row collapses to the Bluetooth door alone; the
+                // status row above stays, keeping the tech-detail page
+                // reachable.
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = EncoreSpacers.Base)
+                        .clip(RoundedCornerShape(EncoreCornerRadii.Larger2))
+                        .background(EncoreColors.Card)
+                        .clickable(role = Role.Button) {
+                            onDismissRequest()
+                            runCatching {
+                                context.startActivity(
+                                    Intent(Settings.ACTION_BLUETOOTH_SETTINGS)
+                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                )
+                            }
+                        }
+                        .heightIn(min = 48.dp)
+                        .padding(EncoreSpacers.Base),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.encore_icon_bluetooth_24),
+                        contentDescription = null,
+                        tint = EncoreColors.Green,
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Spacer(modifier = Modifier.width(EncoreSpacers.Base))
+                    Text(
+                        text = stringResource(R.string.find_bluetooth_devices),
+                        style = EncoreTheme.typography.bodyMediumBold.copy(color = EncoreColors.TextPrimary)
+                    )
                 }
             }
         }

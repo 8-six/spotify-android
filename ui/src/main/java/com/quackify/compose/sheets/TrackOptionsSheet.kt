@@ -50,10 +50,11 @@ import androidx.compose.ui.res.stringResource
  * - 112dp artwork thumbnail with 8dp rounded corners
  * - Centered title & artist metadata
  * - Quick action row: Add to queue, Play next
- * - Vertical action list (official Spotify order): Share, Add to playlist,
- *   Remove from this playlist, Open queue, Go to album, Go to artist,
- *   taste-profile exclude, Go to song radio, Show credits; then the
- *   Quackify-only rows (download, sleep timer, canvas, lyrics settings)
+ * - Vertical action list (official Spotify order): Save to your library,
+ *   Share, Add to playlist, Remove from this playlist, Open queue, Go to
+ *   album, Go to artist, taste-profile exclude, Sleep timer, Go to song
+ *   radio, Show credits; then the Quackify-only rows after the credits
+ *   (download, canvas, lyrics settings)
  * - Grapple dimensions: 36dp x 4dp with 10dp vertical margin
  * - Background: #242424 (bg_page_bottom_sheet_color)
  */
@@ -102,6 +103,8 @@ fun TrackOptionsSheet(
     onDownload: (() -> Unit)? = null,
     /** Opens the playback queue sheet; null hides the row. */
     onOpenQueue: (() -> Unit)? = null,
+    /** The track-row heart callback; null hides the save row. */
+    onSaveToggle: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     if (!isOpen || track == null) return
@@ -257,6 +260,27 @@ fun TrackOptionsSheet(
                 modifier = Modifier.padding(vertical = 16.dp)
             )
 
+            if (onSaveToggle != null && track.uri.startsWith("spotify:track:")) {
+                val isSaved = track.saved == true
+                ContextMenuRowItem(
+                    title = if (isSaved) {
+                        stringResource(R.string.remove_from_your_library)
+                    } else {
+                        stringResource(R.string.save_to_your_library)
+                    },
+                    iconRes = if (isSaved) {
+                        R.drawable.encore_icon_saved_24
+                    } else {
+                        R.drawable.encore_icon_save_24
+                    },
+                    iconTint = if (isSaved) Color.Unspecified else EncoreColors.TextPrimary,
+                    onClick = {
+                        onDismiss()
+                        onSaveToggle()
+                    }
+                )
+            }
+
             ContextMenuRowItem(
                 title = stringResource(R.string.share),
                 iconRes = R.drawable.encore_icon_share_android_24,
@@ -352,6 +376,24 @@ fun TrackOptionsSheet(
                 )
             }
 
+            if (onSleepTimerClick != null) {
+                val activeTimer = sleepTimer?.takeIf { it != SleepTimerOption.Off }
+                ContextMenuRowItem(
+                    title = if (activeTimer != null) {
+                        stringResource(R.string.sleep_timer_with_duration, sleepTimerOptionLabel(activeTimer))
+                    } else {
+                        stringResource(R.string.sleep_timer)
+                    },
+                    iconRes = R.drawable.encore_icon_time_24,
+                    iconTint = if (activeTimer != null) EncoreColors.Green else EncoreColors.TextPrimary,
+                    textColor = if (activeTimer != null) EncoreColors.Green else EncoreColors.TextPrimary,
+                    onClick = {
+                        onDismiss()
+                        onSleepTimerClick()
+                    }
+                )
+            }
+
             if (onSongRadio != null && !isEpisode) {
                 ContextMenuRowItem(
                     title = stringResource(R.string.go_to_song_radio),
@@ -381,24 +423,6 @@ fun TrackOptionsSheet(
                     onClick = {
                         onDismiss()
                         onDownload()
-                    }
-                )
-            }
-
-            if (onSleepTimerClick != null) {
-                val activeTimer = sleepTimer?.takeIf { it != SleepTimerOption.Off }
-                ContextMenuRowItem(
-                    title = if (activeTimer != null) {
-                        stringResource(R.string.sleep_timer_with_duration, sleepTimerOptionLabel(activeTimer))
-                    } else {
-                        stringResource(R.string.sleep_timer)
-                    },
-                    iconRes = R.drawable.encore_icon_time_24,
-                    iconTint = if (activeTimer != null) EncoreColors.Green else EncoreColors.TextPrimary,
-                    textColor = if (activeTimer != null) EncoreColors.Green else EncoreColors.TextPrimary,
-                    onClick = {
-                        onDismiss()
-                        onSleepTimerClick()
                     }
                 )
             }
