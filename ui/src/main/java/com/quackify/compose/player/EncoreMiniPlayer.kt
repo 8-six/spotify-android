@@ -381,7 +381,7 @@ fun EncoreMiniPlayer(
 
                 EncoreIconButton(
                     iconRes = if (isPlaying) R.drawable.encore_icon_pause_24 else R.drawable.encore_icon_play_24,
-                    contentDescription = if (isPlaying) "Pause" else stringResource(R.string.play),
+                    contentDescription = if (isPlaying) stringResource(R.string.pause) else stringResource(R.string.play),
                     onClick = if (hasTrack) onPlayPauseClick else ({}),
                     size = EncoreControlSizes.FloatingPlayerButtonSize,
                     iconSize = 24.dp,

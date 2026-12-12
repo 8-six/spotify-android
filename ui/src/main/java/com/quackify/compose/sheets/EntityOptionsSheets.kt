@@ -298,7 +298,7 @@ fun ShowOptionsSheet(
             )
 
             ContextMenuRowItem(
-                title = if (isFollowing) stringResource(R.string.following) else "Follow",
+                title = if (isFollowing) stringResource(R.string.following) else stringResource(R.string.follow),
                 iconRes = if (isFollowing) R.drawable.encore_icon_check_24 else R.drawable.encore_icon_plus_24,
                 iconTint = if (isFollowing) EncoreColors.Green else EncoreColors.TextPrimary,
                 onClick = {
@@ -436,7 +436,7 @@ fun ArtistOptionsSheet(
             )
 
             ContextMenuRowItem(
-                title = if (isFollowing) stringResource(R.string.following) else "Follow",
+                title = if (isFollowing) stringResource(R.string.following) else stringResource(R.string.follow),
                 iconRes = if (isFollowing) R.drawable.encore_icon_check_24 else R.drawable.encore_icon_plus_24,
                 iconTint = if (isFollowing) EncoreColors.Green else EncoreColors.TextPrimary,
                 onClick = {

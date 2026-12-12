@@ -961,4 +961,5 @@
     <string name="stream_quality_automatic">Automática</string>
     <string name="stream_quality_normal">Normal</string>
     <string name="stream_quality_high">Alta</string>
+    <string name="disc_number">DISCO %1$d</string>
 </resources>

@@ -535,7 +535,7 @@ fun EncoreAlbumScreen(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "DISC ${disc.discNumber}",
+                                text = stringResource(R.string.disc_number, disc.discNumber),
                                 style = EncoreTheme.typography.titleSmall.copy(
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 12.sp,

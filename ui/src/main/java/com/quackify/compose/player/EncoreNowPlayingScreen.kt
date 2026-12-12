@@ -5069,7 +5069,7 @@ private fun NowPlayingAboutArtistCard(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = if (isFollowingArtist) stringResource(R.string.following) else "Follow",
+                        text = if (isFollowingArtist) stringResource(R.string.following) else stringResource(R.string.follow),
                         style = EncoreTheme.typography.bodySmallBold.copy(
                             color = if (isFollowingArtist) EncoreColors.Green else EncoreColors.TextPrimary
                         )

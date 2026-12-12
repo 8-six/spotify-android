@@ -447,7 +447,7 @@ fun EncoreArtistScreen(
                                 .padding(horizontal = 16.dp, vertical = 6.dp)
                         ) {
                             Text(
-                                text = if (isFollowing) stringResource(R.string.following) else "Follow",
+                                text = if (isFollowing) stringResource(R.string.following) else stringResource(R.string.follow),
                                 style = EncoreTheme.typography.bodySmallBold.copy(color = followTextColor)
                             )
                         }

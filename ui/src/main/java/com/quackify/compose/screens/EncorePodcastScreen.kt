@@ -411,7 +411,7 @@ fun EncorePodcastScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = if (isFollowing) stringResource(R.string.following) else "Follow",
+                            text = if (isFollowing) stringResource(R.string.following) else stringResource(R.string.follow),
                             style = EncoreTheme.typography.bodySmallBold.copy(
                                 color = followTextColor,
                                 fontSize = 13.sp
@@ -973,7 +973,7 @@ private fun PodcastEpisodeRow(
                     painter = painterResource(
                         id = if (isPlaying) R.drawable.encore_icon_pause_24 else R.drawable.encore_icon_play_24
                     ),
-                    contentDescription = if (isPlaying) "Pause" else stringResource(R.string.play),
+                    contentDescription = if (isPlaying) stringResource(R.string.pause) else stringResource(R.string.play),
                     tint = Color.Black,
                     modifier = Modifier.size(16.dp)
                 )

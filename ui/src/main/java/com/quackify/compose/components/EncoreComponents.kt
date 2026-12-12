@@ -300,7 +300,7 @@ fun EncorePlayButton(
             ) { targetIcon ->
                 Icon(
                     painter = painterResource(id = targetIcon),
-                    contentDescription = if (isPlaying) "Pause" else stringResource(R.string.play),
+                    contentDescription = if (isPlaying) stringResource(R.string.pause) else stringResource(R.string.play),
                     tint = iconColor,
                     modifier = Modifier.size(iconSize)
                 )
