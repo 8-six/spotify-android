@@ -44,7 +44,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
@@ -80,6 +79,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -121,6 +121,7 @@ import com.quackify.compose.components.StartupNoticeItem
 import com.quackify.compose.player.AmbientOptions
 import com.quackify.compose.player.PlayerViewOptions
 import com.quackify.compose.theme.EncoreAnimation
+import com.quackify.compose.theme.rememberAnimationsEnabled
 import com.quackify.compose.theme.EncoreColors
 import com.quackify.compose.theme.EncoreAppTheme
 import com.quackify.compose.player.LyricsAlignment
@@ -131,6 +132,8 @@ import com.quackify.compose.player.TRANSLATION_DEVICE_LANGUAGE
 import com.quackify.compose.player.WordSyncEffect
 import com.quackify.compose.sheets.AppLanguageSheet
 import com.quackify.compose.sheets.DeleteConfirmDialog
+import com.quackify.compose.sheets.EncoreModalBottomSheet
+import com.quackify.compose.sheets.FineTuneSliderSheet
 import com.quackify.compose.sheets.LyricsProviderSheet
 import com.quackify.compose.sheets.PlayerButtonsConfigSheet
 import com.quackify.compose.sheets.StreamSourcesSheet
@@ -604,33 +607,40 @@ fun SettingsScreen(
                     modifier = Modifier.weight(1f)
                 )
             }
-            if (settingsSearchOpen && settingsSearchQuery.isNotEmpty()) {
-                EncoreIconButton(
-                    iconRes = R.drawable.encore_icon_x_24,
-                    contentDescription = stringResource(R.string.clear_search),
-                    onClick = { settingsSearchQuery = "" },
-                    tint = EncoreColors.TextPrimary
-                )
-            }
             EncoreIconButton(
                 iconRes = if (settingsSearchOpen) R.drawable.encore_icon_x_24 else R.drawable.encore_icon_search_24,
-                contentDescription = stringResource(if (settingsSearchOpen) R.string.close else R.string.search),
+                contentDescription = stringResource(
+                    when {
+                        settingsSearchOpen && settingsSearchQuery.isNotEmpty() -> R.string.clear_search
+                        settingsSearchOpen -> R.string.close
+                        else -> R.string.search
+                    }
+                ),
                 onClick = {
-                    if (settingsSearchOpen) {
-                        settingsSearchQuery = ""
-                        settingsSearchOpen = false
-                    } else {
-                        category = null
-                        settingsSearchOpen = true
+                    when {
+                        settingsSearchOpen && settingsSearchQuery.isNotEmpty() ->
+                            settingsSearchQuery = ""
+                        settingsSearchOpen -> {
+                            settingsSearchQuery = ""
+                            settingsSearchOpen = false
+                        }
+                        else -> {
+                            category = null
+                            settingsSearchOpen = true
+                        }
                     }
                 },
                 tint = EncoreColors.TextPrimary
             )
         }
 
+        val animationsEnabled = rememberAnimationsEnabled()
         AnimatedContent(
             targetState = category,
             transitionSpec = {
+                if (!animationsEnabled) {
+                    fadeIn(tween(150)) togetherWith fadeOut(tween(150))
+                } else {
                 val forward = (initialState ?: -1) < (targetState ?: -1)
                 // Entering a category builds its whole first screen inside
                 // the tap's own frame, and for as long as the outgoing page
@@ -647,6 +657,7 @@ fun SettingsScreen(
                             tween(EncoreAnimation.ScreenEnterDuration, easing = EncoreAnimation.BoxInterpolator)
                         ) { full -> if (forward) full / 6 else -full / 6 }
                     ) togetherWith fadeOut(tween(SUBPAGE_EXIT_FADE_MS))
+                }
             },
             label = "SettingsCategoryTransition"
         ) { target ->
@@ -2660,7 +2671,7 @@ private fun SettingsToggleRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .semantics(mergeDescendants = true) {}
+            .semantics(mergeDescendants = true) { if (badgeInfo.isNotBlank()) stateDescription = badgeInfo }
             .toggleable(value = isChecked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
             .padding(vertical = 10.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -2677,7 +2688,7 @@ private fun SettingsToggleRow(
                 )
                 if (badge.isNotBlank() && badgeInfo.isNotBlank()) {
                     Spacer(modifier = Modifier.width(8.dp))
-                    SettingsBadge(text = badge, info = badgeInfo)
+                    SettingsBadge(text = badge)
                 }
             }
             if (subtitle.isNotBlank()) {
@@ -2702,71 +2713,18 @@ private fun SettingsToggleRow(
     }
 }
 
-@Composable
-private fun SettingsBadge(text: String, info: String) {
-    var open by remember { mutableStateOf(false) }
-    val density = LocalDensity.current
-    LaunchedEffect(open) {
-        if (!open) return@LaunchedEffect
-        delay(4500)
-        open = false
-    }
-    Box {
-        Text(
-            text = text,
-            style = EncoreTheme.typography.marginal.copy(
-                fontSize = 9.sp,
-                lineHeight = 11.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 0.6.sp,
-                color = EncoreColors.PureBlack
-            ),
-            modifier = Modifier
-                .clip(RoundedCornerShape(4.dp))
-                .background(EncoreColors.Beta)
-                .clickable { open = !open }
-                .padding(horizontal = 6.dp, vertical = 2.dp)
-        )
-        if (open) {
-            Popup(
-                alignment = Alignment.TopStart,
-                offset = IntOffset(-10, 24),
-                onDismissRequest = { open = false }
-            ) {
-                val arrowHeight = with(density) { 7.dp.toPx() }
-                val arrowWidth = with(density) { 14.dp.toPx() }
-                val arrowColor = EncoreColors.CardElevated.copy(alpha = 0.94f)
-                Column {
-                    Canvas(
-                        modifier = Modifier
-                            .padding(start = with(density) { 14.dp })
-                            .size(width = 14.dp, height = 7.dp)
-                    ) {
-                        val path = Path().apply {
-                            moveTo(0f, arrowHeight)
-                            lineTo(arrowWidth / 2f, 0f)
-                            lineTo(arrowWidth, arrowHeight)
-                            close()
-                        }
-                        drawPath(path, arrowColor)
-                    }
-                    Text(
-                        text = info,
-                        style = EncoreTheme.typography.bodySmall.copy(color = EncoreColors.TextPrimary),
-                        modifier = Modifier
-                            .widthIn(max = 240.dp)
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(arrowColor)
-                            .border(1.dp, EncoreColors.Divider, RoundedCornerShape(8.dp))
-                            .clickable { open = false }
-                            .padding(horizontal = 12.dp, vertical = 10.dp)
-                    )
-                }
-            }
-        }
-    }
-}
 
+@Composable
+private fun SettingsBadge(text: String) {
+    Text(
+        text = text,
+        style = EncoreTheme.typography.marginalBold.copy(color = EncoreColors.PureBlack),
+        modifier = Modifier
+            .clip(RoundedCornerShape(4.dp))
+            .background(EncoreColors.Beta)
+            .padding(horizontal = 6.dp, vertical = 2.dp)
+    )
+}
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -2868,118 +2826,6 @@ private fun SettingsInfoRow(
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun FineTuneSliderSheet(
-    title: String,
-    subtitle: String,
-    value: Int,
-    minValue: Int,
-    maxValue: Int,
-    step: Int,
-    formatValue: (Int) -> String,
-    onValueChange: (Int) -> Unit,
-    onReset: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    var localValue by remember { mutableStateOf(value.coerceIn(minValue, maxValue)) }
-    val commit: (Int) -> Unit = { next ->
-        val clamped = next.coerceIn(minValue, maxValue)
-        localValue = clamped
-        onValueChange(clamped)
-    }
-    LaunchedEffect(value) {
-        localValue = value.coerceIn(minValue, maxValue)
-    }
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        Text(
-            text = title,
-            style = EncoreTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-        )
-        if (subtitle.isNotBlank()) {
-            Text(
-                text = subtitle,
-                style = EncoreTheme.typography.bodyMedium.copy(color = EncoreColors.TextSecondary),
-                modifier = Modifier.padding(horizontal = 16.dp)
-            )
-        }
-        Text(
-            text = formatValue(localValue),
-            style = EncoreTheme.typography.titleLarge.copy(
-                fontWeight = FontWeight.Bold,
-                color = EncoreColors.TextPrimary
-            ),
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)
-        )
-        val sliderState = rememberSliderState(
-            value = localValue.toFloat(),
-            steps = ((maxValue - minValue) / step - 1).coerceAtLeast(0),
-            trackRange = minValue.toFloat()..maxValue.toFloat()
-        )
-        LaunchedEffect(localValue) {
-            sliderState.value = localValue.toFloat()
-        }
-        Slider(
-            state = sliderState,
-            onValueChange = { raw ->
-                val stepped = (minValue + ((raw - minValue) / step).roundToInt() * step)
-                commit(stepped)
-            },
-            colors = SliderDefaults.colors(
-                thumbColor = EncoreColors.Green,
-                activeTrackColor = EncoreColors.Green,
-                inactiveTrackColor = EncoreColors.Card
-            ),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-        )
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            listOf(
-                -step to stringResource(R.string.fine_tune_decrease),
-                step to stringResource(R.string.fine_tune_increase),
-            ).forEach { (delta, label) ->
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(EncoreColors.Card)
-                        .clickable { commit(localValue + delta) }
-                        .padding(vertical = 12.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = label,
-                        style = EncoreTheme.typography.bodyMedium.copy(
-                            fontWeight = FontWeight.SemiBold,
-                            color = EncoreColors.TextPrimary
-                        )
-                    )
-                }
-            }
-        }
-        Text(
-            text = stringResource(R.string.fine_tune_reset),
-            style = EncoreTheme.typography.bodyMedium.copy(color = EncoreColors.TextSecondary),
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(10.dp))
-                .clickable {
-                    onReset()
-                }
-                .padding(vertical = 12.dp),
-            textAlign = TextAlign.Center
-        )
-        Spacer(modifier = Modifier.height(20.dp))
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
 private fun CachedSongsSheet(
     entries: List<SongCache.Entry>,
     context: Context,
@@ -2989,7 +2835,7 @@ private fun CachedSongsSheet(
     var rows by remember { mutableStateOf(entries) }
     val clearedLabel = stringResource(R.string.cache_cleared)
     val clearFailedLabel = stringResource(R.string.cache_clear_failed)
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    EncoreModalBottomSheet(onDismissRequest = onDismiss, containerColor = EncoreColors.Card, contentColor = EncoreColors.TextPrimary) {
         Text(
             text = stringResource(R.string.cached_songs),
             style = EncoreTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),

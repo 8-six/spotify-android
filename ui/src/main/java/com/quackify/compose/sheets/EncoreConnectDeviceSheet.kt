@@ -14,7 +14,6 @@ import android.provider.Settings
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import androidx.compose.foundation.background
@@ -69,6 +68,7 @@ import com.quackify.compose.theme.EncoreCornerRadii
 import com.quackify.compose.theme.EncoreSpacers
 import com.quackify.compose.theme.EncoreAppTheme
 import com.quackify.compose.theme.EncoreTheme
+import com.quackify.compose.theme.rememberAnimationsEnabled
 import androidx.compose.ui.res.stringResource
 
 enum class DeviceType {
@@ -128,12 +128,13 @@ fun EncoreConnectDeviceSheet(
     }
     val bluetoothStatus = bluetoothStatusState.value
     var showBluetoothStatus by remember { mutableStateOf(false) }
+    val animationsEnabled = rememberAnimationsEnabled()
 
     EncoreModalBottomSheet(
         onDismissRequest = onDismissRequest,
         properties = BackNotDismissSheet,
         sheetState = sheetState,
-        containerColor = EncoreColors.Card,
+        containerColor = EncoreColors.Background,
         contentColor = EncoreColors.TextPrimary,
         shape = RoundedCornerShape(topStart = EncoreCornerRadii.Larger3, topEnd = EncoreCornerRadii.Larger3),
         dragHandle = null,
@@ -148,7 +149,9 @@ fun EncoreConnectDeviceSheet(
         AnimatedContent(
             targetState = if (showBluetoothStatus) bluetoothStatus else null,
             transitionSpec = {
-                if (targetState != null) {
+                if (!animationsEnabled) {
+                    fadeIn(tween(150)) togetherWith fadeOut(tween(150))
+                } else if (targetState != null) {
                     (slideInVertically(
                         tween(EncoreAnimation.ScreenEnterDuration, easing = EncoreAnimation.BoxInterpolator)
                     ) { it } + fadeIn(tween(EncoreAnimation.ScreenEnterDuration))) togetherWith
@@ -208,7 +211,7 @@ fun EncoreConnectDeviceSheet(
                         .fillMaxWidth()
                         .padding(horizontal = EncoreSpacers.Base)
                         .clip(RoundedCornerShape(EncoreCornerRadii.Larger2))
-                        .background(Color(0xFF242424))
+                        .background(EncoreColors.Card)
                         .padding(EncoreSpacers.Base),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -227,12 +230,18 @@ fun EncoreConnectDeviceSheet(
                                 )
                                 Spacer(modifier = Modifier.width(EncoreSpacers.Tighter4))
                                 Text(
-                                    text = when {
-                                        currentTrackTitle.isBlank() -> Build.MODEL
-                                        currentDeviceLocal ->
-                                            stringResource(R.string.track_on_device, Build.MODEL, currentTrackTitle)
-                                        else ->
-                                            stringResource(R.string.track_on_device, currentTrackTitle, currentDeviceName)
+                                    text = if (currentTrackTitle.isBlank()) {
+                                        stringResource(R.string.this_phone)
+                                    } else {
+                                        stringResource(
+                                            R.string.track_on_device,
+                                            currentTrackTitle,
+                                            if (currentDeviceLocal || currentDeviceName.isBlank()) {
+                                                stringResource(R.string.this_phone)
+                                            } else {
+                                                currentDeviceName
+                                            },
+                                        )
                                     },
                                     style = EncoreTheme.typography.marginal.copy(color = EncoreColors.TextSecondary),
                                     maxLines = 1,
@@ -279,7 +288,7 @@ fun EncoreConnectDeviceSheet(
                             .fillMaxWidth()
                             .padding(horizontal = EncoreSpacers.Base)
                             .clip(RoundedCornerShape(EncoreCornerRadii.Larger2))
-                            .background(Color(0xFF242424))
+                            .background(EncoreColors.Card)
                             .padding(EncoreSpacers.Base),
                         contentAlignment = Alignment.Center
                     ) {
@@ -362,7 +371,7 @@ private fun BluetoothStatusRow(
             .fillMaxWidth()
             .padding(horizontal = EncoreSpacers.Base)
             .clip(RoundedCornerShape(EncoreCornerRadii.Larger2))
-            .background(Color(0xFF242424))
+            .background(EncoreColors.Card)
             .clickable(onClick = onClick)
             .padding(EncoreSpacers.Base),
         verticalAlignment = Alignment.CenterVertically
@@ -371,7 +380,7 @@ private fun BluetoothStatusRow(
             painter = painterResource(id = R.drawable.encore_icon_bluetooth_24),
             contentDescription = null,
             tint = EncoreColors.Green,
-            modifier = Modifier.size(26.dp)
+            modifier = Modifier.size(24.dp)
         )
 
         Spacer(modifier = Modifier.width(EncoreSpacers.Base))
@@ -441,7 +450,7 @@ private fun BluetoothAudioStatusPage(
                 .fillMaxWidth()
                 .padding(horizontal = EncoreSpacers.Base)
                 .clip(RoundedCornerShape(EncoreCornerRadii.Larger2))
-                .background(Color(0xFF242424))
+                .background(EncoreColors.Card)
                 .padding(EncoreSpacers.Base),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -449,7 +458,7 @@ private fun BluetoothAudioStatusPage(
                 painter = painterResource(id = R.drawable.encore_icon_bluetooth_24),
                 contentDescription = null,
                 tint = EncoreColors.Green,
-                modifier = Modifier.size(48.dp)
+                modifier = Modifier.size(24.dp)
             )
 
             Spacer(modifier = Modifier.width(EncoreSpacers.Base))
@@ -484,7 +493,7 @@ private fun BluetoothAudioStatusPage(
                 .fillMaxWidth()
                 .padding(horizontal = EncoreSpacers.Base)
                 .clip(RoundedCornerShape(EncoreCornerRadii.Larger2))
-                .background(Color(0xFF242424))
+                .background(EncoreColors.Card)
                 .padding(EncoreSpacers.Base),
             verticalArrangement = Arrangement.spacedBy(EncoreSpacers.Base)
         ) {
@@ -577,7 +586,7 @@ private fun DeviceRow(
             painter = painterResource(id = iconRes),
             contentDescription = device.name,
             tint = EncoreColors.TextSecondary,
-            modifier = Modifier.size(26.dp)
+            modifier = Modifier.size(24.dp)
         )
 
         Spacer(modifier = Modifier.width(EncoreSpacers.Base))

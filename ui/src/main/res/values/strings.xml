@@ -1029,4 +1029,5 @@
     <string name="settings_search_description">Search settings</string>
     <string name="home_badge_song">SONG</string>
     <string name="home_badge_episode">EPISODE</string>
+    <string name="open_artist">Open artist</string>
 </resources>

@@ -439,7 +439,7 @@ private fun QueueTrackRow(
                 contentDescription = stringResource(R.string.hide_recommendation),
                 onClick = onHide,
                 size = 36.dp,
-                iconSize = 18.dp,
+                iconSize = 24.dp,
                 tint = EncoreColors.Green
             )
         }
@@ -450,7 +450,7 @@ private fun QueueTrackRow(
                 contentDescription = stringResource(R.string.remove_from_queue),
                 onClick = onRemove,
                 size = 36.dp,
-                iconSize = 18.dp,
+                iconSize = 24.dp,
                 tint = EncoreColors.TextSecondary
             )
         }

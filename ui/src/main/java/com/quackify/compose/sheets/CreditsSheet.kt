@@ -23,6 +23,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -30,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -111,8 +113,7 @@ fun CreditsSheet(
             ) {
                 Text(
                     text = title,
-                    style = EncoreTheme.typography.bodyMediumBold,
-                    textAlign = TextAlign.Center,
+                    style = EncoreTheme.typography.titleSmall,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.fillMaxWidth()
@@ -121,8 +122,7 @@ fun CreditsSheet(
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = subtitle,
-                        style = secondary14,
-                        textAlign = TextAlign.Center,
+                        style = EncoreTheme.typography.bodySmall.copy(color = EncoreColors.TextSecondary),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.fillMaxWidth()
@@ -167,7 +167,7 @@ fun CreditsSheet(
                                     .heightIn(min = 48.dp)
                                     .then(
                                         if (opens) {
-                                            Modifier.clickable(role = Role.Button) { onArtistClick(person.uri, person.name) }
+                                            Modifier.clickable(role = Role.Button, onClickLabel = stringResource(R.string.open_artist)) { onArtistClick(person.uri, person.name) }
                                         } else {
                                             Modifier
                                         }
@@ -190,6 +190,14 @@ fun CreditsSheet(
                                             overflow = TextOverflow.Ellipsis
                                         )
                                     }
+                                }
+                                if (opens) {
+                                    Icon(
+                                        painter = painterResource(id = R.drawable.encore_icon_chevron_right_24),
+                                        contentDescription = null,
+                                        tint = EncoreColors.TextSecondary,
+                                        modifier = Modifier.size(20.dp)
+                                    )
                                 }
                             }
                         }

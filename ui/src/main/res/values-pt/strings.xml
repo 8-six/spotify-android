@@ -1004,4 +1004,5 @@
     <string name="settings_search_description">Buscar configurações</string>
     <string name="home_badge_song">MÚSICA</string>
     <string name="home_badge_episode">EPISÓDIO</string>
+    <string name="open_artist">Abrir artista</string>
 </resources>

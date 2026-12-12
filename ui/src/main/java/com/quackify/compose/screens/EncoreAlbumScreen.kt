@@ -78,6 +78,7 @@ import com.quackify.compose.components.rememberSmoothColor
 import com.quackify.compose.components.ShimmerBlock
 import com.quackify.compose.components.ShimmerHost
 import com.quackify.compose.theme.EncoreAnimation
+import com.quackify.compose.theme.rememberAnimationsEnabled
 import com.quackify.compose.format.formatCollectionDuration
 import com.quackify.backend.model.collectionDuration
 import com.quackify.compose.downloads.TrackDownloads
@@ -269,11 +270,15 @@ fun EncoreAlbumScreen(
             (scrollPx / with(density) { 200.dp.toPx() }).coerceIn(0f, 1f)
         }
     }
-    val artworkSize by remember {
-        derivedStateOf { 240.dp - (50.dp * shrinkFraction) }
+    val animationsEnabled = rememberAnimationsEnabled()
+    val effectiveShrinkFraction by remember(animationsEnabled) {
+        derivedStateOf { if (animationsEnabled) shrinkFraction else 0f }
     }
-    val artworkAlpha by remember {
-        derivedStateOf { (1f - (shrinkFraction * 0.35f)).coerceIn(0f, 1f) }
+    val artworkSize by remember(animationsEnabled) {
+        derivedStateOf { 240.dp - (50.dp * effectiveShrinkFraction) }
+    }
+    val artworkAlpha by remember(animationsEnabled) {
+        derivedStateOf { (1f - (effectiveShrinkFraction * 0.35f)).coerceIn(0f, 1f) }
     }
 
     Box(
@@ -342,7 +347,7 @@ fun EncoreAlbumScreen(
                                     .graphicsLayer {
                                         alpha = artworkAlpha
                                     }
-                                    .shadow(elevation = (14 * (1f - shrinkFraction)).dp, shape = RoundedCornerShape(4.dp))
+                                    .shadow(elevation = (14 * (1f - effectiveShrinkFraction)).dp, shape = RoundedCornerShape(4.dp))
                                     .clip(RoundedCornerShape(4.dp))
                                     .background(smoothCoverColor.copy(alpha = 0.9f)),
                                 contentAlignment = Alignment.Center
@@ -788,7 +793,13 @@ fun EncoreAlbumScreen(
             }
 
             Box(
-                modifier = Modifier.size(48.dp),
+                modifier = Modifier
+                    .size(48.dp)
+                    .clickable(
+                        enabled = topBarThreeDotsAlpha > 0.05f,
+                        role = Role.Button,
+                        onClick = onAlbumOptionsClick,
+                    ),
                 contentAlignment = Alignment.Center
             ) {
                 Box(
@@ -796,7 +807,6 @@ fun EncoreAlbumScreen(
                         .size(40.dp)
                         .clip(CircleShape)
                         .background(Color.Black.copy(alpha = circleBtnAlpha * topBarThreeDotsAlpha))
-                        .clickable(role = Role.Button, onClick = onAlbumOptionsClick)
                         .graphicsLayer { alpha = topBarThreeDotsAlpha },
                     contentAlignment = Alignment.Center
                 ) {
