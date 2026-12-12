@@ -75,15 +75,15 @@ import androidx.compose.ui.res.stringResource
 import com.quackify.compose.sheets.DeviceIcons
 
 private val MINI_PLAYER_BASE = EncoreColors.Card
-private const val MINI_PLAYER_TINT_STRENGTH = 0.22f
-private const val MINI_PLAYER_MAX_LUMINANCE = 0.30f
+private const val MINI_PLAYER_TINT_STRENGTH = 0.85f
+private const val MINI_PLAYER_MAX_LUMINANCE = 0.035f
 private const val MINI_PLAYER_TINT_DURATION = 650
 
 private fun miniPlayerTint(cover: Color): Color {
     var tint = lerp(MINI_PLAYER_BASE, cover, MINI_PLAYER_TINT_STRENGTH)
     var guard = 0
     while (tint.luminance() > MINI_PLAYER_MAX_LUMINANCE && guard < 8) {
-        tint = lerp(tint, MINI_PLAYER_BASE, 0.18f)
+        tint = lerp(tint, Color.Black, 0.2f)
         guard++
     }
     return tint

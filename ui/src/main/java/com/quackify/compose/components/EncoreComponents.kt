@@ -431,14 +431,14 @@ fun EncoreChip(
 
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(50))
             .background(bgAnim)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
         Text(
             text = text,
-            style = EncoreTheme.typography.bodySmallBold.copy(color = textAnim)
+            style = EncoreTheme.typography.bodySmall.copy(color = textAnim)
         )
     }
 }
@@ -954,10 +954,10 @@ fun EncoreHeartButton(
         ) { liked ->
             Icon(
                 painter = painterResource(
-                    id = if (liked) R.drawable.encore_icon_heart_active_24 else R.drawable.encore_icon_heart_24
+                    id = if (liked) R.drawable.encore_icon_saved_24 else R.drawable.encore_icon_save_24
                 ),
                 contentDescription = if (liked) stringResource(R.string.remove_from_your_library) else stringResource(R.string.save_to_your_library),
-                tint = if (liked) EncoreColors.Green else EncoreColors.TextSecondary,
+                tint = if (liked) Color.Unspecified else EncoreColors.TextPrimary,
                 modifier = Modifier.size(iconSize)
             )
         }

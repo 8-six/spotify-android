@@ -814,14 +814,14 @@ fun EncoreSearchScreen(
                         }
                         if (hit.kind == SearchKind.TRACK) {
                             EncoreIconButton(
-                                iconRes = if (hit.saved) R.drawable.encore_icon_heart_active_24
-                                else R.drawable.encore_icon_heart_24,
+                                iconRes = if (hit.saved) R.drawable.encore_icon_saved_24
+                                else R.drawable.encore_icon_save_24,
                                 contentDescription = if (hit.saved) "Remove ${hit.title} from Liked Songs"
                                 else "Save ${hit.title} to Liked Songs",
                                 onClick = { onTrackHeart?.invoke(hit.toTrackItem()) ?: onToggleSaved(hit.uri, hit.saved) },
                                 size = 36.dp,
                                 iconSize = 20.dp,
-                                tint = if (hit.saved) EncoreColors.Green else EncoreColors.TextSecondary
+                                tint = if (hit.saved) Color.Unspecified else EncoreColors.TextPrimary
                             )
                         }
                     }
@@ -1538,14 +1538,14 @@ private fun SearchTrackRow(
 
             if (!isBanned) {
                 EncoreIconButton(
-                    iconRes = if (track.saved == true) R.drawable.encore_icon_heart_active_24
-                    else R.drawable.encore_icon_heart_24,
+                    iconRes = if (track.saved == true) R.drawable.encore_icon_saved_24
+                    else R.drawable.encore_icon_save_24,
                     contentDescription = if (track.saved == true) "Remove ${track.title} from Liked Songs"
                     else "Save ${track.title} to Liked Songs",
                     onClick = onLikeClick,
                     size = 36.dp,
                     iconSize = 20.dp,
-                    tint = if (track.saved == true) EncoreColors.Green else EncoreColors.TextSecondary
+                    tint = if (track.saved == true) Color.Unspecified else EncoreColors.TextPrimary
                 )
             }
 

@@ -652,10 +652,10 @@ fun EncoreArtistScreen(
 
                         if (!isBanned) {
                             EncoreIconButton(
-                                iconRes = if (track.saved == true) R.drawable.encore_icon_heart_active_24 else R.drawable.encore_icon_heart_24,
+                                iconRes = if (track.saved == true) R.drawable.encore_icon_saved_24 else R.drawable.encore_icon_save_24,
                                 contentDescription = if (track.saved == true) stringResource(R.string.remove_from_liked_songs) else stringResource(R.string.add_to_liked_songs),
                                 onClick = { onTrackLikeToggle(track) },
-                                tint = if (track.saved == true) EncoreColors.Green else EncoreColors.TextSecondary,
+                                tint = if (track.saved == true) Color.Unspecified else EncoreColors.TextPrimary,
                                 size = 32.dp,
                                 iconSize = 18.dp
                             )

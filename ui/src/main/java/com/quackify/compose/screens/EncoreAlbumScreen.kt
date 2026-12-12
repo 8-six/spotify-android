@@ -445,10 +445,10 @@ fun EncoreAlbumScreen(
                                 ) {
                                     Icon(
                                         painter = painterResource(
-                                            id = if (isSaved) R.drawable.encore_icon_heart_active_24 else R.drawable.encore_icon_heart_24
+                                            id = if (isSaved) R.drawable.encore_icon_saved_24 else R.drawable.encore_icon_save_24
                                         ),
                                         contentDescription = stringResource(R.string.save_album),
-                                        tint = if (isSaved) EncoreColors.Green else EncoreColors.TextSecondary,
+                                        tint = if (isSaved) Color.Unspecified else EncoreColors.TextPrimary,
                                         modifier = Modifier.size(22.dp)
                                     )
                                 }
