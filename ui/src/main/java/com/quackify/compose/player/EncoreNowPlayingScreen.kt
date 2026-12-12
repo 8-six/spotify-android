@@ -5856,8 +5856,8 @@ private fun FullscreenLyricsView(
                                     sungColor = ink,
                                     unsungColor = ink.copy(alpha = if (deepFeel) 0.42f else 0.35f),
                                     style = EncoreTheme.typography.titleLarge.copy(
-                                        fontSize = lineFont.sp,
-                                        lineHeight = (lineFont * 1.42f).sp,
+                                        fontSize = (lineFont * LyricsOptions.textScale).sp,
+                                        lineHeight = (lineFont * LyricsOptions.textScale * 1.42f).sp,
                                         fontWeight = FontWeight.Bold,
                                     ),
                                     textAlign = lineTextAlign,
@@ -5867,8 +5867,8 @@ private fun FullscreenLyricsView(
                                 Text(
                                     text = line.text,
                                     style = EncoreTheme.typography.titleLarge.copy(
-                                        fontSize = lineFont.sp,
-                                        lineHeight = (lineFont * 1.42f).sp,
+                                        fontSize = (lineFont * LyricsOptions.textScale).sp,
+                                        lineHeight = (lineFont * LyricsOptions.textScale * 1.42f).sp,
                                         fontWeight = FontWeight.Bold,
                                         color = ink,
                                         textAlign = lineTextAlign

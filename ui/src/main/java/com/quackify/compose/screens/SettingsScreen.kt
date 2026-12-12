@@ -625,6 +625,14 @@ fun SettingsScreen(
                     if (signedIn) {
                     item {
                         SettingsSectionHeader(title = stringResource(R.string.lyrics))
+                        SettingsSliderRow(
+                            title = stringResource(R.string.lyrics_text_size),
+                            subtitle = stringResource(R.string.lyrics_text_size_subtitle),
+                            value = LyricsOptions.textSizeStep,
+                            maxValue = 6,
+                            valueLabel = "${(LyricsOptions.textScale * 100).toInt()}%",
+                            onValueChange = { step -> LyricsOptions.setTextSizeStep(context, step) }
+                        )
                         // The master switch and each dependent row keep their
                         // own enabled logic (the switch gates its children).
                         val lyricsAvailable = lyricsEnabled

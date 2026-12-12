@@ -28,6 +28,10 @@ object LyricsOptions {
 
     private const val KEY_ENABLED = "lyricsEnabled"
 
+    private const val KEY_TEXT_SIZE_STEP = "lyricsTextSizeStep"
+
+    private const val DEFAULT_TEXT_STEP = 2
+
     private const val KEY_PREVIEW = "lyricsPreviewEnabled"
 
     /** The lyrics card that sits below the player in the fullscreen view. */
@@ -126,6 +130,18 @@ object LyricsOptions {
     var keepScreenOn by mutableStateOf(false)
         private set
 
+    /** Reader text size as a step from 0 to 6; step 2 is the shipped size. */
+    var textSizeStep by mutableStateOf(DEFAULT_TEXT_STEP)
+        private set
+
+    /** The factor the reader multiplies its font sizes by: 0.8 up to 1.4. */
+    val textScale: Float get() = 0.8f + 0.1f * textSizeStep
+
+    fun setTextSizeStep(context: Context, step: Int) {
+        textSizeStep = step.coerceIn(0, 6)
+        AppPrefs.edit(context, PREFS).putInt(KEY_TEXT_SIZE_STEP, textSizeStep).apply()
+    }
+
     var deepFeelEnabled by mutableStateOf(false)
         private set
 
@@ -186,6 +202,7 @@ object LyricsOptions {
     fun load(context: Context) {
         val prefs = AppPrefs.prefs(context, PREFS)
         enabled = prefs.getBoolean(KEY_ENABLED, true)
+        textSizeStep = prefs.getInt(KEY_TEXT_SIZE_STEP, DEFAULT_TEXT_STEP).coerceIn(0, 6)
         preview = prefs.getBoolean(KEY_PREVIEW, true)
         card = prefs.getBoolean(KEY_CARD, true)
         prioritizeWordSynced = prefs.getBoolean(KEY_PRIORITIZE_WORD_SYNCED, true)

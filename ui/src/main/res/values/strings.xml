@@ -150,6 +150,8 @@
     <string name="create">Create</string>
     <string name="create_a_playlist_with_songs_or_episodes">Create a playlist with songs or episodes</string>
     <string name="credits">Credits</string>
+    <string name="lyrics_text_size">Lyrics text size</string>
+    <string name="lyrics_text_size_subtitle">How large the lines are in the lyrics reader</string>
     <string name="hide_explicit_content">Hide explicit content</string>
     <string name="hide_explicit_content_subtitle">Explicit songs in lists are dimmed and cannot be started</string>
     <string name="current_account">Current account</string>

@@ -306,6 +306,8 @@
     <string name="update_check_failed">Falha na verificação</string>
     <string name="not_signed_in">Não conectado</string>
     <string name="credits">Créditos</string>
+    <string name="lyrics_text_size">Tamanho do texto da letra</string>
+    <string name="lyrics_text_size_subtitle">O tamanho das linhas no leitor de letras</string>
     <string name="hide_explicit_content">Ocultar conteúdo explícito</string>
     <string name="hide_explicit_content_subtitle">Músicas explícitas nas listas ficam esmaecidas e não tocam</string>
     <string name="view_song_credits">Ver créditos da música</string>
