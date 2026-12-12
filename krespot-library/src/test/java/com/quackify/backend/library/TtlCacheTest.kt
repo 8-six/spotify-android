@@ -32,4 +32,34 @@ class TtlCacheTest {
         val c = cache(); c.put("a", 1); c.remove("a")
         assertNull(c.get("a"))
     }
+
+    @Test fun entryIsStillValidExactlyAtTheTtlBoundary() {
+        val c = cache(); c.put("a", 1)
+        now = 100
+        assertEquals(1, c.get("a"))
+    }
+
+    @Test fun rePutRefreshesExpiry() {
+        val c = cache(); c.put("a", 1)
+        now = 90; c.put("a", 2)
+        now = 150
+        assertEquals(2, c.get("a"))
+        now = 191
+        assertNull(c.get("a"))
+    }
+
+    @Test fun rePutRefreshesRecencySoTheUpdatedEntrySurvivesEviction() {
+        val c = cache(); c.put("a", 1); c.put("b", 2)
+        c.put("a", 10)
+        c.put("c", 3)
+        assertNull(c.get("b"))
+        assertEquals(10, c.get("a"))
+    }
+
+    @Test fun clearDropsEveryEntry() {
+        val c = cache(); c.put("a", 1); c.put("b", 2)
+        c.clear()
+        assertNull(c.get("a"))
+        assertNull(c.get("b"))
+    }
 }

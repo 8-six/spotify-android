@@ -68,14 +68,14 @@ object Net {
         }
     }
 
-    private fun bearerOf(headers: Map<String, String>): String {
+    internal fun bearerOf(headers: Map<String, String>): String {
         val value = headers.entries
             .firstOrNull { it.key.equals("Authorization", ignoreCase = true) }
             ?.value.orEmpty()
         return value.removePrefix("Bearer ").trim()
     }
 
-    private fun withBearer(headers: Map<String, String>, token: String): Map<String, String> {
+    internal fun withBearer(headers: Map<String, String>, token: String): Map<String, String> {
         if (token.isBlank()) return headers
         val key = headers.keys.firstOrNull { it.equals("Authorization", ignoreCase = true) }
             ?: return headers

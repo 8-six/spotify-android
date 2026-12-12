@@ -118,7 +118,7 @@ data class PlayerState(
     val videoId: String = "",
 )
 
-private fun resumeStoreFor(account: String): String =
+internal fun resumeStoreFor(account: String): String =
     if (account.isBlank()) PLAYER_PREFS else "$PLAYER_PREFS.$account"
 
 /**

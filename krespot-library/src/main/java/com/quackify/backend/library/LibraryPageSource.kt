@@ -85,7 +85,9 @@ object LibraryPageSource {
         offset: Int = 0,
         flatten: Boolean = false,
     ): LibraryPage? {
-        val key = cacheKey(order, textFilter, folderUri, flatten)
+        // The account leads the key: the on-disk shelf served when the wire fails
+        // must never belong to the account that was active before a switch.
+        val key = EncoreAuth.activeAccountId(context) + "|" + cacheKey(order, textFilter, folderUri, flatten)
         val startRevision = revisions.value
         val now = System.currentTimeMillis()
         if (offset == 0) {
