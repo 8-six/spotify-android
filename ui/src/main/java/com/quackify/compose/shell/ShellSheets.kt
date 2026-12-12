@@ -10,7 +10,6 @@ import com.quackify.backend.core.auth.EncoreAuth
 import com.quackify.compose.sheets.AccountsSheet
 import com.quackify.compose.sheets.AlbumOptionsSheet
 import com.quackify.compose.sheets.ArtistOptionsSheet
-import com.quackify.compose.sheets.AudioPipelineSheet
 import com.quackify.compose.sheets.EntityOptions
 import com.quackify.compose.sheets.EntityOptionsSheet
 import com.quackify.compose.sheets.LibraryCreateSheet
@@ -43,7 +42,6 @@ internal data class SheetFlags(
     val sleepTimer: Boolean = false,
     val canvasResolutionSheet: Boolean = false,
     val lyricsProviderSheet: Boolean = false,
-    val audioPipelineSheet: Boolean = false,
 )
 
 @Composable
@@ -113,10 +111,7 @@ internal fun ShellSheets(
     onCanvasResolution: (Int) -> Unit = {},
     onCanvasResolutionClick: () -> Unit = {},
     onDismissCanvasResolution: () -> Unit = {},
-    pipeline: PipelineInfo = PipelineInfo(),
     trackOptionsFromPlayer: Boolean = false,
-    onAudioPipeline: () -> Unit = {},
-    onDismissAudioPipeline: () -> Unit = {},
     playlistIsPrivate: Boolean = false,
     canAdministratePlaylist: Boolean = false,
     onPlaylistPrivacyToggle: (Boolean) -> Unit = {},
@@ -258,7 +253,6 @@ internal fun ShellSheets(
         canPlaylistMoveToFolder = canPlaylistMoveToFolder,
         sleepTimer = sleepTimer,
         trackOptionsFromPlayer = trackOptionsFromPlayer,
-        onAudioPipeline = onAudioPipeline,
         playlistIsPrivate = playlistIsPrivate,
         canAdministratePlaylist = canAdministratePlaylist,
         onPlaylistPrivacyToggle = onPlaylistPrivacyToggle,
@@ -283,7 +277,6 @@ internal fun ShellSheets(
         currentTrackCoverUrl = currentTrackCoverUrl,
         currentTrackIsExplicit = currentTrackIsExplicit,
         canvasResolution = canvasResolution,
-        pipeline = pipeline,
         onDismissSort = onDismissSort,
         onDismissCreate = onDismissCreate,
         onDismissDevice = onDismissDevice,
@@ -305,7 +298,6 @@ internal fun ShellSheets(
         onHideRecommendation = onHideRecommendation,
         onReorderQueue = onReorderQueue,
         onSleepTimerSelected = onSleepTimerSelected,
-        onDismissAudioPipeline = onDismissAudioPipeline,
     )
 }
 
@@ -388,7 +380,6 @@ private fun ShellEntityOptionsSheets(
     onPlaylistMoveToFolder: (() -> Unit)? = null,
     canPlaylistMoveToFolder: Boolean = false,
     trackOptionsFromPlayer: Boolean = false,
-    onAudioPipeline: () -> Unit = {},
     playlistIsPrivate: Boolean = false,
     canAdministratePlaylist: Boolean = false,
     onPlaylistPrivacyToggle: (Boolean) -> Unit = {},
@@ -434,10 +425,7 @@ private fun ShellEntityOptionsSheets(
         onLyricsCardToggle = onLyricsCardToggle,
         showTranscriptCardRow = showTranscriptCardRow,
         isTranscriptCardEnabled = isTranscriptCardEnabled,
-        onTranscriptCardToggle = onTranscriptCardToggle,
-        showAudioPipeline = trackOptionsFromPlayer &&
-                selectedTrack?.uri.orEmpty().startsWith("spotify:track:") == true,
-        onAudioPipeline = onAudioPipeline
+        onTranscriptCardToggle = onTranscriptCardToggle
     )
 
     EntityOptionsSheet(
@@ -532,8 +520,6 @@ private fun ShellLibrarySheets(
     onDismissSleepTimer: () -> Unit,
     onCanvasResolution: (Int) -> Unit,
     onDismissCanvasResolution: () -> Unit,
-    pipeline: PipelineInfo = PipelineInfo(),
-    onDismissAudioPipeline: () -> Unit = {},
     lyricsProviderOrder: List<com.quackify.backend.library.lyrics.LyricsProvider>,
     onLyricsProviderOrder: (List<com.quackify.backend.library.lyrics.LyricsProvider>) -> Unit,
     activeStreamKey: String = "",
@@ -621,12 +607,6 @@ private fun ShellLibrarySheets(
         )
     }
 
-    if (flags.audioPipelineSheet) {
-        AudioPipelineSheet(
-            pipeline = pipeline,
-            onDismiss = onDismissAudioPipeline
-        )
-    }
 
     if (flags.lyricsProviderSheet) {
         LyricsProviderSheet(
