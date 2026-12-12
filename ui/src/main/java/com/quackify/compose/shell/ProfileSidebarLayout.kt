@@ -62,12 +62,14 @@ internal fun ProfileSidebarLayout(
                     if (!change.pressed || change.isConsumed) break
                     val delta = change.position - down.position
                     val inward = if (rtl) -delta.x else delta.x
-                    val slop = viewConfiguration.touchSlop
-                    if (abs(delta.y) > slop || inward < -slop) break
-                    if (inward > slop && inward > abs(delta.y)) {
-                        change.consume()
-                        openLatest()
-                        break
+                    when (edgeSwipeOutcome(inward, delta.y, viewConfiguration.touchSlop)) {
+                        EdgeSwipe.Pending -> Unit
+                        EdgeSwipe.Cancel -> break
+                        EdgeSwipe.Open -> {
+                            change.consume()
+                            openLatest()
+                            break
+                        }
                     }
                 }
             }
@@ -104,4 +106,13 @@ internal fun ProfileSidebarLayout(
             }
         }
     }
+}
+
+internal enum class EdgeSwipe { Pending, Open, Cancel }
+
+/** Opens only for a mostly horizontal inward drag; a vertical or outward drag belongs to the content. */
+internal fun edgeSwipeOutcome(inward: Float, vertical: Float, slop: Float): EdgeSwipe = when {
+    abs(vertical) > slop || inward < -slop -> EdgeSwipe.Cancel
+    inward > slop && inward > abs(vertical) -> EdgeSwipe.Open
+    else -> EdgeSwipe.Pending
 }

@@ -51,7 +51,7 @@ Target: match the everyday workflows of the official Spotify Android app while k
 - [ ] Trace Home, Search and Library for redundant reads, canceled/restarted queries, unbounded pagination and repeated artwork decoding. Keep cached results account-scoped and preserve retry behavior.
 - [ ] Trace recomposition while playing, scrolling and using the sidebar. Keep position ticks in seek/progress rendering. Stop animation and video work when the corresponding UI is hidden.
 - [ ] Profile buffer recovery, prefetch, next-track transitions and network handoff. Keep speculative work outside the foreground playback path and measure effect on start time, dropped frames and data use.
-- [ ] Add targeted regression tests (queue order and Nightly update selection are covered; offline recovery, paging, account changes and gesture arbitration are not) for queue order, offline recovery, paging, account changes and gesture arbitration. Add a device smoke checklist to Nightly verification; a successful build alone does not establish parity.
+- [ ] Add targeted regression tests (queue order and Nightly update selection are covered; offline recovery, paging, account changes and gesture arbitration is covered by a pure-function test; offline recovery, paging and account changes are not) for queue order, offline recovery, paging, account changes and gesture arbitration. Add a device smoke checklist to Nightly verification; a successful build alone does not establish parity.
 - [x] Clear existing Android lint errors: Android Auto media search registration, receiver flags, resource reads and missing translations.
 - [ ] Verify the in-app update flow for the fork’s Nightly channel. Preserve side-by-side installation and signing-key continuity.
 

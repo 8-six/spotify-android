@@ -27,6 +27,7 @@ android {
 }
 
 dependencies {
+    testImplementation(libs.junit)
     api(project(":krespot-library"))
     implementation(project(":krespot-player"))
     implementation(project(":krespot-connect"))
