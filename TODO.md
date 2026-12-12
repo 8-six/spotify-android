@@ -55,6 +55,8 @@ Target: match the everyday workflows of the official Spotify Android app while k
 - [x] Clear existing Android lint errors: Android Auto media search registration, receiver flags, resource reads and missing translations.
 - [ ] Verify the in-app update flow for the fork’s Nightly channel. Preserve side-by-side installation and signing-key continuity.
 
+- [ ] Match the current Spotify shell (compared from device screenshots): sidebar card and account row, gradient Liked Songs tile and fourth Create tab are done; kept on purpose: the artwork-tinted Home header; still different: Audiobooks and Wrapped chips, Premium and Stats sidebar entries, grey artwork-tinted Now Playing, device label styling. Verify on device.
+
 ## Nightly device smoke test
 
 Use a test account and a device or emulator with gesture navigation. For each run, record the APK SHA, Android version, device model and account tier. Record pass/fail per step and link a scrubbed log for failures.

@@ -41,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -95,6 +96,11 @@ data class RecommendationCard(
     /** The heard share of an episode, drawn as a thin line; null hides it. */
     val progress: Float? = null
 )
+
+private val LIKED_SONGS_BRUSH = Brush.linearGradient(listOf(Color(0xFF450AF5), Color(0xFFC4EFD9)))
+
+private fun String.isLikedSongsUri(): Boolean =
+    this == PlaylistChoice.LIKED_SONGS_URI || (startsWith("spotify:user:") && endsWith(":collection"))
 
 private const val TINT_WEIGHT = 0.55f
 private const val HEADER_HOLD = 0.16f
@@ -617,7 +623,7 @@ private fun QuickAccessCard(
                 modifier = Modifier
                     .size(56.dp)
                     .clip(RoundedCornerShape(topStart = 4.dp, bottomStart = 4.dp))
-                    .background(item.coverColor),
+                    .background(if (item.uri.isLikedSongsUri()) LIKED_SONGS_BRUSH else SolidColor(item.coverColor)),
                 contentAlignment = Alignment.Center
             ) {
                 if (item.imageUrl != null) {
@@ -627,7 +633,7 @@ private fun QuickAccessCard(
                         modifier = Modifier.fillMaxSize(),
                         cornerRadius = 0.dp
                     )
-                } else if (item.uri == PlaylistChoice.LIKED_SONGS_URI) {
+                } else if (item.uri.isLikedSongsUri()) {
                     Icon(
                         painter = painterResource(id = R.drawable.encore_icon_heart_active_24),
                         contentDescription = null,

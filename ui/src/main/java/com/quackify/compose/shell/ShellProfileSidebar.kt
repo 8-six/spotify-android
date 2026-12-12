@@ -12,10 +12,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -37,19 +38,22 @@ internal fun ShellProfileSidebar(env: ShellSheetsEnv, onDismiss: () -> Unit) {
     val accountsLocked = EncoreAuth.customSpDc(env.context)
     val textPrimary = EncoreColors.TextPrimary
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(EncoreColors.CardElevated)
         ) {
             Row(
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.fillMaxWidth()
                     .heightIn(min = 72.dp)
-                    .clickable(enabled = !accountsLocked, role = Role.Button) {
+                    .clickable(role = Role.Button) {
                         onDismiss()
-                        env.flags.isAccountsSheetOpen = true
+                        env.pushCurrentState()
+                        env.setCurrentScreen(ShellScreen.PROFILE)
+                        env.onLoadProfile?.invoke()
                     }
-                    .padding(vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    .padding(horizontal = 12.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 EncoreProfileAvatar(
@@ -57,40 +61,55 @@ internal fun ShellProfileSidebar(env: ShellSheetsEnv, onDismiss: () -> Unit) {
                     avatarUrl = env.userAvatarUrl.ifBlank { null },
                     onClick = null,
                     avatarDescription = null,
-                    size = 44.dp,
+                    size = 52.dp,
                     colorHex = env.userColorHex,
                 )
                 Column {
                     Text(
                         text = env.userDisplayName.ifBlank { stringResource(R.string.profile) },
-                        style = EncoreTheme.typography.titleSmall,
+                        style = EncoreTheme.typography.titleMedium,
                         color = textPrimary,
                     )
-                    if (!accountsLocked) {
-                        Text(
-                            text = stringResource(R.string.switch_account),
-                            style = EncoreTheme.typography.bodySmall,
-                            color = EncoreColors.TextSecondary,
-                        )
-                    }
+                    Text(
+                        text = stringResource(R.string.view_profile),
+                        style = EncoreTheme.typography.bodySmall,
+                        color = EncoreColors.TextSecondary,
+                    )
                 }
             }
-            IconButton(onClick = onDismiss) {
-                Icon(
-                    painterResource(R.drawable.encore_icon_x_24),
-                    contentDescription = stringResource(R.string.close),
-                    tint = textPrimary,
-                )
+            if (!accountsLocked) {
+                HorizontalDivider(color = textPrimary.copy(alpha = 0.12f))
+                Row(
+                    modifier = Modifier.fillMaxWidth()
+                        .heightIn(min = 64.dp)
+                        .clickable(role = Role.Button) {
+                            onDismiss()
+                            env.flags.isAccountsSheetOpen = true
+                        }
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(
+                        Modifier.size(32.dp).background(textPrimary.copy(alpha = 0.12f), CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            painterResource(R.drawable.encore_icon_plus_24),
+                            contentDescription = null,
+                            tint = EncoreColors.TextSecondary,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                    Text(
+                        text = stringResource(R.string.switch_account),
+                        style = EncoreTheme.typography.bodyMedium,
+                        color = textPrimary,
+                    )
+                }
             }
         }
-        HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = textPrimary.copy(alpha = 0.12f))
 
-        SidebarItem(R.string.my_profile, R.drawable.encore_icon_user_24) {
-            onDismiss()
-            env.pushCurrentState()
-            env.setCurrentScreen(ShellScreen.PROFILE)
-            env.onLoadProfile?.invoke()
-        }
         SidebarItem(R.string.notifications, R.drawable.encore_icon_notifications_active_24, env.activityUnread) {
             onDismiss()
             env.navController.openActivity()

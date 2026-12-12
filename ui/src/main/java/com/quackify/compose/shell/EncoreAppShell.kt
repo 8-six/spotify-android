@@ -709,11 +709,14 @@ fun EncoreAppShell(
 
     val yourLibraryLabel = stringResource(R.string.your_library)
 
-    val navItems = remember(homeLabel, searchLabel, yourLibraryLabel) {
+    val createLabel = stringResource(R.string.create)
+
+    val navItems = remember(homeLabel, searchLabel, yourLibraryLabel, createLabel) {
         listOf(
             NavItem(homeLabel, R.drawable.encore_icon_home_24, R.drawable.encore_icon_home_active_24),
             NavItem(searchLabel, R.drawable.encore_icon_search_24, R.drawable.encore_icon_search_active_24),
-            NavItem(yourLibraryLabel, R.drawable.encore_icon_your_library_24, R.drawable.encore_icon_your_library_active_24)
+            NavItem(yourLibraryLabel, R.drawable.encore_icon_your_library_24, R.drawable.encore_icon_your_library_active_24),
+            NavItem(createLabel, R.drawable.encore_icon_plus_24)
         )
     }
 

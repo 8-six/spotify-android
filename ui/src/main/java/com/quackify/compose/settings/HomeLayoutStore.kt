@@ -40,8 +40,8 @@ object HomeLayoutStore {
 
     private const val KEY_SECTION_ORDER = "homeSectionOrder"
 
-    /** The greeting's default: shown, as it always was. */
-    const val DEFAULT_GREETING = true
+    /** The greeting's default: hidden, as in the current Spotify app. */
+    const val DEFAULT_GREETING = false
 
     /** The shortcut grid's default size: two rows of four tiles. */
     const val DEFAULT_SHORTCUTS = 8

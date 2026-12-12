@@ -156,7 +156,9 @@ internal fun BoxScope.ShellPlayerLayer(
             navItems = env.navItems,
             currentNavIndex = env.selectedNavIndex,
             onNavSelect = { index ->
-                if (index == 1 && offlineState.value) {
+                if (index == 3) {
+                    env.flags.isCreateSheetOpen = true
+                } else if (index == 1 && offlineState.value) {
                     env.onOfflineBlocked()
                 } else {
                     env.setSelectedNavIndex(index)
