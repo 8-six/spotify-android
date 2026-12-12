@@ -52,7 +52,17 @@ object ArtistSource {
     private const val SPCLIENT = "https://spclient.wg.spotify.com"
     private const val DISCOGRAPHY_PAGE = 20
 
+    private val pages = TtlCache<String, ArtistDetail>(maxEntries = 16, ttlMs = 2 * 60_000L)
+
+    /** Forget a cached artist page, for example after a follow or a ban. */
+    fun invalidate(uri: String) = pages.remove(uri)
+
     suspend fun artist(context: Context, uri: String): ArtistDetail? {
+        pages.get(uri)?.let { return it }
+        return fetchArtist(context, uri)?.also { pages.put(uri, it) }
+    }
+
+    private suspend fun fetchArtist(context: Context, uri: String): ArtistDetail? {
         val token = EncoreAuth.token(context)
         if (token.isBlank()) return null
         val variables = JSONObject()

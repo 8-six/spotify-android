@@ -1407,6 +1407,7 @@ internal fun MainActivity.onArtistFollowToggleHandler(scope: kotlinx.coroutines.
 scope.launch {
     val ok = setArtistFollow(uri, follow)
     if (!ok) return@launch
+    com.quackify.backend.library.ArtistSource.invalidate(uri)
     if (uri == artistUri) artistFollowed = follow
     if (uri == nowPlaying.artistUri) nowPlayingArtistFollowed = follow
 }
@@ -1425,6 +1426,7 @@ if (uri == artistUri) artistBanned = banned
 internal fun MainActivity.onArtistUnbanHandler(scope: kotlinx.coroutines.CoroutineScope, context: Context, uri: String) {
 scope.launch {
     val ok = Collection2.setArtistBanned(context, uri, false)
+    if (ok) com.quackify.backend.library.ArtistSource.invalidate(uri)
     if (ok && uri == artistUri) artistBanned = false
     if (ok) {
         ArtistBanStore.invalidate()

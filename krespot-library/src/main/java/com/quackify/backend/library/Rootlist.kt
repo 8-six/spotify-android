@@ -114,6 +114,7 @@ object Rootlist {
     private suspend fun write(context: Context, uri: String, add: Boolean): Boolean {
         if (uri.isBlank()) return false
         AlbumSource.invalidate(uri)
+        ArtistSource.invalidate(uri)
         val user = username(context)
         if (user.isBlank()) {
             log.w("no username yet, cannot ${if (add) "add" else "remove"} $uri")

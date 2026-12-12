@@ -603,6 +603,7 @@ class MainActivity : ComponentActivity() {
                         }
                         val account = remember(loggedIn) { EncoreAuth.account(context) }
                         LaunchedEffect(feed) {
+                            if (homeArtistImages.size > 400) homeArtistImages.clear()
                             feed.forEach { section ->
                                 section.items.forEach { item ->
                                     if (item.uri.startsWith("spotify:artist:") && item.imageUrl.isNotBlank()) {
