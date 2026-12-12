@@ -770,7 +770,7 @@ LazyColumn(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = item.title,
-                                style = EncoreTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                                style = EncoreTheme.typography.bodyMedium,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -781,16 +781,9 @@ LazyColumn(
                                         painter = painterResource(id = R.drawable.encore_icon_pin_24),
                                         contentDescription = stringResource(R.string.pinned),
                                         tint = EncoreColors.Green,
-                                        modifier = Modifier.size(12.dp)
+                                        modifier = Modifier.size(14.dp)
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text(
-                                        text = stringResource(R.string.pinned_with_dot),
-                                        style = EncoreTheme.typography.bodySmallBold.copy(
-                                            color = EncoreColors.Green,
-                                            fontSize = 12.sp
-                                        )
-                                    )
                                 }
                                 if (item.isDownloaded) {
                                     Icon(

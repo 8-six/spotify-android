@@ -629,7 +629,6 @@
     <string name="other_videos">다른 동영상</string>
     <string name="people_can_see_the_playlists_you_ve_added_to_you">프로필에 추가한 플레이리스트를 다른 사람이 볼 수 있습니다.</string>
     <string name="pick_the_launcher_icon_it_can_take_a_moment_for">런처 아이콘을 선택하세요. 홈 화면이 업데이트되기까지 시간이 걸릴 수 있고 앱이 한 번 다시 시작될 수 있습니다.</string>
-    <string name="pinned_with_dot">"고정됨 • "</string>
     <string name="pipeline_bit_depth">비트 심도</string>
     <string name="pipeline_bitrate">비트레이트</string>
     <string name="pipeline_channels">채널</string>

@@ -418,7 +418,6 @@
     <string name="personalization">Personalization</string>
     <string name="pick_the_launcher_icon_it_can_take_a_moment_for">Pick the launcher icon. It can take a moment for your home screen to update, and the app may restart once.</string>
     <string name="pinned">Pinned</string>
-    <string name="pinned_with_dot">"Pinned • "</string>
     <string name="pipeline_bit_depth">Bit depth</string>
     <string name="pipeline_bitrate">Bitrate</string>
     <string name="pipeline_channels">Channels</string>

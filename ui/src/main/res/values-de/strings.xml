@@ -631,7 +631,6 @@
     <string name="other_videos">Weitere Videos</string>
     <string name="people_can_see_the_playlists_you_ve_added_to_you">Andere können die Playlists sehen, die Du Deinem Profil hinzugefügt hast.</string>
     <string name="pick_the_launcher_icon_it_can_take_a_moment_for">Wähle das Launcher-Symbol. Es kann einen Moment dauern, bis Dein Startbildschirm aktualisiert ist, und die App startet eventuell einmal neu.</string>
-    <string name="pinned_with_dot">"Angeheftet • "</string>
     <string name="pipeline_bit_depth">Bit-Tiefe</string>
     <string name="pipeline_bitrate">Bitrate</string>
     <string name="pipeline_channels">Kanäle</string>

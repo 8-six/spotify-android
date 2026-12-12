@@ -629,7 +629,6 @@
     <string name="other_videos">其他视频</string>
     <string name="people_can_see_the_playlists_you_ve_added_to_you">其他人可以看到你添加到个人资料的歌单。</string>
     <string name="pick_the_launcher_icon_it_can_take_a_moment_for">选择启动器图标。主屏幕可能需要一点时间更新，应用可能会重启一次。</string>
-    <string name="pinned_with_dot">"已置顶 • "</string>
     <string name="pipeline_bit_depth">位深</string>
     <string name="pipeline_bitrate">比特率</string>
     <string name="pipeline_channels">声道</string>

@@ -635,7 +635,6 @@
     <string name="other_videos">Outros vídeos</string>
     <string name="people_can_see_the_playlists_you_ve_added_to_you">As pessoas podem ver as playlists que você adicionou ao seu perfil.</string>
     <string name="pick_the_launcher_icon_it_can_take_a_moment_for">Escolha o ícone do launcher. Pode levar um momento para sua tela inicial atualizar, e o app pode reiniciar uma vez.</string>
-    <string name="pinned_with_dot">"Fixado • "</string>
     <string name="pipeline_bit_depth">Profundidade de bits</string>
     <string name="pipeline_bitrate">Taxa de bits</string>
     <string name="pipeline_channels">Canais</string>

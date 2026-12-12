@@ -632,7 +632,6 @@
     <string name="other_videos">Autres vidéos</string>
     <string name="people_can_see_the_playlists_you_ve_added_to_you">Les autres voient les playlists que tu as ajoutées à ton profil.</string>
     <string name="pick_the_launcher_icon_it_can_take_a_moment_for">Choisis l\'icône du lanceur. Ton écran d\'accueil peut mettre un moment à se mettre à jour, et l\'app peut redémarrer une fois.</string>
-    <string name="pinned_with_dot">"Épinglé • "</string>
     <string name="pipeline_bit_depth">Profondeur de bits</string>
     <string name="pipeline_bitrate">Débit binaire</string>
     <string name="pipeline_channels">Canaux</string>

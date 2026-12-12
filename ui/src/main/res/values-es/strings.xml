@@ -358,7 +358,6 @@
     <string name="personalization">Personalización</string>
     <string name="pick_the_launcher_icon_it_can_take_a_moment_for">Elige el icono de la app. La pantalla de inicio puede tardar un poco en actualizarse y la app puede reiniciarse una vez.</string>
     <string name="pinned">Fijado</string>
-    <string name="pinned_with_dot">Fijado • </string>
     <string name="pipeline_bit_depth">Profundidad de bits</string>
     <string name="pipeline_bitrate">Tasa de bits</string>
     <string name="pipeline_channels">Canales</string>

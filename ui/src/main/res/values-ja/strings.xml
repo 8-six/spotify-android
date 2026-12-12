@@ -629,7 +629,6 @@
     <string name="other_videos">その他の動画</string>
     <string name="people_can_see_the_playlists_you_ve_added_to_you">プロフィールに追加したプレイリストが他の人に表示されます。</string>
     <string name="pick_the_launcher_icon_it_can_take_a_moment_for">ランチャーアイコンを選択してください。ホーム画面が更新されるまで少し時間がかかり、アプリが一度再起動することがあります。</string>
-    <string name="pinned_with_dot">"ピン留め • "</string>
     <string name="pipeline_bit_depth">ビット深度</string>
     <string name="pipeline_bitrate">ビットレート</string>
     <string name="pipeline_channels">チャンネル</string>

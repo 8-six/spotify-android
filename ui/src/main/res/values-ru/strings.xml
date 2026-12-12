@@ -641,7 +641,6 @@
     <string name="other_videos">Другие видео</string>
     <string name="people_can_see_the_playlists_you_ve_added_to_you">Другие видят плейлисты, которые Вы добавили в профиль.</string>
     <string name="pick_the_launcher_icon_it_can_take_a_moment_for">Выберите значок лаунчера. Главный экран обновится не сразу, и приложение может один раз перезапуститься.</string>
-    <string name="pinned_with_dot">"Закреплено • "</string>
     <string name="pipeline_bit_depth">Разрядность</string>
     <string name="pipeline_bitrate">Битрейт</string>
     <string name="pipeline_channels">Каналы</string>

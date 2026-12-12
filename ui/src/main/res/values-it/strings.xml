@@ -358,7 +358,6 @@
     <string name="personalization">Personalizzazione</string>
     <string name="pick_the_launcher_icon_it_can_take_a_moment_for">Scegli l\'icona di avvio. L\'aggiornamento della schermata Home potrebbe richiedere un attimo e l\'app potrebbe riavviarsi una volta.</string>
     <string name="pinned">In alto</string>
-    <string name="pinned_with_dot">In alto • </string>
     <string name="pipeline_bit_depth">Profondità in bit</string>
     <string name="pipeline_bitrate">Bitrate</string>
     <string name="pipeline_channels">Canali</string>
