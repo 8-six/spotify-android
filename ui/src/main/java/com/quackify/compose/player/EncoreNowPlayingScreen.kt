@@ -786,7 +786,7 @@ fun EncoreNowPlayingScreen(
     // does.
     val focusHidesContent = canvasImmersive && !canvasControlsShown
     val topSpacerWeight by animateFloatAsState(
-        targetValue = if (videoActive || focusHidesContent || ambientIdle) 0f else 1f,
+        targetValue = if (videoActive || focusHidesContent || ambientIdle) 0f else 0.4f,
         animationSpec = tween(350, easing = EncoreAnimation.DecelerateInterpolator),
         label = "topSpacerWeight"
     )
