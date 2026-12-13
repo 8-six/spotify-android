@@ -48,7 +48,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.geometry.CornerRadius
@@ -79,19 +79,18 @@ import kotlin.math.abs
 import androidx.compose.ui.res.stringResource
 import com.quackify.compose.sheets.DeviceIcons
 
-private val MINI_PLAYER_BASE = EncoreColors.Card
-private const val MINI_PLAYER_TINT_STRENGTH = 0.85f
-private const val MINI_PLAYER_MAX_LUMINANCE = 0.035f
 private const val MINI_PLAYER_TINT_DURATION = 650
 
+private const val MINI_PLAYER_TINT_VALUE = 0.42f
+private const val MINI_PLAYER_MAX_SATURATION = 0.4f
+
+/** Flat, desaturated, darkened cover colour: the official bar is a solid fill at about HSV V = 0.42. */
 private fun miniPlayerTint(cover: Color): Color {
-    var tint = lerp(MINI_PLAYER_BASE, cover, MINI_PLAYER_TINT_STRENGTH)
-    var guard = 0
-    while (tint.luminance() > MINI_PLAYER_MAX_LUMINANCE && guard < 8) {
-        tint = lerp(tint, Color.Black, 0.2f)
-        guard++
-    }
-    return tint
+    val hsv = FloatArray(3)
+    android.graphics.Color.colorToHSV(cover.toArgb(), hsv)
+    hsv[1] = minOf(hsv[1], MINI_PLAYER_MAX_SATURATION)
+    hsv[2] = MINI_PLAYER_TINT_VALUE
+    return Color(android.graphics.Color.HSVToColor(hsv))
 }
 
 /**
@@ -173,17 +172,20 @@ fun EncoreMiniPlayer(
             .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onBarClick)
             .pointerInput(Unit) {
                 val openAt = -48.dp.toPx()
+                val tracker = androidx.compose.ui.input.pointer.util.VelocityTracker()
+                val flingPxPerSec = -800.dp.toPx()
                 detectVerticalDragGestures(
+                    onDragStart = { tracker.resetTracking() },
                     onDragEnd = {
-                        coroutineScope.launch {
-                            val open = liftY.value < openAt / 2f
-                            liftY.animateTo(0f, tween(200, easing = FastOutSlowInEasing))
-                            if (open) openPlayer()
-                        }
+                        val open = liftY.value < openAt / 2f || tracker.calculateVelocity().y < flingPxPerSec
+                        // Open first so the bar settling back overlaps the player entering.
+                        if (open) openPlayer()
+                        coroutineScope.launch { liftY.animateTo(0f, tween(200, easing = FastOutSlowInEasing)) }
                     },
                     onDragCancel = { coroutineScope.launch { liftY.animateTo(0f, tween(200)) } },
                     onVerticalDrag = { change, dragAmount ->
                         change.consume()
+                        tracker.addPosition(change.uptimeMillis, change.position)
                         coroutineScope.launch {
                             // Upward only, with resistance so the bar feels attached but not loose.
                             liftY.snapTo((liftY.value + dragAmount * 0.6f).coerceIn(openAt, 0f))
@@ -480,7 +482,7 @@ private fun MiniSeekLine(
         ) {
             val p = if (seeking) fraction else progress.coerceIn(0f, 1f)
             val th = thickness.toPx()
-            val top = size.height - th - 4.dp.toPx()
+            val top = size.height - th
             val radius = CornerRadius(th / 2f)
             // Inset by the card's corner radius so the line never sits in the rounded notch.
             val inset = EncoreCornerRadii.Larger2.toPx()
@@ -505,16 +507,14 @@ private fun MiniSeekLine(
                     if (onSeekFraction == null) return@pointerInput
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
-                        down.consume()
                         val start = liveProgress.coerceIn(0f, 1f)
                         val slop = viewConfiguration.touchSlop
                         var moved = false
                         fraction = start
-                        seeking = true
                         try {
                             val finished = horizontalDrag(down.id) { change ->
                                 val dx = change.position.x - down.position.x
-                                if (!moved && abs(dx) > slop) moved = true
+                                if (!moved && abs(dx) > slop) { moved = true; seeking = true }
                                 if (moved) {
                                     fraction = (start + dx / size.width.toFloat().coerceAtLeast(1f))
                                         .coerceIn(0f, 1f)

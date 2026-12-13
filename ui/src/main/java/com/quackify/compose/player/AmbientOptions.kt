@@ -48,7 +48,7 @@ object AmbientOptions {
     var fpsCap by mutableIntStateOf(DEFAULT_FPS_CAP)
         private set
 
-    var miniMeshShimmer by mutableStateOf(true)
+    var miniMeshShimmer by mutableStateOf(false)
         private set
 
     var npvMeshShimmer by mutableStateOf(true)
@@ -60,7 +60,7 @@ object AmbientOptions {
     fun load(context: Context) {
         val prefs = AppPrefs.prefs(context, PREFS)
         fpsCap = prefs.getInt(KEY_FPS_CAP, DEFAULT_FPS_CAP)
-        miniMeshShimmer = prefs.getBoolean(KEY_MINI_MESH, true)
+        miniMeshShimmer = prefs.getBoolean(KEY_MINI_MESH, false)
         npvMeshShimmer = prefs.getBoolean(KEY_NPV_MESH, true)
         tabletNpvAmbience = prefs.getBoolean(KEY_TABLET_NPV_AMBIENCE, true)
     }
