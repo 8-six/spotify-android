@@ -37,6 +37,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.SaveableStateHolder
@@ -158,7 +160,7 @@ internal fun ShellScreenSlot(
                 val pop = isPop()
                 when {
                     !animate -> fadeIn(tween(150)) togetherWith fadeOut(tween(90))
-                    from in TopLevelScreens && to in TopLevelScreens ->
+                    to in TopLevelScreens ->
                         fadeIn(tween(210, delayMillis = 90, easing = EncoreAnimation.BoxInterpolator)) togetherWith
                             fadeOut(tween(90))
                     pop ->
@@ -722,8 +724,11 @@ fun EncoreAppShell(
     val sidebarState = rememberProfileSidebarState()
     val openProfileSidebar: () -> Unit = { sidebarState.open() }
     val closeProfileSidebar: () -> Unit = { sidebarState.close() }
-    LaunchedEffect(sidebarState.isOpen) {
-        if (sidebarState.isOpen) onSidebarOpened?.invoke()
+    // Derived so the large shell body does not recompose on every drag or spring frame.
+    val sidebarOpen by remember { derivedStateOf { sidebarState.isOpen } }
+    val sidebarClosed by remember { derivedStateOf { sidebarState.isClosed } }
+    LaunchedEffect(sidebarOpen) {
+        if (sidebarOpen) onSidebarOpened?.invoke()
     }
 
     val openUserProfile: (String, String) -> Unit = { uri, name ->
@@ -1088,7 +1093,7 @@ fun EncoreAppShell(
     }
 
     BackHandler(
-        enabled = sidebarState.isClosed && (isPlayerExpanded ||
+        enabled = sidebarClosed && (isPlayerExpanded ||
                 flags.isProfileFollowOpen ||
                 flags.isAccountsSheetOpen ||
                 flags.isTrackOptionsOpen ||
@@ -1508,7 +1513,6 @@ fun EncoreAppShell(
         state = sidebarState,
         allowEdgeSwipe = !isPlayerExpanded &&
             !flags.isHomeArrangeMode && playlistEditDraft == null,
-        onOpen = openProfileSidebar,
         sidebar = { ShellProfileSidebar(env = hosts.sheets(), onDismiss = closeProfileSidebar) },
         modifier = modifier.background(EncoreColors.PureBlack),
     ) {

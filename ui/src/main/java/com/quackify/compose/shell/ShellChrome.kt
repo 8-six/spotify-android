@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -153,7 +154,7 @@ internal fun ShellBottomBar(
                 .fillMaxWidth()
                 .background(EncoreColors.Background)
                 .navigationBarsPadding()
-                .height(56.dp),
+                .heightIn(min = 56.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             navItems.forEachIndexed { index, item ->
@@ -208,7 +209,9 @@ private fun EncoreBottomNavItem(
             text = item.title,
             style = EncoreTheme.typography.tagLabel.copy(fontSize = 10.sp),
             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-            color = if (isSelected) EncoreColors.TextPrimary else EncoreColors.TextSecondary
+            color = if (isSelected) EncoreColors.TextPrimary else EncoreColors.TextSecondary,
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
         )
     }
 }

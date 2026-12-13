@@ -967,7 +967,7 @@ fun EncoreHeartButton(
 
     Box(
         modifier = modifier
-            .size(size)
+            .size(maxOf(size, 48.dp))
             .scale(totalScale)
             .clip(CircleShape)
             .clickable(

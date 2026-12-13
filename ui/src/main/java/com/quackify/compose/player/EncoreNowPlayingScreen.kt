@@ -3598,7 +3598,7 @@ private fun NowPlayingFooterRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp),
+            .padding(horizontal = 12.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -3608,7 +3608,7 @@ private fun NowPlayingFooterRow(
             onClick = onDeviceClick,
             tint = if (connectedDeviceName.isNotBlank()) EncoreColors.Green else EncoreColors.TextPrimary,
             size = 48.dp,
-            iconSize = 20.dp
+            iconSize = 24.dp
         )
 
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -3616,17 +3616,17 @@ private fun NowPlayingFooterRow(
                 iconRes = R.drawable.encore_icon_share_android_24,
                 contentDescription = stringResource(R.string.share),
                 onClick = onShareClick,
-                tint = Color.White.copy(alpha = 0.70f),
-                size = 40.dp,
-                iconSize = 20.dp
+                tint = EncoreColors.TextPrimary,
+                size = 48.dp,
+                iconSize = 24.dp
             )
             EncoreIconButton(
                 iconRes = R.drawable.encore_icon_queue_24,
                 contentDescription = stringResource(R.string.queue),
                 onClick = onQueueClick,
-                tint = Color.White.copy(alpha = 0.70f),
-                size = 40.dp,
-                iconSize = 22.dp
+                tint = EncoreColors.TextPrimary,
+                size = 48.dp,
+                iconSize = 24.dp
             )
         }
     }

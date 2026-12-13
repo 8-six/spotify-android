@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -164,24 +165,24 @@ fun EncoreMiniPlayer(
                 dominantColor = coverColor,
                 clock = meshClock,
             )
-            .clickable(onClick = onBarClick)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onBarClick)
     ) {
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(EncoreControlSizes.FloatingPlayerHeight)
+                .heightIn(min = EncoreControlSizes.FloatingPlayerHeight)
         ) {
+            // Grows with the font scale instead of clipping the second text line.
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f)
-                    .padding(start = 8.dp, end = 4.dp),
+                    .heightIn(min = EncoreControlSizes.FloatingPlayerHeight - 8.dp)
+                    .padding(start = 8.dp, end = 4.dp, bottom = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(
                     modifier = Modifier
                         .weight(1f)
-                        .fillMaxHeight()
                         .pointerInput(Unit) {
                             detectHorizontalDragGestures(
                                 onDragEnd = {
@@ -215,7 +216,7 @@ fun EncoreMiniPlayer(
                 ) {
                     com.quackify.compose.components.EncoreArtworkImage(
                         imageUrl = coverUrl,
-                        contentDescription = title,
+                        contentDescription = null,
                         shape = RoundedCornerShape(EncoreCornerRadii.Base),
                         fallbackColor = coverColor,
                         modifier = Modifier.size(EncoreControlSizes.FloatingPlayerCoverSize)
@@ -226,7 +227,6 @@ fun EncoreMiniPlayer(
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .fillMaxHeight()
                             .clipToBounds()
                             .onSizeChanged { size ->
                                 if (size.width > 0) {
@@ -372,7 +372,7 @@ fun EncoreMiniPlayer(
                 val connectIconRes = if (hasConnectedDevice) {
                     resolveDeviceIcon(connectedDeviceKind)
                 } else {
-                    R.drawable.encore_icon_device_mobile_24
+                    R.drawable.encore_icon_devices_24
                 }
                 val connectIconTint = if (hasConnectedDevice) EncoreColors.Green else Color.White
 
@@ -381,7 +381,7 @@ fun EncoreMiniPlayer(
                     contentDescription = if (hasConnectedDevice) stringResource(R.string.connected_to_device, connectedDeviceName) else stringResource(R.string.connect_to_device),
                     onClick = onDeviceClick,
                     size = EncoreControlSizes.FloatingPlayerButtonSize,
-                    iconSize = 20.dp,
+                    iconSize = 24.dp,
                     tint = connectIconTint
                 )
 
@@ -389,7 +389,7 @@ fun EncoreMiniPlayer(
                     isLiked = isLiked,
                     onLikeToggle = onLikeClick,
                     size = EncoreControlSizes.FloatingPlayerButtonSize,
-                    iconSize = 22.dp
+                    iconSize = 24.dp
                 )
 
                 EncoreIconButton(
@@ -406,7 +406,8 @@ fun EncoreMiniPlayer(
 
             MiniSeekLine(
                 progress = progress,
-                onSeekFraction = onSeekFraction
+                onSeekFraction = onSeekFraction,
+                modifier = Modifier.align(Alignment.BottomCenter)
             )
         }
     }

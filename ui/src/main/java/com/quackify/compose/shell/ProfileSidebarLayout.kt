@@ -28,7 +28,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -116,7 +115,6 @@ internal fun rememberProfileSidebarState(): ProfileSidebarState {
 internal fun ProfileSidebarLayout(
     state: ProfileSidebarState,
     allowEdgeSwipe: Boolean,
-    onOpen: () -> Unit,
     sidebar: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
@@ -126,7 +124,6 @@ internal fun ProfileSidebarLayout(
     val sign = if (direction == LayoutDirection.Rtl) -1f else 1f
     val systemGestures = WindowInsets.systemGestures
     val scope = rememberCoroutineScope()
-    val openLatest by rememberUpdatedState(onOpen)
 
     BackHandler(enabled = visible) { state.close() }
 
