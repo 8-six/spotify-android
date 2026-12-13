@@ -507,7 +507,7 @@ private fun MiniSeekLine(
     }
 }
 
-/** Soft 12dp fade on both ends so a scrolling title never shows a hard clipped glyph at the edge. */
+/** Soft 12dp fade on the trailing end only, so a title at rest keeps its first letter intact. */
 private fun Modifier.miniMarqueeFade(): Modifier = this
     .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
     .drawWithContent {
@@ -516,8 +516,7 @@ private fun Modifier.miniMarqueeFade(): Modifier = this
         val stop = edge / size.width
         drawRect(
             brush = androidx.compose.ui.graphics.Brush.horizontalGradient(
-                0f to androidx.compose.ui.graphics.Color.Transparent,
-                stop to androidx.compose.ui.graphics.Color.Black,
+                0f to androidx.compose.ui.graphics.Color.Black,
                 1f - stop to androidx.compose.ui.graphics.Color.Black,
                 1f to androidx.compose.ui.graphics.Color.Transparent,
             ),
