@@ -301,6 +301,8 @@ fun EntityOptionsSheet(
                 )
             }
 
+            ReportRow(onDismiss)
+
             Spacer(modifier = Modifier.height(16.dp))
         }
     }

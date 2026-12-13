@@ -1045,4 +1045,5 @@
     <string name="idle_mode_subtitle">Após dez segundos sem uso, o player em tela cheia se afasta: os controles somem e a linha do tempo afina. Qualquer toque traz tudo de volta.</string>
     <string name="open_player">Abrir o player</string>
     <string name="report">Denunciar</string>
+    <string name="queue_mix">Mix</string>
 </resources>

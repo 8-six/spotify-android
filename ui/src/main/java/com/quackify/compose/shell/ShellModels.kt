@@ -288,6 +288,8 @@ interface ComposePlayerListener {
      * caller already saved there and only needs the hearts to catch up. */
     fun onLikeSet(liked: Boolean) {}
     fun onShuffleToggle() {}
+    /** Turns the Smart Shuffle mix on or off without cycling through plain shuffle. */
+    fun onSmartShuffleToggle() {}
     fun onRepeatToggle() {}
     fun onTrackSelect(title: String, artist: String) {}
     fun onPlayUri(uri: String) {}

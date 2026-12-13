@@ -101,6 +101,8 @@ internal fun ShellSheets(
     canRepeat: Boolean = true,
     onPlayPauseClick: () -> Unit = {},
     onShuffleClick: () -> Unit = {},
+    canSmartShuffle: Boolean = false,
+    onSmartShuffleClick: () -> Unit = {},
     onRepeatClick: () -> Unit = {},
     onOpenSleepTimer: () -> Unit = {},
     savedAccounts: List<EncoreAuth.Account>,
@@ -320,6 +322,8 @@ internal fun ShellSheets(
         canRepeat = canRepeat,
         onPlayPauseClick = onPlayPauseClick,
         onShuffleClick = onShuffleClick,
+        canSmartShuffle = canSmartShuffle,
+        onSmartShuffleClick = onSmartShuffleClick,
         onRepeatClick = onRepeatClick,
         onOpenSleepTimer = onOpenSleepTimer,
     )
@@ -569,6 +573,8 @@ private fun ShellLibrarySheets(
     canRepeat: Boolean = true,
     onPlayPauseClick: () -> Unit = {},
     onShuffleClick: () -> Unit = {},
+    canSmartShuffle: Boolean = false,
+    onSmartShuffleClick: () -> Unit = {},
     onRepeatClick: () -> Unit = {},
     onOpenSleepTimer: () -> Unit = {},
 ) {
@@ -631,6 +637,8 @@ private fun ShellLibrarySheets(
             isSleepTimerActive = sleepTimer != null && sleepTimer != SleepTimerOption.Off,
             onPlayPauseClick = onPlayPauseClick,
             onShuffleClick = onShuffleClick,
+            canSmartShuffle = canSmartShuffle,
+            onSmartShuffleClick = onSmartShuffleClick,
             onRepeatClick = onRepeatClick,
             onSleepTimerClick = {
                 onDismissQueue()

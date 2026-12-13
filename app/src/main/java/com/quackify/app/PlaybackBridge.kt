@@ -726,6 +726,10 @@ class PlaybackBridge(private val context: Context) {
             scope.launch { toggleShuffle() }
         }
 
+        override fun onSmartShuffleToggle() {
+            scope.launch { toggleShuffle(smartOnly = true) }
+        }
+
         override fun onRepeatToggle() {
             scope.launch { toggleRepeat() }
         }
@@ -2047,7 +2051,7 @@ class PlaybackBridge(private val context: Context) {
         )
     }
 
-    private suspend fun toggleShuffle() {
+    private suspend fun toggleShuffle(smartOnly: Boolean = false) {
         val cluster = connect.cluster.value
         val target = cluster?.activeDevice?.id?.takeIf { it.isNotBlank() } ?: deviceId
         val now = shuffleOn(cluster)
@@ -2057,6 +2061,18 @@ class PlaybackBridge(private val context: Context) {
         val next: Boolean
         val nextSmart: Boolean
         when {
+            smartOnly -> {
+                // The queue's Mix button: flip only the smart flag, shuffle stays on.
+                if (nowSmart) {
+                    next = true
+                    nextSmart = false
+                } else if (smartAllowed && resolveLens(cluster?.contextUri.orEmpty().ifBlank { chainContext }) != null) {
+                    next = true
+                    nextSmart = true
+                } else {
+                    return
+                }
+            }
             !now -> {
                 next = true
                 nextSmart = false

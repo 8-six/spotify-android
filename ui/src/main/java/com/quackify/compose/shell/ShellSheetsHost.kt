@@ -272,6 +272,8 @@ internal fun ShellSheetsHost(env: ShellSheetsEnv) {
         canRepeat = queueCanRepeat,
         onPlayPauseClick = { if (env.playerListener != null) env.playerListener.onPlayPause() else local.isPlaying = !local.isPlaying },
         onShuffleClick = { if (env.playerListener != null) env.playerListener.onShuffleToggle() else local.shuffleMode = local.shuffleMode.next() },
+        canSmartShuffle = playbackState?.canSmartShuffle ?: false,
+        onSmartShuffleClick = { env.playerListener?.onSmartShuffleToggle() },
         onRepeatClick = { if (env.playerListener != null) env.playerListener.onRepeatToggle() else local.repeatMode = local.repeatMode.next() },
         onOpenSleepTimer = { flags.isSleepTimerOpen = true },
         playlistEntity = playlistEntity,

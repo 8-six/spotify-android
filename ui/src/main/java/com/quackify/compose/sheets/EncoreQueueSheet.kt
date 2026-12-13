@@ -93,6 +93,8 @@ fun EncoreQueueSheet(
     isSleepTimerActive: Boolean = false,
     onPlayPauseClick: () -> Unit = {},
     onShuffleClick: () -> Unit = {},
+    canSmartShuffle: Boolean = false,
+    onSmartShuffleClick: () -> Unit = {},
     onRepeatClick: () -> Unit = {},
     onSleepTimerClick: () -> Unit = {},
     toastState: QuackifyToastState? = null,
@@ -288,6 +290,16 @@ fun EncoreQueueSheet(
                     enabled = canShuffle,
                     onClick = onShuffleClick
                 )
+                if (canSmartShuffle) {
+                    QueueControlButton(
+                        iconRes = R.drawable.encore_icon_shuffle_24,
+                        label = stringResource(R.string.queue_mix),
+                        contentDescription = stringResource(if (shuffleMode == ShuffleMode.SMART_SHUFFLE) R.string.smart_shuffle_on else R.string.queue_mix),
+                        isActive = shuffleMode == ShuffleMode.SMART_SHUFFLE,
+                        enabled = true,
+                        onClick = onSmartShuffleClick
+                    )
+                }
                 QueueControlButton(
                     iconRes = if (repeatMode == RepeatMode.REPEAT_ONE) {
                         R.drawable.encore_icon_repeat_once_24

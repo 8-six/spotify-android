@@ -102,6 +102,8 @@ fun AlbumOptionsSheet(
                 modifier = Modifier.size(112.dp)
             )
 
+            ReportRow(onDismiss)
+
             Spacer(modifier = Modifier.height(16.dp))
 
             Text(
@@ -387,6 +389,8 @@ fun ArtistOptionsSheet(
                 )
             }
 
+            ReportRow(onDismiss)
+
             Spacer(modifier = Modifier.height(16.dp))
 
             Row(
@@ -475,4 +479,18 @@ fun ArtistOptionsSheet(
             Spacer(modifier = Modifier.height(16.dp))
         }
     }
+}
+
+/** The official report flow is a web form; native in-app reporting has no known operation. */
+@Composable
+internal fun ReportRow(onDismiss: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    ContextMenuRowItem(
+        title = stringResource(R.string.report),
+        iconRes = R.drawable.encore_icon_flag_24,
+        onClick = {
+            onDismiss()
+            com.quackify.compose.share.Share.openUrl(context, "https://support.spotify.com/contact-spotify-support/")
+        }
+    )
 }
