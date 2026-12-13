@@ -526,11 +526,12 @@ fun TrackOptionsSheet(
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
                 .height(24.dp)
+                .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(
                             EncoreColors.Sheet.copy(alpha = topFadeAlpha),
-                            Color.Transparent.copy(alpha = topFadeAlpha)
+                            EncoreColors.Sheet.copy(alpha = 0f)
                         )
                     )
                 )
@@ -543,7 +544,7 @@ fun TrackOptionsSheet(
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(
-                            Color.Transparent.copy(alpha = bottomFadeAlpha),
+                            EncoreColors.Sheet.copy(alpha = 0f),
                             EncoreColors.Sheet.copy(alpha = bottomFadeAlpha)
                         )
                     )

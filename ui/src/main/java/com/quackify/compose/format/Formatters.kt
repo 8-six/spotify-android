@@ -20,21 +20,14 @@ fun formatDuration(ms: Long): String {
     }
 }
 
-fun formatCollectionDuration(ms: Long, isEstimate: Boolean = false): String {
-    if (ms <= 0L) return ""
-    val rounded = ms - ms % 60_000L
-    val text = formatDuration(rounded)
-    if (text.isBlank()) return ""
-    return if (isEstimate) "about $text" else text
-}
-
-/** Locale-aware variant of [formatCollectionDuration] for screens that have a [Context]. */
+/** Collection length rendered in the app locale, e.g. "2 h 50 min". */
 fun formatCollectionDuration(context: Context, ms: Long, isEstimate: Boolean = false): String {
     if (ms <= 0L) return ""
     val totalMinutes = (ms / 60_000L).toInt()
     val hours = totalMinutes / 60
     val minutes = totalMinutes % 60
     val text = when {
+        hours > 0 && minutes == 0 -> context.getString(R.string.duration_hours, hours)
         hours > 0 -> context.getString(R.string.duration_hours_minutes, hours, minutes)
         minutes > 0 -> context.getString(R.string.duration_minutes, minutes)
         else -> return ""
@@ -43,7 +36,7 @@ fun formatCollectionDuration(context: Context, ms: Long, isEstimate: Boolean = f
 }
 
 private val SONG_COUNT = Regex("""^(\d+) songs?$""")
-private val SAVE_COUNT = Regex("""^([\d,.]+) saves?$""")
+private val SAVE_COUNT = Regex("""^([\d,.]+[KMB]?) saves?$""")
 
 /** The backend builds "50 songs" / "1,234 saves" in English; render them in the app locale. */
 fun localizeCollectionCount(context: Context, raw: String): String {
@@ -52,8 +45,10 @@ fun localizeCollectionCount(context: Context, raw: String): String {
         return context.resources.getQuantityString(R.plurals.song_count, n, n)
     }
     SAVE_COUNT.find(raw)?.let {
-        val n = it.groupValues[1].replace(Regex("[,.]"), "").toLongOrNull() ?: return raw
-        val shown = NumberFormat.getIntegerInstance().format(n)
+        val token = it.groupValues[1]
+        val n = token.replace(Regex("[,.]"), "").toLongOrNull()
+        // Abbreviated counts ("51K") are kept as the backend wrote them.
+        val shown = if (n != null) NumberFormat.getIntegerInstance().format(n) else token
         return context.resources.getQuantityString(R.plurals.save_count, if (n == 1L) 1 else 2, shown)
     }
     return raw

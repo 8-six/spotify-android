@@ -443,7 +443,7 @@ private fun MiniSeekLine(
         ) {
             val p = if (seeking) fraction else progress.coerceIn(0f, 1f)
             val th = thickness.toPx()
-            val top = size.height - th
+            val top = size.height - th - 4.dp.toPx()
             val radius = CornerRadius(th / 2f)
             // Inset by the card's corner radius so the line never sits in the rounded notch.
             val inset = EncoreCornerRadii.Larger2.toPx()
