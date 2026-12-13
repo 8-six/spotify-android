@@ -1512,7 +1512,6 @@ fun EncoreNowPlayingScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .navigationBarsPadding()
                         .verticalScroll(state = scrollState, enabled = isScrollEnabled),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -1520,7 +1519,9 @@ fun EncoreNowPlayingScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .then(if (canvasImmersive) artworkSwipeModifier else Modifier)
-                            .heightIn(min = viewportHeight - PEEK_HEIGHT),
+                            .heightIn(min = viewportHeight - PEEK_HEIGHT)
+                            // The controls clear the system bar; the lyrics card below scrolls edge to edge under it.
+                            .navigationBarsPadding(),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                             Box(
