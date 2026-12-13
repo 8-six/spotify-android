@@ -10,7 +10,9 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.material3.DrawerValue
@@ -132,27 +134,64 @@ internal fun splitPlayerWidthFraction(): Float {
         .coerceIn(SPLIT_PLAYER_MIN_FRACTION, SPLIT_PLAYER_MAX_FRACTION)
 }
 
+private val TopLevelScreens = setOf(ShellScreen.HOME, ShellScreen.SEARCH, ShellScreen.LIBRARY)
+
+/** Distance a pushed or popped page travels: a short shared-axis shift, not a full-width shove. */
+private const val SCREEN_SHIFT_FRACTION = 0.1f
+
 @Composable
 internal fun ShellScreenSlot(
     screen: ShellScreen,
     screenKey: String,
     saveableStateHolder: SaveableStateHolder,
+    isPop: () -> Boolean = { false },
     content: @Composable (ShellScreen) -> Unit
 ) {
-    AnimatedContent(
-        targetState = screen to screenKey,
-        transitionSpec = {
-            (
-                fadeIn(tween(EncoreAnimation.ScreenEnterDuration, easing = EncoreAnimation.BoxInterpolator)) +
-                    slideInVertically(
-                        tween(EncoreAnimation.ScreenEnterDuration, easing = EncoreAnimation.BoxInterpolator)
-                    ) { it / 32 }
-                ) togetherWith fadeOut(tween(EncoreAnimation.ScreenExitDuration))
-        },
-        label = "ShellScreenTransition"
-    ) { (targetScreen, targetKey) ->
-        saveableStateHolder.SaveableStateProvider(key = targetKey) {
-            content(targetScreen)
+    val animate = com.quackify.compose.theme.rememberAnimationsEnabled()
+    // An opaque base so the cross-fade never dips to the root black behind the pages.
+    Box(Modifier.fillMaxSize().background(EncoreColors.Background)) {
+        AnimatedContent(
+            targetState = screen to screenKey,
+            transitionSpec = {
+                val from = initialState.first
+                val to = targetState.first
+                val pop = isPop()
+                when {
+                    !animate -> fadeIn(tween(150)) togetherWith fadeOut(tween(90))
+                    from in TopLevelScreens && to in TopLevelScreens ->
+                        fadeIn(tween(210, delayMillis = 90, easing = EncoreAnimation.BoxInterpolator)) togetherWith
+                            fadeOut(tween(90))
+                    pop ->
+                        (
+                            fadeIn(tween(300, delayMillis = 90, easing = EncoreAnimation.EmphasizedDecelerateInterpolator)) +
+                                slideInHorizontally(
+                                    tween(300, easing = EncoreAnimation.EmphasizedDecelerateInterpolator)
+                                ) { -(it * SCREEN_SHIFT_FRACTION).toInt() }
+                            ) togetherWith (
+                            fadeOut(tween(90)) +
+                                slideOutHorizontally(
+                                    tween(300, easing = EncoreAnimation.EmphasizedAccelerateInterpolator)
+                                ) { (it * SCREEN_SHIFT_FRACTION).toInt() }
+                            )
+                    else ->
+                        (
+                            fadeIn(tween(300, delayMillis = 90, easing = EncoreAnimation.EmphasizedDecelerateInterpolator)) +
+                                slideInHorizontally(
+                                    tween(300, easing = EncoreAnimation.EmphasizedDecelerateInterpolator)
+                                ) { (it * SCREEN_SHIFT_FRACTION).toInt() }
+                            ) togetherWith (
+                            fadeOut(tween(90)) +
+                                slideOutHorizontally(
+                                    tween(300, easing = EncoreAnimation.EmphasizedAccelerateInterpolator)
+                                ) { -(it * SCREEN_SHIFT_FRACTION).toInt() }
+                            )
+                }
+            },
+            label = "ShellScreenTransition"
+        ) { (targetScreen, targetKey) ->
+            saveableStateHolder.SaveableStateProvider(key = targetKey) {
+                content(targetScreen)
+            }
         }
     }
 }
@@ -1122,7 +1161,8 @@ fun EncoreAppShell(
             ShellScreenSlot(
                 screen = currentScreen,
                 screenKey = navState.currentScreenKey,
-                saveableStateHolder = saveableStateHolder
+                saveableStateHolder = saveableStateHolder,
+                isPop = { navState.lastNavWasPop }
             ) { screen ->
                 when (screen) {
                     ShellScreen.HOME -> ShellHomeRoute(

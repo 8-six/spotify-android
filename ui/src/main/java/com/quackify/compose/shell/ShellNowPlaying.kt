@@ -4,6 +4,7 @@ import android.content.res.Configuration
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -232,12 +233,18 @@ internal fun ShellNowPlaying(
             visible = visible,
             enter = fadeIn(
                 animationSpec = tween(durationMillis = NowPlayingRevealFadeMs)
+            ) + slideInVertically(
+                initialOffsetY = { fullHeight -> fullHeight / 4 },
+                animationSpec = tween(
+                    durationMillis = 350,
+                    easing = EncoreAnimation.EmphasizedDecelerateInterpolator
+                )
             ),
             exit = slideOutVertically(
                 targetOffsetY = { fullHeight -> fullHeight },
                 animationSpec = tween(
                     durationMillis = EncoreAnimation.NowPlayingExitDuration,
-                    easing = EncoreAnimation.DecelerateInterpolator
+                    easing = EncoreAnimation.EmphasizedAccelerateInterpolator
                 )
             )
         ) {

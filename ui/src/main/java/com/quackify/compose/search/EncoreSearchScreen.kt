@@ -513,7 +513,7 @@ fun EncoreSearchScreen(
                     },
                     textStyle = EncoreTheme.typography.bodyMedium.copy(
                         fontWeight = FontWeight.Medium,
-                        color = if (isSearching) Color.White else Color(0xFF121212)
+                        color = if (isSearching) Color.White else EncoreColors.Background
                     ),
                     singleLine = true,
                     cursorBrush = SolidColor(EncoreColors.Green),
@@ -530,7 +530,7 @@ fun EncoreSearchScreen(
                             Icon(
                                 painter = painterResource(id = R.drawable.encore_icon_search_24),
                                 contentDescription = stringResource(R.string.search),
-                                tint = if (isSearching) EncoreColors.TextSecondary else Color(0xFF121212),
+                                tint = if (isSearching) EncoreColors.TextSecondary else EncoreColors.Background,
                                 modifier = Modifier.size(22.dp)
                             )
 

@@ -1989,7 +1989,7 @@ private fun SpDcUncheckedConfirmDialog(
                         colors = listOf(
                             Color(0xFF5A5A5A),
                             Color(0xFF242424),
-                            Color(0xFF121212)
+                            EncoreColors.Background
                         )
                     )
                 ),
@@ -2118,7 +2118,7 @@ private fun SpDcSignInDialog(
                         colors = listOf(
                             Color(0xFF5A5A5A),
                             Color(0xFF242424),
-                            Color(0xFF121212)
+                            EncoreColors.Background
                         )
                     )
                 )
@@ -2275,7 +2275,7 @@ private fun SpDcExportWarnDialog(
                         colors = listOf(
                             Color(0xFF5A2020),
                             Color(0xFF241212),
-                            Color(0xFF121212)
+                            EncoreColors.Background
                         )
                     )
                 ),

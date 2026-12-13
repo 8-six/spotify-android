@@ -489,7 +489,7 @@ fun EncorePlaylistScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(Color(0xFF121212))
+            .background(EncoreColors.Background)
             .nestedScroll(nestedScrollConnection)
     ) {
         if (isEditMode) {
@@ -513,7 +513,7 @@ fun EncorePlaylistScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .then(if (isSplitPane) Modifier else Modifier.statusBarsPadding())
-                    .background(Color(0xFF121212))
+                    .background(EncoreColors.Background)
                     .padding(horizontal = 8.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -743,7 +743,7 @@ fun EncorePlaylistScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color(0xFF121212))
+                    .background(EncoreColors.Background)
                     .onGloballyPositioned { coords ->
                         localLayoutCoordinates = coords
                     }
@@ -759,7 +759,7 @@ fun EncorePlaylistScreen(
                                     0.35f to smoothHeaderColor.copy(alpha = 0.90f),
                                     0.65f to smoothHeaderColor.copy(alpha = 0.55f),
                                     0.85f to smoothHeaderColor.copy(alpha = 0.20f),
-                                    1.0f to Color(0xFF121212)
+                                    1.0f to EncoreColors.Background
                                 )
                             )
                         )
@@ -1207,7 +1207,7 @@ fun EncorePlaylistScreen(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(Color(0xFF121212))
+                                .background(EncoreColors.Background)
                                 .padding(vertical = 8.dp)
                         ) {
                             PlaylistChipsRow(

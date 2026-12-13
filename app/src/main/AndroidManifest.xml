@@ -20,6 +20,7 @@
         tools:ignore="ScopedStorage" />
 
     <application
+        android:enableOnBackInvokedCallback="true"
         android:name=".QuackifyApp"
         android:allowBackup="true"
         android:hardwareAccelerated="true"

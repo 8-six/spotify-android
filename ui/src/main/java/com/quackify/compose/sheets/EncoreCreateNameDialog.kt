@@ -96,7 +96,7 @@ fun EncoreCreateNameDialog(
                         colors = listOf(
                             Color(0xFF5A5A5A),
                             Color(0xFF242424),
-                            Color(0xFF121212)
+                            EncoreColors.Background
                         )
                     )
                 )

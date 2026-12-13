@@ -414,10 +414,15 @@ internal class ShellNavState {
         private set
     private var keyCounter = 0L
 
+    /** True when the last navigation was a pop; read by the screen transition to mirror a push. */
+    var lastNavWasPop = false
+        private set
+
     var currentScreen: ShellScreen
         get() = _currentScreen
         set(value) {
             if (_currentScreen != value) {
+                lastNavWasPop = false
                 currentScreenKey = when (value) {
                     ShellScreen.HOME -> "root_home"
                     ShellScreen.SEARCH -> "root_search"
@@ -429,11 +434,13 @@ internal class ShellNavState {
         }
 
     fun openScreen(screen: ShellScreen, entityKey: String) {
+        lastNavWasPop = false
         currentScreenKey = "${entityKey}_${++keyCounter}"
         _currentScreen = screen
     }
 
     fun restoreScreen(screen: ShellScreen, key: String) {
+        lastNavWasPop = true
         currentScreenKey = key.ifBlank {
             when (screen) {
                 ShellScreen.HOME -> "root_home"

@@ -917,7 +917,7 @@ fun EncoreNowPlayingScreen(
         )
 
         val animatedDominantColor by animateColorAsState(
-            targetValue = if (videoActive) Color(0xFF121212) else dynamicArtworkColor,
+            targetValue = if (videoActive) EncoreColors.Background else dynamicArtworkColor,
             animationSpec = tween(durationMillis = 600, easing = EncoreAnimation.DecelerateInterpolator),
             label = "npvDominantColorTransition"
         )
@@ -997,13 +997,13 @@ fun EncoreNowPlayingScreen(
                         Brush.horizontalGradient(
                             0.0f to animatedDominantColor,
                             0.85f to animatedDominantColor,
-                            1.0f to Color(0xFF121212)
+                            1.0f to EncoreColors.Background
                         )
                     } else {
                         Brush.verticalGradient(
                             0.0f to animatedDominantColor,
                             0.85f to animatedDominantColor,
-                            1.0f to Color(0xFF121212)
+                            1.0f to EncoreColors.Background
                         )
                     }
                 )

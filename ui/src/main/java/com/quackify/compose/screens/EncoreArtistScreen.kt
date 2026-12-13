@@ -279,7 +279,7 @@ fun EncoreArtistScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Color(0xFF121212))
+            .background(EncoreColors.Background)
     ) {
         Box(
             modifier = Modifier
@@ -340,7 +340,7 @@ fun EncoreArtistScreen(
                                 0.0f to Color.Transparent,
                                 0.45f to Color.Transparent,
                                 0.78f to Color(0xCC121212),
-                                1.0f to Color(0xFF121212)
+                                1.0f to EncoreColors.Background
                             )
                         )
                     )
