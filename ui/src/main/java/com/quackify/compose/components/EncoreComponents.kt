@@ -84,6 +84,7 @@ import com.quackify.compose.theme.rememberAnimationsEnabled
 import com.quackify.compose.downloads.ThinDownloadBar
 import com.quackify.compose.theme.EncoreTheme
 import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -970,10 +971,12 @@ fun EncoreHeartButton(
             .size(maxOf(size, 48.dp))
             .scale(totalScale)
             .clip(CircleShape)
-            .clickable(
+            .toggleable(
+                value = isLiked,
                 interactionSource = interactionSource,
                 indication = null,
-                onClick = onLikeToggle
+                role = Role.Checkbox,
+                onValueChange = { onLikeToggle() }
             ),
         contentAlignment = Alignment.Center
     ) {

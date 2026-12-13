@@ -48,6 +48,9 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
@@ -124,6 +127,8 @@ fun EncoreMiniPlayer(
     isSmartShuffle: Boolean = false
 ) {
     val coroutineScope = rememberCoroutineScope()
+    val nextLabel = stringResource(R.string.next)
+    val previousLabel = stringResource(R.string.previous)
     val titleOffsetX = remember { Animatable(0f) }
     // The bar lifts with an upward drag and opens the player once the drag passes the threshold.
     val liftY = remember { Animatable(0f) }
@@ -169,7 +174,18 @@ fun EncoreMiniPlayer(
                 dominantColor = coverColor,
                 clock = meshClock,
             )
-            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onBarClick)
+            .clickable(
+                onClickLabel = stringResource(R.string.open_player),
+                role = androidx.compose.ui.semantics.Role.Button,
+                onClick = onBarClick
+            )
+            .semantics {
+                // The swipe gestures have no touch-free equivalent otherwise.
+                customActions = listOf(
+                    CustomAccessibilityAction(nextLabel) { skipNext(); true },
+                    CustomAccessibilityAction(previousLabel) { skipPrevious(); true },
+                )
+            }
             .pointerInput(Unit) {
                 val openAt = -48.dp.toPx()
                 val tracker = androidx.compose.ui.input.pointer.util.VelocityTracker()
