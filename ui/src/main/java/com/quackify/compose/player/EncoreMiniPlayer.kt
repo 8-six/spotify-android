@@ -14,6 +14,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.gestures.horizontalDrag
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -125,6 +126,9 @@ fun EncoreMiniPlayer(
 ) {
     val coroutineScope = rememberCoroutineScope()
     val titleOffsetX = remember { Animatable(0f) }
+    // The bar lifts with an upward drag and opens the player once the drag passes the threshold.
+    val liftY = remember { Animatable(0f) }
+    val openPlayer by rememberUpdatedState(onBarClick)
     var containerWidthPx by remember { mutableFloatStateOf(600f) }
 
     // The skips the swipe lands on, always the ones the latest composition
@@ -156,6 +160,7 @@ fun EncoreMiniPlayer(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = EncoreControlSizes.FloatingPlayerMargin)
+            .graphicsLayer { translationY = liftY.value }
             .shadow(elevation = 8.dp, shape = RoundedCornerShape(EncoreCornerRadii.Larger2))
             .clip(RoundedCornerShape(EncoreCornerRadii.Larger2))
             .background(EncoreColors.Background)
@@ -166,6 +171,26 @@ fun EncoreMiniPlayer(
                 clock = meshClock,
             )
             .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onBarClick)
+            .pointerInput(Unit) {
+                val openAt = -48.dp.toPx()
+                detectVerticalDragGestures(
+                    onDragEnd = {
+                        coroutineScope.launch {
+                            val open = liftY.value < openAt / 2f
+                            liftY.animateTo(0f, tween(200, easing = FastOutSlowInEasing))
+                            if (open) openPlayer()
+                        }
+                    },
+                    onDragCancel = { coroutineScope.launch { liftY.animateTo(0f, tween(200)) } },
+                    onVerticalDrag = { change, dragAmount ->
+                        change.consume()
+                        coroutineScope.launch {
+                            // Upward only, with resistance so the bar feels attached but not loose.
+                            liftY.snapTo((liftY.value + dragAmount * 0.6f).coerceIn(openAt, 0f))
+                        }
+                    }
+                )
+            }
     ) {
         Box(
             modifier = Modifier
