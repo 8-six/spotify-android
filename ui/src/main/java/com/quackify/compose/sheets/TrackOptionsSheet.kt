@@ -416,6 +416,18 @@ fun TrackOptionsSheet(
                 )
             }
 
+            if (!isEpisode) {
+                val reportContext = androidx.compose.ui.platform.LocalContext.current
+                ContextMenuRowItem(
+                    title = stringResource(R.string.report),
+                    iconRes = R.drawable.encore_icon_flag_24,
+                    onClick = {
+                        onDismiss()
+                        com.quackify.compose.share.Share.openUrl(reportContext, "https://support.spotify.com/contact-spotify-support/")
+                    }
+                )
+            }
+
             if (onDownload != null && !isEpisode && track.uri.startsWith("spotify:track:")) {
                 ContextMenuRowItem(
                     title = stringResource(R.string.download),

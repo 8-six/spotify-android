@@ -989,7 +989,7 @@ fun EncoreHeartButton(
                 painter = painterResource(
                     id = if (liked) R.drawable.encore_icon_saved_24 else R.drawable.encore_icon_save_24
                 ),
-                contentDescription = if (liked) stringResource(R.string.remove_from_your_library) else stringResource(R.string.save_to_your_library),
+                contentDescription = stringResource(R.string.save_to_your_library),
                 tint = if (liked) Color.Unspecified else EncoreColors.TextPrimary,
                 modifier = Modifier.size(iconSize)
             )

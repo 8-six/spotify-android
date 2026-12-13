@@ -190,8 +190,10 @@ fun EncoreMiniPlayer(
                 val openAt = -48.dp.toPx()
                 val tracker = androidx.compose.ui.input.pointer.util.VelocityTracker()
                 val flingPxPerSec = -800.dp.toPx()
+                // Finger position in the parent's frame: the bar's own frame moves with liftY.
+                var lastRawY = 0f
                 detectVerticalDragGestures(
-                    onDragStart = { tracker.resetTracking() },
+                    onDragStart = { start -> tracker.resetTracking(); lastRawY = start.y + liftY.value },
                     onDragEnd = {
                         val open = liftY.value < openAt / 2f || tracker.calculateVelocity().y < flingPxPerSec
                         // Open first so the bar settling back overlaps the player entering.
@@ -201,10 +203,13 @@ fun EncoreMiniPlayer(
                     onDragCancel = { coroutineScope.launch { liftY.animateTo(0f, tween(200)) } },
                     onVerticalDrag = { change, dragAmount ->
                         change.consume()
-                        tracker.addPosition(change.uptimeMillis, change.position)
+                        val rawY = change.position.y + liftY.value
+                        val fingerDelta = rawY - lastRawY
+                        lastRawY = rawY
+                        tracker.addPosition(change.uptimeMillis, androidx.compose.ui.geometry.Offset(change.position.x, rawY))
                         coroutineScope.launch {
                             // Upward only, with resistance so the bar feels attached but not loose.
-                            liftY.snapTo((liftY.value + dragAmount * 0.6f).coerceIn(openAt, 0f))
+                            liftY.snapTo((liftY.value + fingerDelta * 0.6f).coerceIn(openAt, 0f))
                         }
                     }
                 )
@@ -504,7 +509,7 @@ private fun MiniSeekLine(
             val inset = EncoreCornerRadii.Larger2.toPx()
             val trackWidth = size.width - 2 * inset
             drawRoundRect(
-                color = EncoreColors.TextPrimary.copy(alpha = 0.25f),
+                color = EncoreColors.TextPrimary.copy(alpha = 0.14f),
                 topLeft = Offset(inset, top),
                 size = Size(trackWidth, th),
                 cornerRadius = radius
