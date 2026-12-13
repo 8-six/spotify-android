@@ -155,6 +155,7 @@ fun ActivityScreen(
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
                         text = stringResource(R.string.no_notifications_yet),
+                        modifier = Modifier.fillMaxWidth(),
                         style = EncoreTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center
                     )
@@ -308,12 +309,12 @@ internal fun relativeTime(atMillis: Long): String {
     val minutes = (System.currentTimeMillis() - atMillis) / 60000
     return when {
         minutes < 1 -> stringResource(R.string.just_now)
-        minutes < 60 -> "${minutes}m ago"
-        minutes < 60 * 24 -> "${minutes / 60}h ago"
-        minutes < 60 * 24 * 7 -> "${minutes / (60 * 24)}d ago"
+        minutes < 60 -> stringResource(R.string.time_minutes_ago, minutes.toInt())
+        minutes < 60 * 24 -> stringResource(R.string.time_hours_ago, (minutes / 60).toInt())
+        minutes < 60 * 24 * 7 -> stringResource(R.string.time_days_ago, (minutes / (60 * 24)).toInt())
         else -> {
             val days = minutes / (60 * 24)
-            "${days / 7}w ago"
+            stringResource(R.string.time_weeks_ago, (days / 7).toInt())
         }
     }
 }

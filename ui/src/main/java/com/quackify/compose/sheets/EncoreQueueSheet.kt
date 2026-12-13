@@ -368,7 +368,7 @@ private fun RowScope.QueueControlButton(
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(4.dp))
-        if (isActive) {
+        if (enabled && isActive) {
             Box(
                 modifier = Modifier
                     .size(width = 24.dp, height = 4.dp)

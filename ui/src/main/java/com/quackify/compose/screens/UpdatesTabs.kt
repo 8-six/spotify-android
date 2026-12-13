@@ -1,7 +1,8 @@
 package com.quackify.compose.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,8 +16,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -42,6 +41,7 @@ fun UpdatesTabs(
             .fillMaxWidth()
             .height(48.dp)
             .background(EncoreColors.Background)
+            .selectableGroup()
     ) {
         UpdatesTab(
             label = stringResource(R.string.whats_new),
@@ -68,8 +68,7 @@ private fun UpdatesTab(
     Column(
         modifier = modifier
             .fillMaxHeight()
-            .clickable(role = Role.Tab, onClick = onClick)
-            .semantics { this.selected = selected },
+            .selectable(selected = selected, role = Role.Tab, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(

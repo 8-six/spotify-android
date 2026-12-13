@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -108,7 +110,7 @@ fun NotificationsScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 8.dp),
+                .padding(start = 8.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             EncoreIconButton(
@@ -128,13 +130,19 @@ fun NotificationsScreen(
             val hasMusic = filtered.any { it.isMusic && it.uri.startsWith("spotify:album:") }
             if (hasMusic && onPlayAllClick != null) {
                 Spacer(modifier = Modifier.weight(1f))
+                // The 48dp box is the touch target; the pill inside is the visual.
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .clickable(enabled = !playAllInProgress, role = Role.Button) { onPlayAllClick() }
+                ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     modifier = Modifier
                         .clip(RoundedCornerShape(EncoreCornerRadii.FollowPill))
                         .background(EncoreColors.Green)
-                        .clickable(enabled = !playAllInProgress) { onPlayAllClick() }
                         .padding(horizontal = 14.dp, vertical = 7.dp)
                 ) {
                     if (playAllInProgress) {
@@ -155,6 +163,7 @@ fun NotificationsScreen(
                         text = stringResource(R.string.play_all),
                         style = EncoreTheme.typography.bodySmallBold.copy(color = Color.Black)
                     )
+                }
                 }
             }
         }
@@ -402,8 +411,8 @@ private fun relativeTime(iso: String): String {
     val minutes = (System.currentTimeMillis() - at) / 60000
     return when {
         minutes < 1 -> stringResource(R.string.just_now)
-        minutes < 60 -> "${minutes}m ago"
-        minutes < 60 * 24 -> "${minutes / 60}h ago"
-        else -> "${minutes / (60 * 24)}d ago"
+        minutes < 60 -> stringResource(R.string.time_minutes_ago, minutes.toInt())
+        minutes < 60 * 24 -> stringResource(R.string.time_hours_ago, (minutes / 60).toInt())
+        else -> stringResource(R.string.time_days_ago, (minutes / (60 * 24)).toInt())
     }
 }

@@ -1014,4 +1014,8 @@
     </plurals>
     <string name="duration_hours">%1$d h</string>
     <string name="updates_title">Suas atualizações</string>
+    <string name="time_minutes_ago">há %1$d min</string>
+    <string name="time_hours_ago">há %1$d h</string>
+    <string name="time_days_ago">há %1$d d</string>
+    <string name="time_weeks_ago">há %1$d sem</string>
 </resources>
