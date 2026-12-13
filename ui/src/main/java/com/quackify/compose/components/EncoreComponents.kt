@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -420,7 +421,9 @@ fun EncoreChip(
     text: String,
     isSelected: Boolean,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** When set, the pill is drawn this tall inside a 48dp touch target (e.g. level with the 36dp avatar). */
+    visualHeight: Dp = Dp.Unspecified
 ) {
     val bgAnim by animateColorAsState(
         targetValue = if (isSelected) EncoreColors.Green else EncoreColors.Card,
@@ -431,6 +434,30 @@ fun EncoreChip(
         label = "chipText"
     )
 
+    if (visualHeight != Dp.Unspecified) {
+        Box(
+            modifier = modifier
+                .heightIn(min = 48.dp)
+                .clip(RoundedCornerShape(50))
+                .clickable(role = Role.Button, onClick = onClick),
+            contentAlignment = Alignment.Center
+        ) {
+            Box(
+                modifier = Modifier
+                    .height(visualHeight)
+                    .clip(RoundedCornerShape(50))
+                    .background(bgAnim)
+                    .padding(horizontal = 16.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = text,
+                    style = EncoreTheme.typography.bodySmall.copy(color = textAnim)
+                )
+            }
+        }
+        return
+    }
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(50))

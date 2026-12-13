@@ -21,4 +21,12 @@ class EdgeSwipeTest {
     @Test
     fun yieldsToOutwardDrag() =
         assertEquals(EdgeSwipe.Cancel, edgeSwipeOutcome(inward = -9f, vertical = 0f, slop = slop))
+
+    @Test
+    fun settleFollowsFlingThenNearestEnd() {
+        assertEquals(1f, profileSidebarSettleTarget(0.2f, 1200f))
+        assertEquals(0f, profileSidebarSettleTarget(0.8f, -1200f))
+        assertEquals(1f, profileSidebarSettleTarget(0.6f, 100f))
+        assertEquals(0f, profileSidebarSettleTarget(0.4f, -100f))
+    }
 }

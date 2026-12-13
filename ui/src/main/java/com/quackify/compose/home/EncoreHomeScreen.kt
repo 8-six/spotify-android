@@ -354,7 +354,7 @@ fun EncoreHomeScreen(
                         ) {
                             items(filterChips, key = { it.id }) { chip ->
                                 EncoreChip(
-                                    modifier = Modifier.heightIn(min = 48.dp),
+                                    visualHeight = 36.dp,
                                     text = chip.label,
                                     isSelected = selectedFacet == chip.id,
                                     onClick = {

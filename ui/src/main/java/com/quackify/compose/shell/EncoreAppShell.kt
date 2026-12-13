@@ -680,10 +680,10 @@ fun EncoreAppShell(
         if (uri.isNotEmpty()) openShow(uri)
     }
 
-    val sidebarState = rememberDrawerState(DrawerValue.Closed)
-    val openProfileSidebar: () -> Unit = { shellScope.launch { sidebarState.open() } }
-    val closeProfileSidebar: () -> Unit = { shellScope.launch { sidebarState.close() } }
-    LaunchedEffect(sidebarState.currentValue) {
+    val sidebarState = rememberProfileSidebarState()
+    val openProfileSidebar: () -> Unit = { sidebarState.open() }
+    val closeProfileSidebar: () -> Unit = { sidebarState.close() }
+    LaunchedEffect(sidebarState.isOpen) {
         if (sidebarState.isOpen) onSidebarOpened?.invoke()
     }
 

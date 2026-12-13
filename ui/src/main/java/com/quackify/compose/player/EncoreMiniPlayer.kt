@@ -7,6 +7,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.MarqueeSpacing
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -279,9 +281,12 @@ fun EncoreMiniPlayer(
                                     overflow = TextOverflow.Clip,
                                     modifier = Modifier
                                         .weight(1f)
+                                        .miniMarqueeFade()
                                         .basicMarquee(
                                             iterations = Int.MAX_VALUE,
                                             initialDelayMillis = 2000,
+                                            repeatDelayMillis = 2500,
+                                            spacing = MarqueeSpacing(32.dp),
                                             velocity = 30.dp
                                         )
                                 )
@@ -292,9 +297,12 @@ fun EncoreMiniPlayer(
                                         verticalAlignment = Alignment.CenterVertically,
                                         modifier = Modifier
                                             .fillMaxWidth()
+                                            .miniMarqueeFade()
                                             .basicMarquee(
                                                 iterations = Int.MAX_VALUE,
                                                 initialDelayMillis = 2000,
+                                                repeatDelayMillis = 2500,
+                                                spacing = MarqueeSpacing(32.dp),
                                                 velocity = 30.dp
                                             )
                                     ) {
@@ -330,9 +338,12 @@ fun EncoreMiniPlayer(
                                     verticalAlignment = Alignment.CenterVertically,
                                     modifier = Modifier
                                         .fillMaxWidth()
+                                        .miniMarqueeFade()
                                         .basicMarquee(
                                             iterations = Int.MAX_VALUE,
                                             initialDelayMillis = 2000,
+                                            repeatDelayMillis = 2500,
+                                            spacing = MarqueeSpacing(32.dp),
                                             velocity = 30.dp
                                         )
                                 ) {
@@ -495,3 +506,21 @@ private fun MiniSeekLine(
         )
     }
 }
+
+/** Soft 12dp fade on both ends so a scrolling title never shows a hard clipped glyph at the edge. */
+private fun Modifier.miniMarqueeFade(): Modifier = this
+    .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+    .drawWithContent {
+        drawContent()
+        val edge = 12.dp.toPx().coerceAtMost(size.width / 2f)
+        val stop = edge / size.width
+        drawRect(
+            brush = androidx.compose.ui.graphics.Brush.horizontalGradient(
+                0f to androidx.compose.ui.graphics.Color.Transparent,
+                stop to androidx.compose.ui.graphics.Color.Black,
+                1f - stop to androidx.compose.ui.graphics.Color.Black,
+                1f to androidx.compose.ui.graphics.Color.Transparent,
+            ),
+            blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+        )
+    }
