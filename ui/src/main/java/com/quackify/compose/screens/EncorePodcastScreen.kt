@@ -387,10 +387,12 @@ fun EncorePodcastScreen(
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(36.dp)
+                            .size(48.dp)
                             .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.12f))
-                            .clickable { onPlayPauseClick() },
+                            .clickable { onPlayPauseClick() }
+                            .padding(6.dp)
+                            .clip(CircleShape)
+                            .background(Color.White.copy(alpha = 0.12f)),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
@@ -421,9 +423,11 @@ fun EncorePodcastScreen(
 
                     Box(
                         modifier = Modifier
-                            .size(36.dp)
+                            .size(48.dp)
                             .clip(CircleShape)
-                            .clickable { hasNotifications = !hasNotifications },
+                            .clickable { hasNotifications = !hasNotifications }
+                            .padding(6.dp)
+                            .clip(CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
@@ -438,9 +442,11 @@ fun EncorePodcastScreen(
 
                     Box(
                         modifier = Modifier
-                            .size(36.dp)
+                            .size(48.dp)
                             .clip(CircleShape)
-                            .clickable(onClick = onSettingsClick),
+                            .clickable(onClick = onSettingsClick)
+                            .padding(6.dp)
+                            .clip(CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
@@ -757,10 +763,12 @@ fun EncorePodcastScreen(
 
             Box(
                 modifier = Modifier
-                    .size(38.dp)
+                    .size(48.dp)
                     .clip(CircleShape)
-                    .background(Color.Black.copy(alpha = circleBtnAlpha))
-                    .clickable(onClick = onShowOptionsClick),
+                    .clickable(onClick = onShowOptionsClick)
+                    .padding(5.dp)
+                    .clip(CircleShape)
+                    .background(Color.Black.copy(alpha = circleBtnAlpha)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -898,9 +906,11 @@ private fun PodcastEpisodeRow(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(40.dp)
+                        .size(48.dp)
                         .clip(CircleShape)
-                        .clickable { isEpisodeAdded = !isEpisodeAdded },
+                        .clickable { isEpisodeAdded = !isEpisodeAdded }
+                        .padding(4.dp)
+                        .clip(CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -915,9 +925,11 @@ private fun PodcastEpisodeRow(
 
                 Box(
                     modifier = Modifier
-                        .size(40.dp)
+                        .size(48.dp)
                         .clip(CircleShape)
-                        .clickable { isEpisodeDownloaded = !isEpisodeDownloaded },
+                        .clickable { isEpisodeDownloaded = !isEpisodeDownloaded }
+                        .padding(4.dp)
+                        .clip(CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -932,9 +944,11 @@ private fun PodcastEpisodeRow(
 
                 Box(
                     modifier = Modifier
-                        .size(40.dp)
+                        .size(48.dp)
                         .clip(CircleShape)
-                        .clickable { },
+                        .clickable { }
+                        .padding(4.dp)
+                        .clip(CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -947,9 +961,11 @@ private fun PodcastEpisodeRow(
 
                 Box(
                     modifier = Modifier
-                        .size(40.dp)
+                        .size(48.dp)
                         .clip(CircleShape)
-                        .clickable(onClick = onOptionsClick),
+                        .clickable(onClick = onOptionsClick)
+                        .padding(4.dp)
+                        .clip(CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -963,10 +979,12 @@ private fun PodcastEpisodeRow(
 
             Box(
                 modifier = Modifier
-                    .size(32.dp)
+                    .size(48.dp)
                     .clip(CircleShape)
-                    .background(Color.White)
-                    .clickable(onClick = onClick),
+                    .clickable(onClick = onClick)
+                    .padding(8.dp)
+                    .clip(CircleShape)
+                    .background(Color.White),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(

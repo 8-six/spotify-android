@@ -2633,9 +2633,11 @@ private fun SettingsSystemBarsRow(
         }
         Box(
             modifier = Modifier
-                .size(44.dp)
+                .size(48.dp)
                 .clip(CircleShape)
-                .clickable(onClick = onCycleMode),
+                .clickable(onClick = onCycleMode)
+                .padding(2.dp)
+                .clip(CircleShape),
             contentAlignment = Alignment.Center
         ) {
             SystemBarsIcon(mode = mode)

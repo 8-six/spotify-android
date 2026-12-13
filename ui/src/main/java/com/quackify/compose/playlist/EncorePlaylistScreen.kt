@@ -1392,10 +1392,12 @@ fun EncorePlaylistScreen(
 
                             Box(
                                 modifier = Modifier
-                                    .size(34.dp)
+                                    .size(48.dp)
                                     .clip(CircleShape)
-                                    .border(1.dp, Color.White.copy(alpha = 0.35f), CircleShape)
-                                    .clickable { onAddRecommended(recTrack) },
+                                    .clickable { onAddRecommended(recTrack) }
+                                    .padding(7.dp)
+                                    .clip(CircleShape)
+                                    .border(1.dp, Color.White.copy(alpha = 0.35f), CircleShape),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
@@ -1508,10 +1510,12 @@ fun EncorePlaylistScreen(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(38.dp)
+                        .size(48.dp)
                         .clip(CircleShape)
-                        .background(Color.Black.copy(alpha = circleBtnAlpha))
-                        .clickable(onClick = onBackClick),
+                        .clickable(onClick = onBackClick)
+                        .padding(5.dp)
+                        .clip(CircleShape)
+                        .background(Color.Black.copy(alpha = circleBtnAlpha)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -1548,10 +1552,12 @@ fun EncorePlaylistScreen(
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(38.dp)
+                            .size(48.dp)
+                            .clip(CircleShape)
+                            .clickable(onClick = onPlaylistOptionsClick)
+                            .padding(5.dp)
                             .clip(CircleShape)
                             .background(Color.Black.copy(alpha = circleBtnAlpha * topBarThreeDotsAlpha))
-                            .clickable(onClick = onPlaylistOptionsClick)
                             .graphicsLayer { alpha = topBarThreeDotsAlpha },
                         contentAlignment = Alignment.Center
                     ) {

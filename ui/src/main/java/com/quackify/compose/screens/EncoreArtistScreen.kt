@@ -416,9 +416,11 @@ fun EncoreArtistScreen(
                         if (latestRelease?.imageUrl != null) {
                             Box(
                                 modifier = Modifier
-                                    .size(38.dp)
+                                    .size(48.dp)
                                     .clip(RoundedCornerShape(4.dp))
                                     .clickable { onReleaseClick(latestRelease) }
+                                    .padding(5.dp)
+                                    .clip(RoundedCornerShape(4.dp))
                             ) {
                                 EncoreArtworkImage(
                                     imageUrl = latestRelease.imageUrl,
@@ -448,9 +450,11 @@ fun EncoreArtistScreen(
                         if (isBanned) {
                             Box(
                                 modifier = Modifier
-                                    .size(36.dp)
+                                    .size(48.dp)
                                     .clip(CircleShape)
-                                    .clickable(onClick = onUnbanClick),
+                                    .clickable(onClick = onUnbanClick)
+                                    .padding(6.dp)
+                                    .clip(CircleShape),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
@@ -951,10 +955,12 @@ fun EncoreArtistScreen(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(38.dp)
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .clickable(onClick = onArtistOptionsClick)
+                        .padding(5.dp)
                         .clip(CircleShape)
                         .background(Color.Black.copy(alpha = circleBtnAlpha * topBarThreeDotsAlpha))
-                        .clickable(onClick = onArtistOptionsClick)
                         .graphicsLayer { alpha = topBarThreeDotsAlpha },
                     contentAlignment = Alignment.Center
                 ) {
