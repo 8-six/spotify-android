@@ -636,6 +636,7 @@ internal fun ShellNotificationsRoute(
     playAllInProgress: Boolean = false,
     onLoadMore: (() -> Unit)? = null,
     onLeave: (() -> Unit)? = null,
+    onOpenActivity: (() -> Unit)? = null,
 ) {
     ShellNotificationsPane(
         onBackClick = env.handleBack,
@@ -647,6 +648,13 @@ internal fun ShellNotificationsRoute(
         onRetry = { onRefresh?.invoke() },
         onLoadMore = { onLoadMore?.invoke() },
         onLeave = { onLeave?.invoke() },
+        onSwitchTab = {
+            // Replace, don't push: the hub is one back-stack entry, so Back
+            // leaves it in a single press. Leaving/Novidades' mark-read
+            // still fire via the pane's DisposableEffect on dispose.
+            env.navController.nav.openScreen(ShellScreen.ACTIVITY, "activity")
+            onOpenActivity?.invoke()
+        },
         onPlay = { item ->
             when {
                 item.uri.startsWith("spotify:album:") -> env.openAlbum(item.title, "", item.uri)
@@ -692,6 +700,9 @@ internal fun ShellActivityRoute(
         loadingMore = loadingMore,
         onRetry = { onRetry?.invoke() },
         onLoadMore = { onLoadMore?.invoke() },
+        onSwitchTab = {
+            env.navController.nav.openScreen(ShellScreen.NOTIFICATIONS, "notifications")
+        },
         onOpenNotification = { item ->
             onMarkRead?.invoke(item.id)
             when {

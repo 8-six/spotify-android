@@ -74,6 +74,7 @@ data class EncoreNotification(
 @Composable
 fun NotificationsScreen(
     onBackClick: () -> Unit,
+    onSwitchTab: () -> Unit = {},
     onPlayClick: (EncoreNotification) -> Unit = {},
     onPlayAllClick: (() -> Unit)? = null,
     playAllInProgress: Boolean = false,
@@ -118,7 +119,7 @@ fun NotificationsScreen(
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = stringResource(R.string.whats_new),
+                text = stringResource(R.string.updates_title),
                 style = EncoreTheme.typography.titleLarge.copy(fontSize = 20.sp)
             )
 
@@ -157,6 +158,12 @@ fun NotificationsScreen(
                 }
             }
         }
+
+        UpdatesTabs(
+            notificationsSelected = false,
+            onWhatsNewClick = {},
+            onNotificationsClick = onSwitchTab,
+        )
 
         LazyRow(
             modifier = Modifier

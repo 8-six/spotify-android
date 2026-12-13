@@ -1281,6 +1281,7 @@ fun EncoreAppShell(
                         playAllInProgress = routeData.notificationsPlayAllInProgress,
                         onLoadMore = routeData.onLoadMoreWhatsNew,
                         onLeave = routeData.onLeaveWhatsNew,
+                        onOpenActivity = onOpenActivity,
                     )
     
                     ShellScreen.ACTIVITY -> ShellActivityRoute(

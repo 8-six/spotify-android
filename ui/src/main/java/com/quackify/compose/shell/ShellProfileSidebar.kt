@@ -147,14 +147,11 @@ internal fun ShellProfileSidebar(env: ShellSheetsEnv, onDismiss: () -> Unit) {
             env.setCurrentScreen(ShellScreen.HISTORY)
             env.onOpenHistory?.invoke()
         }
-        // Notifications (the activity feed) and What's new (new releases)
-        // are different screens with different feeds, so both rows stay.
-        SidebarItem(R.string.notifications, R.drawable.encore_icon_notifications_active_24, env.activityUnread) {
-            onDismiss()
-            env.navController.openActivity()
-            env.onOpenActivity?.invoke()
-        }
-        SidebarItem(R.string.whats_new_lowercase, R.drawable.encore_icon_notification_new_24, env.whatsNewUnread) {
+        SidebarItem(
+            R.string.updates_title,
+            R.drawable.encore_icon_notifications_active_24,
+            unread = env.activityUnread || env.whatsNewUnread,
+        ) {
             onDismiss()
             env.pushCurrentState()
             env.setCurrentScreen(ShellScreen.NOTIFICATIONS)

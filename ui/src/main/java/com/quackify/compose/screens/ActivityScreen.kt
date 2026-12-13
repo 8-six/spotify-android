@@ -59,6 +59,7 @@ private val UnreadBlue = Color(0xFF3D91F4)
 @Composable
 fun ActivityScreen(
     onBackClick: () -> Unit,
+    onSwitchTab: () -> Unit = {},
     notifications: List<ActivityNotification> = emptyList(),
     loading: Boolean = false,
     loadFailed: Boolean = false,
@@ -90,13 +91,19 @@ fun ActivityScreen(
                 tint = EncoreColors.TextPrimary
             )
             Text(
-                text = stringResource(R.string.notification),
+                text = stringResource(R.string.updates_title),
                 style = EncoreTheme.typography.titleLarge.copy(fontSize = 20.sp),
                 modifier = Modifier
                     .weight(1f)
                     .padding(start = 8.dp)
             )
         }
+
+        UpdatesTabs(
+            notificationsSelected = true,
+            onWhatsNewClick = onSwitchTab,
+            onNotificationsClick = {},
+        )
 
         when {
             loading && notifications.isEmpty() -> ActivitySkeleton()
@@ -148,7 +155,8 @@ fun ActivityScreen(
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
                         text = stringResource(R.string.no_notifications_yet),
-                        style = EncoreTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
+                        style = EncoreTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(

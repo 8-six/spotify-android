@@ -1013,4 +1013,5 @@
         <item quantity="other">%1$s salvamentos</item>
     </plurals>
     <string name="duration_hours">%1$d h</string>
+    <string name="updates_title">Suas atualizações</string>
 </resources>

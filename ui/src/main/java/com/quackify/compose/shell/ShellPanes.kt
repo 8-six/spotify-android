@@ -317,6 +317,7 @@ internal fun ShellNotificationsPane(
     onPlayAll: (() -> Unit)? = null,
     playAllInProgress: Boolean = false,
     onLeave: () -> Unit = {},
+    onSwitchTab: () -> Unit = {},
 ) {
     val leave by rememberUpdatedState(onLeave)
     DisposableEffect(Unit) {
@@ -333,7 +334,8 @@ internal fun ShellNotificationsPane(
         onLoadMore = onLoadMore,
         onPlayClick = onPlay,
         onPlayAllClick = onPlayAll,
-        playAllInProgress = playAllInProgress
+        playAllInProgress = playAllInProgress,
+        onSwitchTab = onSwitchTab
     )
 }
 
@@ -348,7 +350,8 @@ internal fun ShellActivityPane(
     onRetry: () -> Unit,
     onOpenNotification: (ActivityNotification) -> Unit,
     onLoadMore: () -> Unit = {},
-    onLeave: () -> Unit = {}
+    onLeave: () -> Unit = {},
+    onSwitchTab: () -> Unit = {}
 ) {
     /** Leaving the screen — back, row tap, anything — resets the server-side
      * read cursor the way the web player does when the panel closes. */
@@ -365,7 +368,8 @@ internal fun ShellActivityPane(
         loadingMore = loadingMore,
         onRetry = onRetry,
         onOpenNotification = onOpenNotification,
-        onLoadMore = onLoadMore
+        onLoadMore = onLoadMore,
+        onSwitchTab = onSwitchTab
     )
 }
 
